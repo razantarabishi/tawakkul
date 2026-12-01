@@ -1,0 +1,265 @@
+<div
+  class="grid min-w-0 bg-white text-[#0e0e0f] [font-family:Arial,Helvetica,sans-serif] lg:min-h-[calc(100svh-4.75rem)] lg:grid-cols-2 [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-4 [&_:is(a,button):focus-visible]:outline-[#801e3e]"
+>
+  <!-- Reserved editorial image slot. Supply imageSrc when the approved photograph is ready. -->
+  <div class="relative hidden min-h-[46rem] overflow-hidden bg-[#f2f0ef] lg:block">
+    @if (imageSrc(); as image) {
+      <img src="{{ image }}" alt="" class="absolute inset-0 size-full object-cover" />
+    }
+    <p
+      class="absolute inset-x-10 bottom-10 text-[2rem] leading-tight font-bold uppercase"
+      [class.text-white]="!!imageSrc()"
+    >
+      {{ (mode() === 'register' ? 'FOOTER.SUPPORTING_LINE' : 'FOOTER.TAGLINE') | translate }}
+    </p>
+  </div>
+
+  <section
+    aria-labelledby="auth-title"
+    class="min-w-0 px-5 pt-10 pb-16 sm:px-10 sm:py-16 lg:px-12 lg:py-20"
+  >
+    <div class="mx-auto w-full max-w-md">
+      <header>
+        <h1
+          id="auth-title"
+          class="text-[2.375rem] leading-[1.05] font-bold tracking-[-0.04em] wrap-break-word uppercase sm:text-[3.5rem]"
+          [class]="
+            mode() === 'register'
+              ? 'text-[2rem]! sm:max-w-[20rem] sm:text-[3.5rem]! sm:leading-none! sm:tracking-normal!'
+              : ''
+          "
+        >
+          {{ contentKey() + '.TITLE' | translate }}
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-[#717078]">
+          {{ contentKey() + '.INTRO' | translate }}
+        </p>
+      </header>
+
+      <form
+        class="mt-10 space-y-5 [&_label]:mb-2 [&_label]:block [&_label]:text-[0.6875rem] [&_label]:font-semibold [&_label]:tracking-[0.14em] [&_label]:uppercase [&_input:not([type=checkbox])]:min-h-12 [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded-none [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-[#c9c5c7] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:px-3 [&_input:not([type=checkbox])]:text-base [&_input:focus-visible]:outline-2 [&_input:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-[#801e3e]"
+        (submit)="$event.preventDefault()"
+      >
+        @if (mode() === 'register') {
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="auth-first-name">{{ 'AUTH.FIRST_NAME' | translate }}</label>
+              <input id="auth-first-name" name="given-name" type="text" autocomplete="given-name" />
+            </div>
+            <div>
+              <label for="auth-last-name">{{ 'AUTH.LAST_NAME' | translate }}</label>
+              <input
+                id="auth-last-name"
+                name="family-name"
+                type="text"
+                autocomplete="family-name"
+              />
+            </div>
+          </div>
+        }
+
+        <div>
+          <label for="auth-email">{{ 'AUTH.EMAIL' | translate }}</label>
+          <input
+            id="auth-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            dir="ltr"
+            class="rtl:text-right"
+          />
+        </div>
+
+        @if (mode() === 'register') {
+          <div>
+            <div class="flex items-baseline justify-between gap-3">
+              <label for="auth-phone">{{ 'AUTH.PHONE' | translate }}</label>
+              <span id="auth-phone-hint" class="text-[0.6875rem] text-[#717078]">
+                {{ 'AUTH.OPTIONAL' | translate }}
+              </span>
+            </div>
+            <input
+              id="auth-phone"
+              name="tel"
+              type="tel"
+              autocomplete="tel"
+              aria-describedby="auth-phone-hint"
+              dir="ltr"
+              class="rtl:text-right"
+            />
+          </div>
+        }
+
+        @if (mode() !== 'forgot-password') {
+          <div>
+            <label for="auth-password">{{ 'AUTH.PASSWORD' | translate }}</label>
+            <div class="relative">
+              <input
+                id="auth-password"
+                name="password"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
+                [attr.aria-describedby]="mode() === 'register' ? 'auth-password-hint' : null"
+                class="pe-12!"
+              />
+              <button
+                type="button"
+                class="absolute inset-y-0 end-0 grid w-12 place-items-center text-[#717078] hover:text-[#801e3e]"
+                [attr.aria-label]="
+                  (passwordVisible() ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate
+                "
+                [attr.aria-pressed]="passwordVisible()"
+                (click)="passwordVisible.set(!passwordVisible())"
+              >
+                <i
+                  class="pi text-base"
+                  [class.pi-eye]="!passwordVisible()"
+                  [class.pi-eye-slash]="passwordVisible()"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+            @if (mode() === 'register') {
+              <ul
+                id="auth-password-hint"
+                class="mt-2 list-disc ps-5 text-xs leading-[1.8] text-[#717078]"
+              >
+                <li>
+                  {{ 'AUTH.PASSWORD_HINT' | translate }}
+                </li>
+                <li>{{ 'AUTH.PASSWORD_LETTERS_NUMBERS' | translate }}</li>
+              </ul>
+            }
+          </div>
+        }
+
+        @if (mode() === 'login') {
+          <div class="flex justify-end">
+            <a
+              [routerLink]="forgotPasswordRoute()"
+              class="inline-flex min-h-6 items-center text-xs underline underline-offset-4 hover:text-[#801e3e]"
+            >
+              {{ 'AUTH.FORGOT_PASSWORD' | translate }}
+            </a>
+          </div>
+        }
+
+        @if (mode() === 'register') {
+          <div>
+            <label for="auth-confirm-password">{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
+            <div class="relative">
+              <input
+                id="auth-confirm-password"
+                name="confirm-password"
+                [type]="confirmPasswordVisible() ? 'text' : 'password'"
+                autocomplete="new-password"
+                class="pe-12!"
+              />
+              <button
+                type="button"
+                class="absolute inset-y-0 end-0 grid w-12 place-items-center text-[#717078] hover:text-[#801e3e]"
+                [attr.aria-label]="
+                  (confirmPasswordVisible()
+                    ? 'AUTH.HIDE_CONFIRM_PASSWORD'
+                    : 'AUTH.SHOW_CONFIRM_PASSWORD'
+                  ) | translate
+                "
+                [attr.aria-pressed]="confirmPasswordVisible()"
+                (click)="confirmPasswordVisible.set(!confirmPasswordVisible())"
+              >
+                <i
+                  class="pi text-base"
+                  [class.pi-eye]="!confirmPasswordVisible()"
+                  [class.pi-eye-slash]="confirmPasswordVisible()"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm leading-relaxed text-[#353437]">
+            <div class="flex items-start gap-3">
+              <input
+                id="auth-terms"
+                name="terms"
+                type="checkbox"
+                class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto"
+              />
+              <label
+                for="auth-terms"
+                class="mb-0! text-sm! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!"
+              >
+                {{ 'AUTH.TERMS_PREFIX' | translate }}
+                <a
+                  [routerLink]="termsRoute()"
+                  class="underline underline-offset-2 hover:text-[#801e3e]"
+                  >{{ 'FOOTER.TERMS_AND_CONDITIONS' | translate }}</a
+                >
+                {{ 'AUTH.PRIVACY_PREFIX' | translate }}
+                <a
+                  [routerLink]="privacyRoute()"
+                  class="underline underline-offset-2 hover:text-[#801e3e]"
+                  >{{ 'FOOTER.PRIVACY_POLICY' | translate }}</a>{{
+                  'AUTH.AGREEMENT_END' | translate
+                }}
+              </label>
+            </div>
+            <div class="flex items-start gap-3">
+              <input
+                id="auth-news"
+                name="newsletter"
+                type="checkbox"
+                class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto"
+              />
+              <label
+                for="auth-news"
+                class="mb-0! text-sm! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!"
+                >{{ 'AUTH.NEWS_OPT_IN' | translate }}</label
+              >
+            </div>
+          </div>
+        }
+
+        <button
+          type="button"
+          class="flex min-h-14 w-full items-center justify-center bg-[#0e0e0f] px-5 py-4 text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#801e3e]"
+        >
+          {{ contentKey() + '.ACTION' | translate }}
+        </button>
+      </form>
+
+      @if (mode() === 'login') {
+        @if (createAccountRoute(); as registerRoute) {
+          <div class="mt-10 border-t border-[#e5e0e2] pt-8">
+            <p class="text-sm text-[#717078]">{{ 'AUTH.NEW_CUSTOMER' | translate }}</p>
+            <a
+              [routerLink]="registerRoute"
+              class="mt-5 flex min-h-12 w-full items-center justify-center border border-[#0e0e0f] px-5 py-3 text-[0.6875rem] font-semibold tracking-[0.18em] uppercase transition-colors hover:border-[#801e3e] hover:text-[#801e3e]"
+            >
+              {{ 'AUTH.REGISTER.ACTION' | translate }}
+            </a>
+          </div>
+        }
+      } @else if (mode() === 'register') {
+        <p class="mt-8 text-center text-sm leading-relaxed text-[#717078]">
+          {{ 'AUTH.EXISTING_CUSTOMER' | translate }}
+          <a
+            [routerLink]="signInRoute()"
+            class="inline-flex min-h-6 items-center text-[#0e0e0f] underline underline-offset-4 hover:text-[#801e3e]"
+            >{{ 'COMMON.SIGN_IN' | translate }}</a
+          >
+        </p>
+      } @else {
+        <div class="mt-10 border-t border-[#e5e0e2] pt-8 text-center">
+          <a
+            [routerLink]="signInRoute()"
+            class="inline-flex min-h-11 items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase underline-offset-4 hover:text-[#801e3e] hover:underline"
+          >
+            <i class="pi pi-arrow-left rtl:rotate-180" aria-hidden="true"></i>
+            {{ 'AUTH.BACK_TO_LOGIN' | translate }}
+          </a>
+        </div>
+      }
+    </div>
+  </section>
+</div>

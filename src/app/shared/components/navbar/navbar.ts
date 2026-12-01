@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AutoFocus } from 'primeng/autofocus';
 import { Drawer } from 'primeng/drawer';
@@ -36,7 +36,7 @@ export interface NavbarAction extends NavbarLink {
 
 @Component({
   selector: 'app-navbar',
-  imports: [AutoFocus, Drawer, NgTemplateOutlet, RouterLink, TranslatePipe],
+  imports: [AutoFocus, Drawer, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './navbar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

@@ -15,6 +15,44 @@
       "SIGN_IN": "Sign in",
       "WISHLIST": "Wishlist"
     },
+    "AUTH": {
+      "EMAIL": "Email address",
+      "PASSWORD": "Password",
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "SHOW_PASSWORD": "Show password",
+      "HIDE_PASSWORD": "Hide password",
+      "PASSWORD_HINT": "At least 8 characters",
+      "FORGOT_PASSWORD": "Forgot password?",
+      "NEW_CUSTOMER": "New to Tawakkul?",
+      "EXISTING_CUSTOMER": "Already have an account?",
+      "BACK_TO_LOGIN": "Back to sign in",
+      "LOGIN": {
+        "TITLE": "Sign in",
+        "INTRO": "Access your orders, saved addresses and wishlist.",
+        "ACTION": "Sign in"
+      },
+      "REGISTER": {
+        "TITLE": "Create account",
+        "INTRO": "An account is optional — guest checkout is always available.",
+        "ACTION": "Create account"
+      },
+      "RESET": {
+        "TITLE": "Forgot password?",
+        "INTRO": "Enter your email address and we’ll send you a link to reset your password.",
+        "ACTION": "Send reset link"
+      },
+      "PHONE": "Phone number",
+      "OPTIONAL": "Optional",
+      "CONFIRM_PASSWORD": "Confirm password",
+      "PASSWORD_LETTERS_NUMBERS": "Letters and numbers",
+      "SHOW_CONFIRM_PASSWORD": "Show confirm password",
+      "HIDE_CONFIRM_PASSWORD": "Hide confirm password",
+      "TERMS_PREFIX": "I agree to the",
+      "PRIVACY_PREFIX": "and have read the",
+      "AGREEMENT_END": ".",
+      "NEWS_OPT_IN": "Send me news about collections and releases (optional)."
+    },
     "NAVBAR": {
       "MENU": "Menu",
       "OPEN_MENU": "Open menu",
@@ -39,6 +77,14 @@
     "CUSTOMER": {
       "HOME_WELCOME": "Welcome to Tawakkul Modest",
       "ANNOUNCEMENT": "Discover the new perspective on modest fashion.",
+      "WISHLIST": {
+        "EYEBROW": "Saved for later",
+        "SAVED_COUNT": "{{count}} saved pieces · Stored on this device",
+        "EMPTY_TITLE": "Your wishlist is empty",
+        "EMPTY_DESCRIPTION": "Save the pieces you love by selecting the heart icon.",
+        "EMPTY_HINT": "They’ll be kept here for later.",
+        "CONTINUE_SHOPPING": "Continue shopping"
+      },
       "SHOPPING_BAG": {
         "TITLE": "Shopping Bag ({{count}})",
         "EMPTY_LABEL": "Shopping bag, 0 items",
@@ -46,6 +92,26 @@
         "EMPTY_TITLE": "Your bag is empty",
         "EMPTY_DESCRIPTION": "Discover pieces made to stand apart.",
         "SHOP_COLLECTION": "Shop the collection"
+      },
+      "SEARCH": {
+        "INPUT_LABEL": "Search products",
+        "PLACEHOLDER": "Search Tawakkul",
+        "CLOSE": "Close search",
+        "RECENT": "Recent searches",
+        "CLEAR": "Clear history",
+        "SUGGESTED": "Suggested",
+        "TRENDING": "Trending now",
+        "NO_RECENT": "No recent searches.",
+        "NO_TRENDING": "No trending pieces available yet.",
+        "UNAVAILABLE": "Product search is currently unavailable.",
+        "QUERIES": {
+          "SET": "Tawakkul Set",
+          "HOODIE": "Hoodie Abaya",
+          "SPORT": "Sport Chic",
+          "COAT": "Maxi coat",
+          "SCARF": "Silk scarf",
+          "SWIM": "Swim"
+        }
       }
     },
     "FOOTER": {
@@ -224,6 +290,12 @@
           "BODY": "The final terms will cover the use of Tawakkul’s brand assets, imagery and content."
         }
       }
+    },
+    "STORY": {
+      "LOADING": "Loading our story…",
+      "ERROR": "Our story could not be loaded. Please try again.",
+      "RETRY": "Try again",
+      "EMPTY": "Our story will be shared here soon."
     }
   },
   "ar": {
@@ -241,6 +313,44 @@
       "SHIPPING_AND_RETURNS": "الشحن والإرجاع",
       "SIGN_IN": "تسجيل الدخول",
       "WISHLIST": "قائمة الأمنيات"
+    },
+    "AUTH": {
+      "EMAIL": "البريد الإلكتروني",
+      "PASSWORD": "كلمة المرور",
+      "FIRST_NAME": "الاسم الأول",
+      "LAST_NAME": "اسم العائلة",
+      "SHOW_PASSWORD": "إظهار كلمة المرور",
+      "HIDE_PASSWORD": "إخفاء كلمة المرور",
+      "PASSWORD_HINT": "٨ أحرف على الأقل",
+      "FORGOT_PASSWORD": "نسيتم كلمة المرور؟",
+      "NEW_CUSTOMER": "جدد في توكّل؟",
+      "EXISTING_CUSTOMER": "لديكم حساب بالفعل؟",
+      "BACK_TO_LOGIN": "العودة إلى تسجيل الدخول",
+      "LOGIN": {
+        "TITLE": "تسجيل الدخول",
+        "INTRO": "اطّلعوا على طلباتكم وعناوينكم المحفوظة وقائمة أمنياتكم.",
+        "ACTION": "تسجيل الدخول"
+      },
+      "REGISTER": {
+        "TITLE": "إنشاء حساب",
+        "INTRO": "إنشاء الحساب اختياري — يمكنكم دائمًا إتمام الشراء كضيوف.",
+        "ACTION": "إنشاء حساب"
+      },
+      "RESET": {
+        "TITLE": "نسيتم كلمة المرور؟",
+        "INTRO": "أدخلوا بريدكم الإلكتروني لنرسل إليكم رابطًا لإعادة تعيين كلمة المرور.",
+        "ACTION": "إرسال رابط إعادة التعيين"
+      },
+      "PHONE": "رقم الهاتف",
+      "OPTIONAL": "اختياري",
+      "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
+      "PASSWORD_LETTERS_NUMBERS": "أحرف وأرقام",
+      "SHOW_CONFIRM_PASSWORD": "إظهار تأكيد كلمة المرور",
+      "HIDE_CONFIRM_PASSWORD": "إخفاء تأكيد كلمة المرور",
+      "TERMS_PREFIX": "أوافق على",
+      "PRIVACY_PREFIX": "وأقرّ بأنني قرأت",
+      "AGREEMENT_END": ".",
+      "NEWS_OPT_IN": "أرسلوا إليّ أخبار المجموعات والإصدارات الجديدة (اختياري)."
     },
     "NAVBAR": {
       "MENU": "القائمة",
@@ -266,6 +376,14 @@
     "CUSTOMER": {
       "HOME_WELCOME": "أهلًا بكم في توكّل مودست",
       "ANNOUNCEMENT": "اكتشفوا منظورًا جديدًا للأزياء المحتشمة.",
+      "WISHLIST": {
+        "EYEBROW": "محفوظة لوقت لاحق",
+        "SAVED_COUNT": "{{count}} قطعة محفوظة · محفوظة على هذا الجهاز",
+        "EMPTY_TITLE": "قائمة أمنياتكم فارغة",
+        "EMPTY_DESCRIPTION": "احفظوا القطع التي تحبّونها بالضغط على رمز القلب.",
+        "EMPTY_HINT": "ستجدونها هنا لوقت لاحق.",
+        "CONTINUE_SHOPPING": "متابعة التسوّق"
+      },
       "SHOPPING_BAG": {
         "TITLE": "حقيبة التسوّق ({{count}})",
         "EMPTY_LABEL": "حقيبة التسوّق، ٠ قطعة",
@@ -273,6 +391,26 @@
         "EMPTY_TITLE": "حقيبة التسوّق فارغة",
         "EMPTY_DESCRIPTION": "اكتشفوا قطعًا صُمّمت لتتميّز.",
         "SHOP_COLLECTION": "تسوّقوا المجموعة"
+      },
+      "SEARCH": {
+        "INPUT_LABEL": "البحث عن المنتجات",
+        "PLACEHOLDER": "ابحثوا في توكّل",
+        "CLOSE": "إغلاق البحث",
+        "RECENT": "عمليات البحث الأخيرة",
+        "CLEAR": "مسح السجل",
+        "SUGGESTED": "اقتراحات",
+        "TRENDING": "الرائج الآن",
+        "NO_RECENT": "لا توجد عمليات بحث سابقة.",
+        "NO_TRENDING": "لا تتوفّر قطع رائجة حاليًا.",
+        "UNAVAILABLE": "البحث عن المنتجات غير متاح حاليًا.",
+        "QUERIES": {
+          "SET": "طقم توكّل",
+          "HOODIE": "عباءة بغطاء رأس",
+          "SPORT": "أناقة رياضية",
+          "COAT": "معطف طويل",
+          "SCARF": "وشاح حريري",
+          "SWIM": "سباحة"
+        }
       }
     },
     "FOOTER": {
@@ -451,6 +589,12 @@
           "BODY": "ستتناول الشروط النهائية استخدام عناصر هوية توكّل وصوره ومحتواه."
         }
       }
+    },
+    "STORY": {
+      "LOADING": "جارٍ تحميل قصّتنا…",
+      "ERROR": "تعذّر تحميل قصّتنا. يرجى إعادة المحاولة.",
+      "RETRY": "إعادة المحاولة",
+      "EMPTY": "سنشارككم قصّتنا هنا قريبًا."
     }
   }
 }

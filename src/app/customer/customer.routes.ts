@@ -12,6 +12,26 @@ export const CUSTOMER_ROUTES: Routes = [
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
+        path: 'our-story',
+        loadComponent: () => import('./our-story/our-story').then((m) => m.OurStory),
+      },
+      {
+        path: 'login',
+        loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
+      },
+      {
+        path: 'register',
+        loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
+      },
+      {
+        path: 'forgot-password',
+        loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
+      },
+      {
+        path: 'wishlist',
+        loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),
+      },
+      {
         path: '',
         loadChildren: () =>
           import('./support/support.routes').then((module) => module.SUPPORT_ROUTES),

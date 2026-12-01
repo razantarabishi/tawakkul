@@ -9,11 +9,12 @@ import {
   NavbarLink,
 } from '../../../shared/components/navbar/navbar';
 import { ShoppingBag } from '../../cart/shopping-bag/shopping-bag';
+import { SearchOverlay } from '../../search/search-overlay';
 import { SUPPORT_PAGES } from '../../support/support-pages';
 
 const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS' };
 const KIDS = { label: 'NAVBAR.KIDS' };
-const OUR_STORY = { label: 'NAVBAR.OUR_STORY' };
+const OUR_STORY = { label: 'NAVBAR.OUR_STORY', route: '/our-story' };
 const SIZE_GUIDE = SUPPORT_PAGES.size;
 const WOMEN_LINKS: readonly NavbarLink[] = [
   { label: 'NAVBAR.SHOP_ALL' },
@@ -26,12 +27,14 @@ const WOMEN_LINKS: readonly NavbarLink[] = [
 
 @Component({
   selector: 'app-customer-layout',
-  imports: [Footer, Navbar, RouterOutlet, ShoppingBag, TranslatePipe],
+  imports: [Footer, Navbar, RouterOutlet, SearchOverlay, ShoppingBag, TranslatePipe],
   templateUrl: './customer-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerLayout {
   private readonly shoppingBag = viewChild.required(ShoppingBag);
+  private readonly searchOverlay = viewChild.required(SearchOverlay);
+  protected readonly searchCollections = WOMEN_LINKS.slice(1, 5);
 
   protected readonly brand = {
     nameKey: 'COMMON.BRAND_NAME',
@@ -62,9 +65,14 @@ export class CustomerLayout {
   ];
 
   protected readonly actions: readonly NavbarAction[] = [
-    { label: 'NAVBAR.SEARCH', icon: 'search' },
-    { label: 'COMMON.SIGN_IN', icon: 'account', inMobileMenu: true },
-    { label: 'COMMON.WISHLIST', icon: 'heart', inMobileMenu: true },
+    {
+      label: 'NAVBAR.SEARCH',
+      icon: 'search',
+      opensDialog: true,
+      onSelect: (trigger) => this.searchOverlay().open(trigger),
+    },
+    { label: 'COMMON.SIGN_IN', route: '/login', icon: 'account', inMobileMenu: true },
+    { label: 'COMMON.WISHLIST', route: '/wishlist', icon: 'heart', inMobileMenu: true },
     {
       label: 'CUSTOMER.SHOPPING_BAG.EMPTY_LABEL',
       icon: 'bag',
