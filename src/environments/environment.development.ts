@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  supabaseUrl: 'https://YOUR_PROJECT.supabase.co',
-  supabasePublishableKey: 'YOUR_PUBLISHABLE_KEY'
+  supabaseUrl: 'https://abbhyxixyhurngmnizwu.supabase.co',
+  supabaseAnonKey: 'sb_publishable_OUGk7jSFxyQAOu7iRoTbqA_bzwIbp-p',
 };
