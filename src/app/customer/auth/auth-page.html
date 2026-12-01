@@ -1,8 +1,25 @@
-<app-auth-screen
-  [mode]="mode()"
-  signInRoute="/login"
-  createAccountRoute="/register"
-  forgotPasswordRoute="/forgot-password"
-  termsRoute="/terms"
-  privacyRoute="/privacy"
-/>
+@if (!auth.ready()) {
+  <p role="status" class="mx-auto max-w-[88rem] px-5 py-16 text-sm text-[#5c5759]">
+    {{ 'AUTH.INITIALIZING' | translate }}
+  </p>
+} @else if (auth.user(); as user) {
+  <app-customer-account
+    [user]="user"
+    [signingOut]="busy()"
+    [signOutError]="errorKey()"
+    (signOut)="signOut()"
+  />
+} @else {
+  <app-auth-screen
+    [mode]="mode()"
+    signInRoute="/login"
+    createAccountRoute="/register"
+    forgotPasswordRoute="/forgot-password"
+    termsRoute="/terms"
+    privacyRoute="/privacy"
+    [busy]="busy()"
+    [errorKey]="errorKey()"
+    [successKey]="successKey()"
+    (submitted)="submit($event)"
+  />
+}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Footer, FooterLink, FooterSocialLink } from '../../../shared/components/footer/footer';
@@ -11,9 +11,10 @@ import {
 import { ShoppingBag } from '../../cart/shopping-bag/shopping-bag';
 import { SearchOverlay } from '../../search/search-overlay';
 import { SUPPORT_PAGES } from '../../support/support-pages';
+import { AuthService } from '../../../core/services/auth';
 
 const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS' };
-const KIDS = { label: 'NAVBAR.KIDS' };
+const KIDS = { label: 'NAVBAR.KIDS', route: '/kids' };
 const OUR_STORY = { label: 'NAVBAR.OUR_STORY', route: '/our-story' };
 const SIZE_GUIDE = SUPPORT_PAGES.size;
 const WOMEN_LINKS: readonly NavbarLink[] = [
@@ -32,6 +33,7 @@ const WOMEN_LINKS: readonly NavbarLink[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerLayout {
+  private readonly auth = inject(AuthService);
   private readonly shoppingBag = viewChild.required(ShoppingBag);
   private readonly searchOverlay = viewChild.required(SearchOverlay);
   protected readonly searchCollections = WOMEN_LINKS.slice(1, 5);
@@ -64,14 +66,19 @@ export class CustomerLayout {
     OUR_STORY,
   ];
 
-  protected readonly actions: readonly NavbarAction[] = [
+  protected readonly actions = computed<readonly NavbarAction[]>(() => [
     {
       label: 'NAVBAR.SEARCH',
       icon: 'search',
       opensDialog: true,
       onSelect: (trigger) => this.searchOverlay().open(trigger),
     },
-    { label: 'COMMON.SIGN_IN', route: '/login', icon: 'account', inMobileMenu: true },
+    {
+      label: this.auth.user() ? 'AUTH.ACCOUNT' : 'COMMON.SIGN_IN',
+      route: '/login',
+      icon: 'account',
+      inMobileMenu: true,
+    },
     { label: 'COMMON.WISHLIST', route: '/wishlist', icon: 'heart', inMobileMenu: true },
     {
       label: 'CUSTOMER.SHOPPING_BAG.EMPTY_LABEL',
@@ -79,7 +86,7 @@ export class CustomerLayout {
       opensDialog: true,
       onSelect: (trigger) => this.shoppingBag().open(trigger),
     },
-  ];
+  ]);
 
   protected readonly website = { label: 'tawakkulmodest.com', url: 'https://tawakkulmodest.com/' };
   protected readonly shopLinks: readonly FooterLink[] = [NEW_ARRIVALS, ...WOMEN_LINKS, KIDS];
@@ -92,11 +99,11 @@ export class CustomerLayout {
   protected readonly careLinks: readonly FooterLink[] = [
     ...this.mobileSupportLinks,
     { label: 'FOOTER.TRACK_ORDER' },
-    { label: 'FOOTER.MY_ACCOUNT' },
+    { label: 'FOOTER.MY_ACCOUNT', route: '/login' },
   ];
   protected readonly aboutLinks: readonly FooterLink[] = [
     OUR_STORY,
-    { label: 'FOOTER.CONNECTION' },
+    { label: 'FOOTER.CONNECTION', route: '/kids' },
   ];
   protected readonly legalLinks: readonly FooterLink[] = [
     SUPPORT_PAGES.privacy,

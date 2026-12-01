@@ -1,17 +1,43 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { AuthScreen, AuthScreenMode } from '../../shared/components/auth-screen/auth-screen';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { isAuthApiError } from '@supabase/supabase-js';
+import { AuthService } from '../../core/services/auth';
+import { CustomerAccount } from '../account/customer-account/customer-account';
+import {
+  AuthScreen,
+  AuthScreenMode,
+  AuthSubmission,
+} from '../../shared/components/auth-screen/auth-screen';
 
 @Component({
   selector: 'app-auth-page',
-  imports: [AuthScreen],
+  imports: [AuthScreen, CustomerAccount, TranslatePipe],
   templateUrl: './auth-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  protected readonly auth = inject(AuthService);
+  protected readonly busy = signal(false);
+  protected readonly errorKey = signal('');
+  protected readonly successKey = signal('');
+  private confirmationHandled = false;
   private readonly segments = toSignal(this.route.url, { initialValue: this.route.snapshot.url });
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
 
   protected readonly mode = computed<AuthScreenMode>(() => {
     switch (this.segments()[0]?.path) {
@@ -23,4 +49,124 @@ export class AuthPage {
         return 'login';
     }
   });
+
+  constructor() {
+    effect(() => {
+      this.mode();
+      const registered = this.queryParams().get('registered');
+      this.errorKey.set(
+        registered === 'confirmation-expired'
+          ? 'AUTH.ERRORS.CONFIRMATION'
+          : registered === 'confirmation-error'
+            ? 'AUTH.ERRORS.CONFIRMATION_FAILED'
+            : '',
+      );
+      this.successKey.set(
+        this.mode() === 'login' && registered === 'confirm'
+          ? 'AUTH.REGISTER.CHECK_EMAIL'
+          : this.mode() === 'login' && registered === 'confirmation-missing'
+            ? 'AUTH.REGISTER.CONFIRMATION_RETURN'
+            : this.mode() === 'login' && registered === 'verified'
+              ? 'AUTH.REGISTER.CONFIRMED'
+              : this.mode() === 'login' && registered === 'created'
+                ? 'AUTH.REGISTER.SUCCESS'
+                : '',
+      );
+    });
+    effect(() => {
+      if (
+        this.auth.ready() &&
+        this.mode() === 'login' &&
+        this.queryParams().get('confirmed') === '1' &&
+        !this.confirmationHandled
+      ) {
+        this.confirmationHandled = true;
+        void this.finishConfirmation();
+      }
+    });
+  }
+
+  protected async submit(details: AuthSubmission): Promise<void> {
+    if (this.busy() || details.mode !== this.mode()) return;
+    this.busy.set(true);
+    this.errorKey.set('');
+    this.successKey.set('');
+    try {
+      if (details.mode === 'register') {
+        const origin = this.document.location.origin;
+        const confirmEmail = await this.auth.register(
+          details,
+          new URL('/login?confirmed=1', origin).href,
+        );
+        await this.router.navigate(['/login'], {
+          queryParams: { registered: confirmEmail ? 'confirm' : 'created' },
+        });
+      } else if (details.mode === 'login') {
+        await this.auth.signIn(details.email, details.password);
+        await this.router.navigateByUrl('/');
+      }
+    } catch (error: unknown) {
+      this.errorKey.set(this.authErrorKey(error, details.mode));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async signOut(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.errorKey.set('');
+    try {
+      await this.auth.signOut();
+      this.successKey.set('AUTH.SIGNED_OUT');
+    } catch {
+      this.errorKey.set('AUTH.ERRORS.SIGN_OUT');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async finishConfirmation(): Promise<void> {
+    this.busy.set(true);
+    try {
+      // The SDK may establish a session from the confirmation link. Return to
+      // credentials login, matching the same flow as immediate signup success.
+      const result = await this.auth.completeEmailConfirmation();
+      await this.router.navigate(['/login'], {
+        queryParams: {
+          registered:
+            result === 'verified'
+              ? 'verified'
+              : result === 'failed'
+                ? 'confirmation-error'
+                : `confirmation-${result}`,
+        },
+        replaceUrl: true,
+      });
+    } catch {
+      this.errorKey.set('AUTH.ERRORS.SIGN_OUT');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private authErrorKey(error: unknown, mode: AuthScreenMode): string {
+    if (isAuthApiError(error)) {
+      switch (error.code) {
+        case 'invalid_credentials':
+          return 'AUTH.ERRORS.CREDENTIALS';
+        case 'email_not_confirmed':
+          return 'AUTH.ERRORS.CONFIRM_EMAIL';
+        case 'user_already_exists':
+        case 'email_exists':
+          return 'AUTH.ERRORS.EXISTS';
+        case 'weak_password':
+          return 'AUTH.ERRORS.WEAK_PASSWORD';
+        case 'over_email_send_rate_limit':
+        case 'over_request_rate_limit':
+          return 'AUTH.ERRORS.RATE_LIMIT';
+      }
+    }
+    return mode === 'register' ? 'AUTH.ERRORS.REGISTER' : 'AUTH.ERRORS.LOGIN';
+  }
 }

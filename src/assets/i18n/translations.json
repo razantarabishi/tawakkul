@@ -35,12 +35,17 @@
       "REGISTER": {
         "TITLE": "Create account",
         "INTRO": "An account is optional — guest checkout is always available.",
-        "ACTION": "Create account"
+        "ACTION": "Create account",
+        "SUCCESS": "Your account is ready. Enter your email and password to sign in.",
+        "CHECK_EMAIL": "Check your email to confirm your account, then enter your email and password to sign in.",
+        "CONFIRMED": "Your email is confirmed. Enter your email and password to sign in.",
+        "CONFIRMATION_RETURN": "No confirmation session was returned. If you confirmed your email, enter your email and password to sign in. Otherwise, open the latest confirmation email."
       },
       "RESET": {
         "TITLE": "Forgot password?",
         "INTRO": "Enter your email address and we’ll send you a link to reset your password.",
-        "ACTION": "Send reset link"
+        "ACTION": "Send reset link",
+        "UNAVAILABLE": "Password reset is not available yet. Please contact us for help."
       },
       "PHONE": "Phone number",
       "OPTIONAL": "Optional",
@@ -51,7 +56,37 @@
       "TERMS_PREFIX": "I agree to the",
       "PRIVACY_PREFIX": "and have read the",
       "AGREEMENT_END": ".",
-      "NEWS_OPT_IN": "Send me news about collections and releases (optional)."
+      "NEWS_OPT_IN": "Send me news about collections and releases (optional).",
+      "INITIALIZING": "Checking your session…",
+      "SUBMITTING": "Please wait…",
+      "ACCOUNT": "My account",
+      "SIGNED_IN": "You are signed in",
+      "SIGN_OUT": "Sign out",
+      "SIGNED_OUT": "You have signed out.",
+      "CONTINUE_SHOPPING": "Continue shopping",
+      "NEWS_UNAVAILABLE": "Newsletter signup is not available yet.",
+      "VALIDATION": {
+        "FIRST_NAME": "Enter your first name (up to 120 characters).",
+        "LAST_NAME": "Enter your last name (up to 120 characters).",
+        "EMAIL": "Enter a valid email address.",
+        "PHONE": "Use up to 40 characters for your phone number.",
+        "PASSWORD": "Use 8–128 characters with at least one letter and one number.",
+        "PASSWORD_REQUIRED": "Enter your password.",
+        "CONFIRM_PASSWORD": "Enter the same password in both fields.",
+        "TERMS": "Accept the terms and privacy policy to create your account."
+      },
+      "ERRORS": {
+        "CREDENTIALS": "The email or password is incorrect.",
+        "CONFIRM_EMAIL": "Confirm your email address before signing in.",
+        "EXISTS": "An account with this email already exists. Please sign in.",
+        "WEAK_PASSWORD": "Choose a stronger password that meets the password requirements.",
+        "RATE_LIMIT": "Too many attempts. Please wait a while and try again.",
+        "REGISTER": "We couldn’t create your account. Please try again. If this continues, contact us.",
+        "LOGIN": "We couldn’t sign you in. Please check your connection and try again.",
+        "SIGN_OUT": "We couldn’t sign you out. Please try again.",
+        "CONFIRMATION": "This confirmation link is invalid or expired. Try signing in if you have already confirmed your email.",
+        "CONFIRMATION_FAILED": "We couldn’t complete email confirmation. Please check your connection and open the latest confirmation email."
+      }
     },
     "NAVBAR": {
       "MENU": "Menu",
@@ -296,6 +331,56 @@
       "ERROR": "Our story could not be loaded. Please try again.",
       "RETRY": "Try again",
       "EMPTY": "Our story will be shared here soon."
+    },
+    "KIDS": {
+      "SHOP_COLLECTION": "Shop the collection",
+      "COLLECTION": "The collection",
+      "COLLECTION_EMPTY": "There are no pieces available in this collection yet.",
+      "EXPLORE_WOMEN": "Explore the women’s collection",
+      "WOMEN_UNAVAILABLE": "The women’s collection is not available yet.",
+      "LOADING": "Loading Tawakkul Kids…",
+      "ERROR": "We couldn’t load this page. Please try again.",
+      "RETRY": "Try again",
+      "EMPTY": "Tawakkul Kids content is not available yet."
+    },
+    "ACCOUNT": {
+      "EYEBROW": "Your Tawakkul",
+      "INTRO": "A little space for you. Keep your personal details close and your favourites closer.",
+      "NAVIGATION": "Account navigation",
+      "MEMBER_SINCE": "Member since {{date}}",
+      "DETAILS": "Account details",
+      "HELP": "Help & support",
+      "YOUR_SPACE": "Considered, just for you",
+      "WELCOME": "Welcome to your account.",
+      "WELCOME_DESCRIPTION": "Manage the details that make your Tawakkul experience yours. Your next favourite piece is only a moment away.",
+      "PERSONAL_INFORMATION": "Personal information",
+      "DETAILS_DESCRIPTION": "Your name and contact details, all in one place.",
+      "EDIT": "Edit details",
+      "LOADING": "Loading your personal details…",
+      "LOAD_ERROR": "We couldn’t load your profile. Please try again.",
+      "MISSING": "Your profile is not available. Contact us for help completing your account.",
+      "SAVED": "Your personal details have been updated.",
+      "SAVE_ERROR": "We couldn’t save your details. Please try again. If this continues, contact us.",
+      "EMAIL_NOTE": "This is the email address you use to sign in.",
+      "SAVE": "Save changes",
+      "SAVING": "Saving…",
+      "CANCEL": "Cancel",
+      "NOT_PROVIDED": "Not provided",
+      "WISHLIST_TITLE": "Your favourites",
+      "WISHLIST_DESCRIPTION": "Return to the pieces you have your eye on. A wardrobe, thoughtfully considered.",
+      "SUPPORT_TITLE": "Here to help",
+      "SUPPORT_DESCRIPTION": "A question about fit, fabric or your account? Get in touch with our team.",
+      "PRIVACY_NOTE": "Your personal details are visible only to you in your customer account.",
+      "RETRY": "Try again",
+      "AVATAR_ADD": "Add profile photo",
+      "AVATAR_CHANGE": "Change profile photo",
+      "AVATAR_HINT": "Private photo · JPG, PNG or WebP · Max. 2 MB",
+      "AVATAR_UPLOADING": "Uploading your photo…",
+      "AVATAR_SAVED": "Your profile photo has been updated.",
+      "AVATAR_TYPE_ERROR": "Choose a JPEG, PNG or WebP image.",
+      "AVATAR_SIZE_ERROR": "Choose a non-empty image smaller than 2 MB.",
+      "AVATAR_INVALID_ERROR": "This image could not be opened. Please choose another file.",
+      "AVATAR_UPLOAD_ERROR": "We couldn’t update your photo. Please try again."
     }
   },
   "ar": {
@@ -334,12 +419,17 @@
       "REGISTER": {
         "TITLE": "إنشاء حساب",
         "INTRO": "إنشاء الحساب اختياري — يمكنكم دائمًا إتمام الشراء كضيوف.",
-        "ACTION": "إنشاء حساب"
+        "ACTION": "إنشاء حساب",
+        "SUCCESS": "حسابكم جاهز. أدخلوا بريدكم الإلكتروني وكلمة المرور لتسجيل الدخول.",
+        "CHECK_EMAIL": "تحقّقوا من بريدكم لتأكيد الحساب، ثم أدخلوا البريد الإلكتروني وكلمة المرور لتسجيل الدخول.",
+        "CONFIRMED": "تم تأكيد بريدكم الإلكتروني. أدخلوا البريد الإلكتروني وكلمة المرور لتسجيل الدخول.",
+        "CONFIRMATION_RETURN": "لم تصل جلسة تأكيد. إذا أكّدتم بريدكم، أدخلوا البريد الإلكتروني وكلمة المرور لتسجيل الدخول. وإلّا، افتحوا أحدث رسالة تأكيد."
       },
       "RESET": {
         "TITLE": "نسيتم كلمة المرور؟",
         "INTRO": "أدخلوا بريدكم الإلكتروني لنرسل إليكم رابطًا لإعادة تعيين كلمة المرور.",
-        "ACTION": "إرسال رابط إعادة التعيين"
+        "ACTION": "إرسال رابط إعادة التعيين",
+        "UNAVAILABLE": "استعادة كلمة المرور غير متاحة حاليًا. يُرجى التواصل معنا للمساعدة."
       },
       "PHONE": "رقم الهاتف",
       "OPTIONAL": "اختياري",
@@ -350,7 +440,37 @@
       "TERMS_PREFIX": "أوافق على",
       "PRIVACY_PREFIX": "وأقرّ بأنني قرأت",
       "AGREEMENT_END": ".",
-      "NEWS_OPT_IN": "أرسلوا إليّ أخبار المجموعات والإصدارات الجديدة (اختياري)."
+      "NEWS_OPT_IN": "أرسلوا إليّ أخبار المجموعات والإصدارات الجديدة (اختياري).",
+      "INITIALIZING": "جارٍ التحقق من جلستكم…",
+      "SUBMITTING": "يُرجى الانتظار…",
+      "ACCOUNT": "حسابي",
+      "SIGNED_IN": "تم تسجيل دخولكم",
+      "SIGN_OUT": "تسجيل الخروج",
+      "SIGNED_OUT": "تم تسجيل خروجكم.",
+      "CONTINUE_SHOPPING": "متابعة التسوّق",
+      "NEWS_UNAVAILABLE": "الاشتراك في النشرة البريدية غير متاح حاليًا.",
+      "VALIDATION": {
+        "FIRST_NAME": "أدخلوا الاسم الأول (حتى ١٢٠ حرفًا).",
+        "LAST_NAME": "أدخلوا اسم العائلة (حتى ١٢٠ حرفًا).",
+        "EMAIL": "أدخلوا عنوان بريد إلكتروني صالحًا.",
+        "PHONE": "استخدموا حتى ٤٠ حرفًا لرقم الهاتف.",
+        "PASSWORD": "استخدموا من ٨ إلى ١٢٨ حرفًا مع حرف واحد ورقم واحد على الأقل.",
+        "PASSWORD_REQUIRED": "أدخلوا كلمة المرور.",
+        "CONFIRM_PASSWORD": "أدخلوا كلمة المرور نفسها في الحقلين.",
+        "TERMS": "وافقوا على الشروط وسياسة الخصوصية لإنشاء حسابكم."
+      },
+      "ERRORS": {
+        "CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+        "CONFIRM_EMAIL": "أكّدوا عنوان بريدكم الإلكتروني قبل تسجيل الدخول.",
+        "EXISTS": "يوجد حساب بهذا البريد الإلكتروني. يُرجى تسجيل الدخول.",
+        "WEAK_PASSWORD": "اختاروا كلمة مرور أقوى تستوفي المتطلبات.",
+        "RATE_LIMIT": "محاولات كثيرة. يُرجى الانتظار قليلًا والمحاولة مجددًا.",
+        "REGISTER": "تعذّر إنشاء حسابكم. يُرجى المحاولة مجددًا والتواصل معنا إذا استمرت المشكلة.",
+        "LOGIN": "تعذّر تسجيل دخولكم. تحقّقوا من الاتصال وحاولوا مجددًا.",
+        "SIGN_OUT": "تعذّر تسجيل خروجكم. يُرجى المحاولة مجددًا.",
+        "CONFIRMATION": "رابط التأكيد غير صالح أو منتهي الصلاحية. حاولوا تسجيل الدخول إذا أكّدتم بريدكم مسبقًا.",
+        "CONFIRMATION_FAILED": "تعذّر إتمام تأكيد البريد الإلكتروني. تحقّقوا من الاتصال وافتحوا أحدث رسالة تأكيد."
+      }
     },
     "NAVBAR": {
       "MENU": "القائمة",
@@ -595,6 +715,56 @@
       "ERROR": "تعذّر تحميل قصّتنا. يرجى إعادة المحاولة.",
       "RETRY": "إعادة المحاولة",
       "EMPTY": "سنشارككم قصّتنا هنا قريبًا."
+    },
+    "KIDS": {
+      "SHOP_COLLECTION": "تسوّقوا المجموعة",
+      "COLLECTION": "المجموعة",
+      "COLLECTION_EMPTY": "لا توجد قطع متاحة في هذه المجموعة حتى الآن.",
+      "EXPLORE_WOMEN": "اكتشفوا المجموعة النسائية",
+      "WOMEN_UNAVAILABLE": "المجموعة النسائية غير متاحة حتى الآن.",
+      "LOADING": "جارٍ تحميل توكّل للأطفال…",
+      "ERROR": "تعذّر تحميل هذه الصفحة. يُرجى المحاولة مجددًا.",
+      "RETRY": "حاولوا مجددًا",
+      "EMPTY": "محتوى توكّل للأطفال غير متاح حتى الآن."
+    },
+    "ACCOUNT": {
+      "EYEBROW": "مساحتكم في توكّل",
+      "INTRO": "مساحة خاصة بكم. تفاصيلكم الشخصية وقطعكم المفضّلة، في مكان واحد.",
+      "NAVIGATION": "التنقل في الحساب",
+      "MEMBER_SINCE": "عضو منذ {{date}}",
+      "DETAILS": "تفاصيل الحساب",
+      "HELP": "المساعدة والدعم",
+      "YOUR_SPACE": "تفاصيل مدروسة من أجلكم",
+      "WELCOME": "أهلًا بكم في حسابكم.",
+      "WELCOME_DESCRIPTION": "أديروا التفاصيل التي تجعل تجربتكم مع توكّل أقرب إليكم. قطعتكم المفضّلة القادمة على بُعد لحظات.",
+      "PERSONAL_INFORMATION": "المعلومات الشخصية",
+      "DETAILS_DESCRIPTION": "اسمكم وبيانات التواصل، في مكان واحد.",
+      "EDIT": "تعديل التفاصيل",
+      "LOADING": "جارٍ تحميل بياناتكم الشخصية…",
+      "LOAD_ERROR": "تعذّر تحميل ملفكم الشخصي. يُرجى المحاولة مجددًا.",
+      "MISSING": "ملفكم الشخصي غير متاح. تواصلوا معنا للمساعدة في إكمال حسابكم.",
+      "SAVED": "تم تحديث بياناتكم الشخصية.",
+      "SAVE_ERROR": "تعذّر حفظ بياناتكم. حاولوا مجددًا، وتواصلوا معنا إذا استمرت المشكلة.",
+      "EMAIL_NOTE": "هذا هو البريد الإلكتروني الذي تستخدمونه لتسجيل الدخول.",
+      "SAVE": "حفظ التغييرات",
+      "SAVING": "جارٍ الحفظ…",
+      "CANCEL": "إلغاء",
+      "NOT_PROVIDED": "غير مذكور",
+      "WISHLIST_TITLE": "قطعكم المفضّلة",
+      "WISHLIST_DESCRIPTION": "عودوا إلى القطع التي لفتت أنظاركم. خزانة تختارونها بعناية.",
+      "SUPPORT_TITLE": "نحن هنا للمساعدة",
+      "SUPPORT_DESCRIPTION": "سؤال عن المقاس أو القماش أو حسابكم؟ تواصلوا مع فريقنا.",
+      "PRIVACY_NOTE": "بياناتكم الشخصية تظهر لكم وحدكم في حساب العميل.",
+      "RETRY": "حاولوا مجددًا",
+      "AVATAR_ADD": "إضافة صورة شخصية",
+      "AVATAR_CHANGE": "تغيير الصورة الشخصية",
+      "AVATAR_HINT": "صورة خاصة · JPG أو PNG أو WebP · حتى ٢ ميغابايت",
+      "AVATAR_UPLOADING": "جارٍ رفع صورتكم…",
+      "AVATAR_SAVED": "تم تحديث صورتكم الشخصية.",
+      "AVATAR_TYPE_ERROR": "اختاروا صورة بصيغة JPEG أو PNG أو WebP.",
+      "AVATAR_SIZE_ERROR": "اختاروا صورة غير فارغة بحجم أقل من ٢ ميغابايت.",
+      "AVATAR_INVALID_ERROR": "تعذّر فتح هذه الصورة. يُرجى اختيار ملف آخر.",
+      "AVATAR_UPLOAD_ERROR": "تعذّر تحديث صورتكم. يُرجى المحاولة مجددًا."
     }
   }
 }

@@ -12,6 +12,10 @@ export const CUSTOMER_ROUTES: Routes = [
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
+        path: 'kids',
+        loadComponent: () => import('./kids/kids').then((m) => m.Kids),
+      },
+      {
         path: 'our-story',
         loadComponent: () => import('./our-story/our-story').then((m) => m.OurStory),
       },

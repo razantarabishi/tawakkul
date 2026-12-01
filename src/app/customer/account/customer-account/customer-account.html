@@ -1,0 +1,485 @@
+<article
+  class="mx-auto w-full max-w-[88rem] px-5 pt-6 pb-16 text-[#0e0e0f] [font-family:Arial,Helvetica,sans-serif] sm:px-8 sm:pb-24 lg:px-12 [&_:is(a,button,input):focus-visible]:outline-2 [&_:is(a,button,input):focus-visible]:outline-offset-4 [&_:is(a,button,input):focus-visible]:outline-[#801e3e]"
+>
+  <nav [attr.aria-label]="'SUPPORT.BREADCRUMB' | translate">
+    <ol class="flex flex-wrap items-center gap-2 text-xs">
+      <li>
+        <a
+          routerLink="/"
+          class="text-[#5c5759] underline-offset-4 hover:text-[#801e3e] hover:underline"
+          >{{ 'COMMON.HOME' | translate }}</a
+        >
+      </li>
+      <li aria-hidden="true" class="text-[#938a8e]">/</li>
+      <li aria-current="page">{{ 'AUTH.ACCOUNT' | translate }}</li>
+    </ol>
+  </nav>
+
+  <header
+    class="mt-10 flex flex-col gap-6 border-b border-[#e5e0e2] pb-9 sm:flex-row sm:items-end sm:justify-between lg:mt-14"
+  >
+    <div>
+      <p
+        class="mb-4 flex items-center gap-3 text-[0.625rem] font-semibold tracking-[0.2em] text-[#801e3e] uppercase"
+      >
+        <span aria-hidden="true" class="h-px w-8 bg-current"></span
+        >{{ 'ACCOUNT.EYEBROW' | translate }}
+      </p>
+      <h1
+        class="text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-bold tracking-[-0.04em] uppercase rtl:leading-tight"
+      >
+        {{ 'AUTH.ACCOUNT' | translate }}
+      </h1>
+      <p class="mt-4 max-w-xl text-sm leading-relaxed text-[#5c5759]">
+        {{ 'ACCOUNT.INTRO' | translate }}
+      </p>
+    </div>
+    <a
+      routerLink="/"
+      class="inline-flex min-h-11 self-start items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.1em] uppercase hover:text-[#801e3e] sm:self-auto"
+      ><span>{{ 'AUTH.CONTINUE_SHOPPING' | translate }}</span
+      ><i aria-hidden="true" class="pi pi-arrow-up-right text-xs rtl:-scale-x-100"></i
+    ></a>
+  </header>
+
+  <div class="mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
+    <aside
+      class="min-w-0 border border-[#e5e0e2] bg-[#faf9f8]"
+      [attr.aria-label]="'ACCOUNT.NAVIGATION' | translate"
+    >
+      <div
+        class="flex items-center gap-4 border-b border-[#e5e0e2] p-5 lg:flex-col lg:items-start lg:p-6"
+      >
+        <div class="relative size-14 shrink-0 lg:size-16" [attr.aria-busy]="avatarUploading()">
+          <div
+            class="grid size-full place-items-center overflow-hidden bg-[#801e3e] text-lg font-semibold tracking-wide text-white"
+          >
+            @if (profile.hasValue() && profile.value()?.avatarDisplayUrl && !avatarFailed()) {
+              <img
+                [src]="profile.value()?.avatarDisplayUrl"
+                alt=""
+                class="size-full object-cover"
+                (error)="avatarFailed.set(true)"
+              />
+            } @else {
+              <span aria-hidden="true">{{ initials() }}</span>
+            }
+          </div>
+          <input
+            #avatarInput
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            (change)="uploadAvatar($event)"
+          />
+          <button
+            type="button"
+            (click)="avatarInput.click()"
+            [disabled]="
+              avatarUploading() ||
+              saving() ||
+              editing() ||
+              signingOut() ||
+              !profile.hasValue() ||
+              !profile.value()
+            "
+            [attr.aria-label]="
+              (profile.hasValue() && profile.value()?.avatarUrl
+                ? 'ACCOUNT.AVATAR_CHANGE'
+                : 'ACCOUNT.AVATAR_ADD'
+              ) | translate
+            "
+            aria-describedby="avatar-upload-hint"
+            class="absolute -end-3 -bottom-3 grid size-11 place-items-center rounded-full disabled:cursor-wait disabled:opacity-60"
+          >
+            <span
+              class="grid size-7 place-items-center rounded-full border-2 border-white bg-[#801e3e] text-white shadow-sm transition-colors hover:bg-[#0e0e0f]"
+            >
+              <i
+                aria-hidden="true"
+                class="pi text-[0.625rem]"
+                [class.pi-plus]="!avatarUploading()"
+                [class.pi-spinner]="avatarUploading()"
+                [class.animate-spin]="avatarUploading()"
+              ></i>
+            </span>
+          </button>
+        </div>
+        <div class="min-w-0">
+          <p class="text-base font-semibold break-words">
+            {{ fullName() || ('AUTH.ACCOUNT' | translate) }}
+          </p>
+          <p class="mt-1 text-xs leading-relaxed break-all text-[#5c5759]">{{ user().email }}</p>
+          @if (memberSince()) {
+            <p class="mt-3 text-[0.6875rem] leading-relaxed text-[#82787d]">
+              {{ 'ACCOUNT.MEMBER_SINCE' | translate: { date: memberSince() } }}
+            </p>
+          }
+          <p id="avatar-upload-hint" class="mt-3 text-[0.625rem] leading-relaxed text-[#82787d]">
+            {{ 'ACCOUNT.AVATAR_HINT' | translate }}
+          </p>
+          @if (avatarFeedback()) {
+            <p
+              [attr.role]="avatarUploadFailed() ? 'alert' : 'status'"
+              class="mt-2 text-xs leading-relaxed text-[#801e3e]"
+            >
+              {{ avatarFeedback() | translate }}
+            </p>
+          }
+        </div>
+      </div>
+      <nav class="p-3 lg:py-4" [attr.aria-label]="'ACCOUNT.NAVIGATION' | translate">
+        <ul class="grid grid-cols-2 gap-1 lg:grid-cols-1">
+          <li>
+            <button
+              type="button"
+              aria-current="page"
+              (click)="
+                personalDetails.focus({ preventScroll: true }); personalDetails.scrollIntoView()
+              "
+              class="flex min-h-12 w-full items-center gap-3 bg-[#f0e5e9] px-3 py-3 text-start text-xs font-semibold text-[#801e3e]"
+            >
+              <i aria-hidden="true" class="pi pi-user text-sm"></i
+              >{{ 'ACCOUNT.DETAILS' | translate }}
+            </button>
+          </li>
+          <li>
+            <a
+              routerLink="/wishlist"
+              class="flex min-h-12 items-center gap-3 px-3 py-3 text-xs text-[#5c5759] transition-colors hover:bg-white hover:text-[#801e3e]"
+              ><i aria-hidden="true" class="pi pi-heart text-sm"></i
+              >{{ 'COMMON.WISHLIST' | translate }}</a
+            >
+          </li>
+          <li>
+            <a
+              routerLink="/contact"
+              class="flex min-h-12 items-center gap-3 px-3 py-3 text-xs text-[#5c5759] transition-colors hover:bg-white hover:text-[#801e3e]"
+              ><i aria-hidden="true" class="pi pi-question-circle text-sm"></i
+              >{{ 'ACCOUNT.HELP' | translate }}</a
+            >
+          </li>
+          <li class="lg:mt-4 lg:border-t lg:border-[#e5e0e2] lg:pt-3">
+            <button
+              type="button"
+              [disabled]="signingOut() || saving() || avatarUploading()"
+              (click)="signOut.emit()"
+              class="flex min-h-12 w-full items-center gap-3 px-3 py-3 text-start text-xs text-[#5c5759] transition-colors hover:bg-white hover:text-[#801e3e] disabled:cursor-wait disabled:opacity-50"
+            >
+              <i aria-hidden="true" class="pi pi-sign-out text-sm rtl:-scale-x-100"></i
+              >{{ (signingOut() ? 'AUTH.SUBMITTING' : 'AUTH.SIGN_OUT') | translate }}
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="min-w-0 space-y-7">
+      @if (signOutError()) {
+        <p
+          role="alert"
+          class="border-s-2 border-[#801e3e] bg-[#f6edf0] px-5 py-4 text-sm text-[#801e3e]"
+        >
+          {{ signOutError() | translate }}
+        </p>
+      }
+      <section
+        class="border-s-2 border-[#801e3e] bg-[#faf8f7] p-6 sm:p-8"
+        aria-labelledby="account-welcome"
+      >
+        <p class="text-[0.625rem] font-semibold tracking-[0.18em] text-[#801e3e] uppercase">
+          {{ 'ACCOUNT.YOUR_SPACE' | translate }}
+        </p>
+        <h2
+          id="account-welcome"
+          class="mt-3 text-2xl leading-tight font-semibold tracking-tight sm:text-[1.875rem]"
+        >
+          {{ 'ACCOUNT.WELCOME' | translate }}
+        </h2>
+        <p class="mt-3 max-w-xl text-sm leading-[1.8] text-[#5c5759]">
+          {{ 'ACCOUNT.WELCOME_DESCRIPTION' | translate }}
+        </p>
+      </section>
+
+      <section
+        #personalDetails
+        id="account-details"
+        tabindex="-1"
+        aria-labelledby="account-details-title"
+        class="scroll-mt-28 border border-[#e5e0e2] focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+      >
+        <header
+          class="flex flex-wrap items-start justify-between gap-4 border-b border-[#e5e0e2] p-5 sm:p-7"
+        >
+          <div class="flex items-start gap-3 sm:gap-4">
+            <i aria-hidden="true" class="pi pi-user mt-1 text-base text-[#801e3e]"></i>
+            <div>
+              <h2
+                id="account-details-title"
+                class="text-base font-semibold tracking-[0.02em] uppercase"
+              >
+                {{ 'ACCOUNT.PERSONAL_INFORMATION' | translate }}
+              </h2>
+              <p class="mt-2 text-xs leading-relaxed text-[#5c5759]">
+                {{ 'ACCOUNT.DETAILS_DESCRIPTION' | translate }}
+              </p>
+            </div>
+          </div>
+          @if (profile.hasValue() && profile.value()) {
+            <button
+              #editButton
+              type="button"
+              [disabled]="editing() || signingOut() || avatarUploading()"
+              (click)="edit()"
+              class="inline-flex min-h-11 items-center gap-2 px-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-[#801e3e] uppercase underline-offset-4 hover:underline disabled:hidden"
+            >
+              <i aria-hidden="true" class="pi pi-pencil text-xs"></i
+              >{{ 'ACCOUNT.EDIT' | translate }}
+            </button>
+          }
+        </header>
+
+        @if (profile.isLoading()) {
+          <div aria-busy="true" class="p-5 sm:p-7">
+            <p role="status" class="text-sm text-[#5c5759]">{{ 'ACCOUNT.LOADING' | translate }}</p>
+            <div aria-hidden="true" class="mt-6 grid grid-cols-2 gap-8">
+              <div class="h-16 bg-[#f5f2f3]"></div>
+              <div class="h-16 bg-[#f5f2f3]"></div>
+            </div>
+          </div>
+        } @else if (profile.error()) {
+          <div class="p-5 sm:p-7">
+            <p role="alert" class="text-sm leading-relaxed text-[#801e3e]">
+              {{ 'ACCOUNT.LOAD_ERROR' | translate }}
+            </p>
+            <button
+              type="button"
+              (click)="profile.reload()"
+              class="mt-4 min-h-11 text-xs font-semibold underline underline-offset-4"
+            >
+              {{ 'ACCOUNT.RETRY' | translate }}
+            </button>
+          </div>
+        } @else if (profile.value(); as details) {
+          <div class="p-5 sm:p-7">
+            @if (feedback() === 'saved') {
+              <p
+                role="status"
+                class="mb-6 border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-sm"
+              >
+                {{ 'ACCOUNT.SAVED' | translate }}
+              </p>
+            }
+            @if (feedback() === 'error') {
+              <p
+                role="alert"
+                class="mb-6 border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-sm text-[#801e3e]"
+              >
+                {{ 'ACCOUNT.SAVE_ERROR' | translate }}
+              </p>
+            }
+
+            @if (editing()) {
+              <form
+                [formGroup]="form"
+                (ngSubmit)="save()"
+                [attr.aria-busy]="saving()"
+                class="[&_label]:mb-2 [&_label]:block [&_label]:text-[0.625rem] [&_label]:font-semibold [&_label]:tracking-[0.12em] [&_label]:uppercase [&_input]:min-h-12 [&_input]:w-full [&_input]:border [&_input]:border-[#c9c5c7] [&_input]:bg-white [&_input]:px-3 [&_input]:text-base"
+              >
+                <fieldset
+                  [disabled]="saving() || signingOut()"
+                  class="grid min-w-0 gap-6 border-0 p-0 sm:grid-cols-2"
+                >
+                  <div>
+                    <label for="profile-first-name">{{
+                      'AUTH.FIRST_NAME' | translate
+                    }}</label><input
+                      #firstNameInput
+                      id="profile-first-name"
+                      formControlName="firstName"
+                      autocomplete="given-name"
+                      maxlength="120"
+                      [attr.aria-invalid]="invalid('firstName')"
+                      [attr.aria-describedby]="invalid('firstName') ? 'profile-first-error' : null"
+                    />
+                    @if (invalid('firstName')) {
+                      <p
+                        id="profile-first-error"
+                        class="mt-2 text-xs leading-relaxed text-[#801e3e]"
+                      >
+                        {{ 'AUTH.VALIDATION.FIRST_NAME' | translate }}
+                      </p>
+                    }
+                  </div>
+                  <div>
+                    <label for="profile-last-name">{{ 'AUTH.LAST_NAME' | translate }}</label><input
+                      id="profile-last-name"
+                      formControlName="lastName"
+                      autocomplete="family-name"
+                      maxlength="120"
+                      [attr.aria-invalid]="invalid('lastName')"
+                      [attr.aria-describedby]="invalid('lastName') ? 'profile-last-error' : null"
+                    />
+                    @if (invalid('lastName')) {
+                      <p
+                        id="profile-last-error"
+                        class="mt-2 text-xs leading-relaxed text-[#801e3e]"
+                      >
+                        {{ 'AUTH.VALIDATION.LAST_NAME' | translate }}
+                      </p>
+                    }
+                  </div>
+                  <div>
+                    <label for="profile-phone"
+                      >{{ 'AUTH.PHONE' | translate }}
+                      <span class="font-normal tracking-normal normal-case"
+                        >({{ 'AUTH.OPTIONAL' | translate }})</span
+                      ></label
+                    ><input
+                      id="profile-phone"
+                      type="tel"
+                      formControlName="phone"
+                      autocomplete="tel"
+                      maxlength="40"
+                      dir="ltr"
+                      class="rtl:text-right"
+                      [attr.aria-invalid]="invalid('phone')"
+                      [attr.aria-describedby]="invalid('phone') ? 'profile-phone-error' : null"
+                    />
+                    @if (invalid('phone')) {
+                      <p
+                        id="profile-phone-error"
+                        class="mt-2 text-xs leading-relaxed text-[#801e3e]"
+                      >
+                        {{ 'AUTH.VALIDATION.PHONE' | translate }}
+                      </p>
+                    }
+                  </div>
+                  <div>
+                    <p class="mb-2 text-[0.625rem] font-semibold tracking-[0.12em] uppercase">
+                      {{ 'AUTH.EMAIL' | translate }}
+                    </p>
+                    <p class="flex min-h-12 items-center break-all text-sm text-[#5c5759]">
+                      {{ user().email }}
+                    </p>
+                    <p class="mt-1 text-xs leading-relaxed text-[#82787d]">
+                      {{ 'ACCOUNT.EMAIL_NOTE' | translate }}
+                    </p>
+                  </div>
+                </fieldset>
+                <div class="mt-7 flex flex-col gap-3 border-t border-[#e5e0e2] pt-6 sm:flex-row">
+                  <button
+                    type="submit"
+                    [disabled]="saving() || signingOut()"
+                    class="min-h-12 bg-[#0e0e0f] px-7 py-3 text-xs font-semibold tracking-[0.1em] text-white uppercase hover:bg-[#801e3e] disabled:cursor-wait disabled:opacity-50"
+                  >
+                    {{ (saving() ? 'ACCOUNT.SAVING' : 'ACCOUNT.SAVE') | translate }}</button><button
+                    type="button"
+                    [disabled]="saving()"
+                    (click)="cancel()"
+                    class="min-h-12 border border-[#e5e0e2] px-7 py-3 text-xs font-semibold tracking-[0.1em] uppercase hover:border-[#801e3e] hover:text-[#801e3e] disabled:opacity-50"
+                  >
+                    {{ 'ACCOUNT.CANCEL' | translate }}
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <dl class="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+                <div>
+                  <dt
+                    class="text-[0.625rem] font-semibold tracking-[0.12em] text-[#82787d] uppercase"
+                  >
+                    {{ 'AUTH.FIRST_NAME' | translate }}
+                  </dt>
+                  <dd class="mt-2 text-sm leading-relaxed break-words">
+                    {{ details.firstName || ('ACCOUNT.NOT_PROVIDED' | translate) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-[0.625rem] font-semibold tracking-[0.12em] text-[#82787d] uppercase"
+                  >
+                    {{ 'AUTH.LAST_NAME' | translate }}
+                  </dt>
+                  <dd class="mt-2 text-sm leading-relaxed break-words">
+                    {{ details.lastName || ('ACCOUNT.NOT_PROVIDED' | translate) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-[0.625rem] font-semibold tracking-[0.12em] text-[#82787d] uppercase"
+                  >
+                    {{ 'AUTH.EMAIL' | translate }}
+                  </dt>
+                  <dd class="mt-2 text-sm leading-relaxed break-all">{{ user().email }}</dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-[0.625rem] font-semibold tracking-[0.12em] text-[#82787d] uppercase"
+                  >
+                    {{ 'AUTH.PHONE' | translate }}
+                  </dt>
+                  <dd class="mt-2 text-sm leading-relaxed break-words">
+                    <bdi dir="ltr">{{ details.phone || ('ACCOUNT.NOT_PROVIDED' | translate) }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            }
+          </div>
+        } @else {
+          <div class="p-5 sm:p-7">
+            <p class="text-sm leading-relaxed text-[#5c5759]">
+              {{ 'ACCOUNT.MISSING' | translate }}
+            </p>
+            <a
+              routerLink="/contact"
+              class="mt-4 inline-flex min-h-11 items-center text-xs font-semibold text-[#801e3e] underline underline-offset-4"
+              >{{ 'COMMON.CONTACT_US' | translate }}</a
+            >
+          </div>
+        }
+      </section>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <a
+          routerLink="/wishlist"
+          class="group flex min-w-0 items-start gap-4 border border-[#e5e0e2] p-5 transition-colors hover:border-[#801e3e] sm:p-6"
+          ><i aria-hidden="true" class="pi pi-heart mt-1 text-lg text-[#801e3e]"></i>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm font-semibold uppercase">
+              {{ 'ACCOUNT.WISHLIST_TITLE' | translate }}
+            </h2>
+            <p class="mt-2 text-xs leading-[1.8] text-[#5c5759]">
+              {{ 'ACCOUNT.WISHLIST_DESCRIPTION' | translate }}
+            </p>
+          </div>
+          <i
+            aria-hidden="true"
+            class="pi pi-arrow-up-right mt-1 text-xs text-[#82787d] group-hover:text-[#801e3e] rtl:-scale-x-100"
+          ></i
+        ></a>
+        <a
+          routerLink="/contact"
+          class="group flex min-w-0 items-start gap-4 border border-[#e5e0e2] p-5 transition-colors hover:border-[#801e3e] sm:p-6"
+          ><i aria-hidden="true" class="pi pi-envelope mt-1 text-lg text-[#801e3e]"></i>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm font-semibold uppercase">
+              {{ 'ACCOUNT.SUPPORT_TITLE' | translate }}
+            </h2>
+            <p class="mt-2 text-xs leading-[1.8] text-[#5c5759]">
+              {{ 'ACCOUNT.SUPPORT_DESCRIPTION' | translate }}
+            </p>
+          </div>
+          <i
+            aria-hidden="true"
+            class="pi pi-arrow-up-right mt-1 text-xs text-[#82787d] group-hover:text-[#801e3e] rtl:-scale-x-100"
+          ></i
+        ></a>
+      </div>
+      <p class="flex items-center gap-2 text-xs leading-relaxed text-[#82787d]">
+        <i aria-hidden="true" class="pi pi-lock text-xs"></i
+        >{{ 'ACCOUNT.PRIVACY_NOTE' | translate }}
+      </p>
+    </div>
+  </div>
+</article>

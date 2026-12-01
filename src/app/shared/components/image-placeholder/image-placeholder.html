@@ -1,0 +1,22 @@
+<div
+  class="relative h-full w-full overflow-hidden bg-[#f2f0ef]"
+  [attr.aria-hidden]="image()?.url ? null : 'true'"
+  [class]="
+    shape() === 'hero'
+      ? 'aspect-[4/5] md:aspect-auto md:min-h-[48rem]'
+      : shape() === 'editorial'
+        ? 'aspect-[3/4]'
+        : 'aspect-[4/5]'
+  "
+>
+  @if (image(); as media) {
+    @if (media.url) {
+      <img
+        [src]="media.url"
+        [alt]="media.alt"
+        [loading]="shape() === 'hero' ? 'eager' : 'lazy'"
+        class="absolute inset-0 size-full object-cover"
+      />
+    }
+  }
+</div>
