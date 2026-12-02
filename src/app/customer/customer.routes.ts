@@ -6,6 +6,22 @@ export const CUSTOMER_ROUTES: Routes = [
     loadComponent: () =>
       import('./layout/customer-layout/customer-layout').then((m) => m.CustomerLayout),
     children: [
+      { path: 'shop', loadComponent: () => import('./shop/shop/shop').then((m) => m.Shop) },
+      {
+        path: 'collections',
+        loadComponent: () =>
+          import('./collections/collections/collections').then((m) => m.Collections),
+      },
+      {
+        path: 'collections/:slug',
+        loadComponent: () =>
+          import('./collections/collection-page/collection-page').then((m) => m.CollectionPage),
+      },
+      {
+        path: 'product/:slug',
+        loadComponent: () =>
+          import('./product-details/product-details/product-details').then((m) => m.ProductDetails),
+      },
       {
         path: 'new-arrivals',
         loadComponent: () => import('./new-arrivals/new-arrivals').then((m) => m.NewArrivals),

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  viewChild,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Footer, FooterLink, FooterSocialLink } from '../../../shared/components/footer/footer';
@@ -12,28 +19,37 @@ import { ShoppingBag } from '../../cart/shopping-bag/shopping-bag';
 import { SearchOverlay } from '../../search/search-overlay';
 import { SUPPORT_PAGES } from '../../support/support-pages';
 import { AuthService } from '../../../core/services/auth';
+import { LanguageService } from '../../../shared/services/language.service';
+import { CatalogService } from '../../catalog/catalog.service';
+import { WOMEN_COLLECTION_PAGES } from '../../catalog/catalog-pages';
 
 const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS', route: '/new-arrivals' };
 const KIDS = { label: 'NAVBAR.KIDS', route: '/kids' };
 const OUR_STORY = { label: 'NAVBAR.OUR_STORY', route: '/our-story' };
 const SIZE_GUIDE = SUPPORT_PAGES.size;
 const WOMEN_LINKS: readonly NavbarLink[] = [
-  { label: 'NAVBAR.SHOP_ALL' },
-  { label: 'NAVBAR.SPORT_CHIC' },
-  { label: 'NAVBAR.ABAYAS' },
-  { label: 'NAVBAR.SCARVES_ACCESSORIES' },
-  { label: 'NAVBAR.JACKETS_COATS' },
-  { label: 'NAVBAR.MODEST_SWIMWEAR' },
+  { label: 'NAVBAR.SHOP_ALL', route: '/shop' },
+  ...WOMEN_COLLECTION_PAGES.map((page) => ({
+    label: page.labelKey,
+    route: '/collections/' + page.slug,
+  })),
 ];
 
 @Component({
   selector: 'app-customer-layout',
   imports: [Footer, Navbar, RouterOutlet, SearchOverlay, ShoppingBag, TranslatePipe],
   templateUrl: './customer-layout.html',
+  providers: [CatalogService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerLayout {
   private readonly auth = inject(AuthService);
+  private readonly language = inject(LanguageService);
+  private readonly catalogService = inject(CatalogService);
+  protected readonly navigationPromos = resource({
+    params: () => this.language.language(),
+    loader: ({ params, abortSignal }) => this.catalogService.navigation(params, abortSignal),
+  });
   private readonly shoppingBag = viewChild.required(ShoppingBag);
   private readonly searchOverlay = viewChild.required(SearchOverlay);
   protected readonly searchCollections = WOMEN_LINKS.slice(1, 5);
@@ -55,8 +71,8 @@ export class CustomerLayout {
           label: 'NAVBAR.DISCOVER',
           links: [
             NEW_ARRIVALS,
-            { label: 'NAVBAR.TAWAKKUL_SET' },
-            { label: 'NAVBAR.ALL_COLLECTIONS' },
+            { label: 'NAVBAR.TAWAKKUL_SET', route: '/product/tawakkul-set' },
+            { label: 'NAVBAR.ALL_COLLECTIONS', route: '/collections' },
             SIZE_GUIDE,
           ],
         },

@@ -14,6 +14,9 @@ export interface CatalogFilter {
 }
 export interface CatalogProduct {
   readonly id: string;
+  readonly slug: string | null;
+  readonly badge: string | null;
+  readonly isNewArrival: boolean;
   readonly name: string;
   readonly description: string;
   readonly price: number;
@@ -58,35 +61,35 @@ export const CATALOG_SORTS: readonly CatalogSort[] = [
   'price_desc',
 ];
 
-function record(value: unknown): Record<string, unknown> {
+export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('Invalid catalog data.');
   return Object.fromEntries(Object.entries(value));
 }
-function text(value: unknown): string {
+export function text(value: unknown): string {
   if (typeof value !== 'string') throw new Error('Invalid catalog text.');
   return value;
 }
-function array(value: unknown): unknown[] {
+export function array(value: unknown): unknown[] {
   if (!Array.isArray(value)) throw new Error('Invalid catalog list.');
   return value;
 }
-function number(value: unknown): number {
+export function number(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
     throw new Error('Invalid catalog number.');
   return value;
 }
-function bool(value: unknown): boolean {
+export function bool(value: unknown): boolean {
   if (typeof value !== 'boolean') throw new Error('Invalid catalog flag.');
   return value;
 }
-function url(value: unknown): string | null {
+export function url(value: unknown): string | null {
   if (value === null) return null;
   const candidate = text(value);
   if (new URL(candidate).protocol !== 'https:') throw new Error('Invalid catalog image.');
   return candidate;
 }
-function option(value: unknown): CatalogOption {
+export function option(value: unknown): CatalogOption {
   const row = record(value);
   const swatch = row['swatch'] === null ? null : text(row['swatch']);
   if (swatch && !/^#[0-9a-f]{6}$/i.test(swatch)) throw new Error('Invalid color swatch.');
@@ -124,22 +127,28 @@ export function parseCatalogPage(value: unknown): CatalogPage {
       if (!isCatalogSort(code)) throw new Error('Unsupported catalog sort.');
       return { value: code, label: text(sort['label']) };
     }),
-    products: array(row['products']).map((value) => {
-      const product = record(value);
-      const currency = text(product['currency']);
-      if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Invalid catalog currency.');
-      return {
-        id: text(product['id']),
-        name: text(product['name']),
-        description: text(product['description']),
-        price: number(product['price']),
-        currency,
-        priceVaries: bool(product['price_varies']),
-        imageUrl: url(product['image_url']),
-        colors: array(product['colors']).map(option),
-        sizes: array(product['sizes']).map(text),
-        available: bool(product['available']),
-      };
-    }),
+    products: array(row['products']).map(parseCatalogProduct),
+  };
+}
+
+export function parseCatalogProduct(value: unknown): CatalogProduct {
+  const product = record(value);
+  const currency = text(product['currency']);
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Invalid catalog currency.');
+  return {
+    id: text(product['id']),
+    slug: product['slug'] === undefined || product['slug'] === null ? null : text(product['slug']),
+    badge:
+      product['badge'] === undefined || product['badge'] === null ? null : text(product['badge']),
+    isNewArrival: product['is_new_arrival'] === undefined ? true : bool(product['is_new_arrival']),
+    name: text(product['name']),
+    description: text(product['description']),
+    price: number(product['price']),
+    currency,
+    priceVaries: bool(product['price_varies']),
+    imageUrl: url(product['image_url']),
+    colors: array(product['colors']).map(option),
+    sizes: array(product['sizes']).map(text),
+    available: bool(product['available']),
   };
 }

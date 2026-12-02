@@ -1,0 +1,147 @@
+<div class="relative lg:hidden">
+  <div
+    #mobileGallery
+    tabindex="0"
+    [attr.aria-label]="'WOMEN.PRODUCT_IMAGES' | translate"
+    class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+    (scroll)="onScroll($event)"
+  >
+    @for (image of gallery(); track image.id; let index = $index) {
+      <button
+        #imageButton
+        type="button"
+        (click)="open(index, imageButton)"
+        [disabled]="!image.url"
+        [attr.aria-label]="
+          'WOMEN.OPEN_IMAGE' | translate: { index: language.formatInteger(index + 1) }
+        "
+        class="relative aspect-[3/4] w-full shrink-0 snap-center bg-[#f7f6f5] sm:aspect-[4/5]"
+      >
+        @if (image.url; as url) {
+          <img
+            [src]="url"
+            [alt]="image.alt || name()"
+            [loading]="index === 0 ? 'eager' : 'lazy'"
+            class="absolute inset-0 size-full object-cover"
+          />
+        }
+      </button>
+    } @empty {
+      <div
+        aria-hidden="true"
+        class="aspect-[3/4] w-full shrink-0 bg-[#f7f6f5] sm:aspect-[4/5]"
+      ></div>
+    }
+  </div>
+  @if (gallery().length > 1) {
+    <div class="absolute inset-x-0 bottom-4 flex justify-center gap-1.5">
+      @for (image of gallery(); track image.id; let index = $index) {
+        <button
+          type="button"
+          (click)="goTo(index, mobileGallery)"
+          [attr.aria-label]="
+            'WOMEN.VIEW_IMAGE' | translate: { index: language.formatInteger(index + 1) }
+          "
+          [attr.aria-pressed]="current() === index"
+          class="flex h-8 items-center px-1 focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+        >
+          <span
+            class="h-[3px] w-4 bg-[#0e0e0f]/25 transition-all"
+            [class.w-8]="current() === index"
+            [class.bg-[#0e0e0f]]="current() === index"
+          ></span>
+        </button>
+      }
+    </div>
+  }
+</div>
+<div class="hidden grid-cols-2 gap-2 lg:grid">
+  @for (image of gallery(); track image.id; let index = $index) {
+    <button
+      #desktopImage
+      type="button"
+      (click)="open(index, desktopImage)"
+      [disabled]="!image.url"
+      [attr.aria-label]="
+        'WOMEN.OPEN_IMAGE' | translate: { index: language.formatInteger(index + 1) }
+      "
+      class="group relative cursor-zoom-in overflow-hidden bg-[#f7f6f5] focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-default"
+      [class.col-span-2]="index === 0"
+      [class.aspect-[4/5]]="index === 0"
+      [class.aspect-[3/4]]="index !== 0"
+    >
+      @if (image.url; as url) {
+        <img
+          [src]="url"
+          [alt]="image.alt || name()"
+          [loading]="index === 0 ? 'eager' : 'lazy'"
+          class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+        /><span
+          class="absolute end-4 bottom-4 grid size-10 place-items-center bg-white opacity-0 transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100"
+          ><i aria-hidden="true" class="pi pi-expand text-lg"></i
+        ></span>
+      }
+      @if (image.caption) {
+        <span
+          class="absolute start-4 bottom-4 bg-white/90 px-2 py-1 text-xs opacity-0 transition-opacity group-hover:opacity-100"
+          >{{ image.caption }}</span
+        >
+      }
+    </button>
+  } @empty {
+    @for (slot of placeholders; track slot) {
+      <div
+        aria-hidden="true"
+        class="bg-[#f7f6f5]"
+        [class.col-span-2]="slot === 0"
+        [class.aspect-[4/5]]="slot === 0"
+        [class.aspect-[3/4]]="slot !== 0"
+      ></div>
+    }
+  }
+</div>
+<p-dialog
+  [visible]="lightbox() !== null"
+  (visibleChange)="!$event && lightbox.set(null)"
+  (onHide)="restoreFocus()"
+  [header]="name()"
+  [modal]="true"
+  [dismissableMask]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closeAriaLabel]="'CATALOG.CLOSE' | translate"
+  styleClass="!m-3 !w-5xl !max-w-[calc(100vw-1.5rem)] !rounded-none"
+>
+  @if (selected(); as image) {
+    <div
+      class="relative flex min-h-0 items-center justify-center bg-[#f7f6f5]"
+      tabindex="0"
+      role="group"
+      [attr.aria-label]="'WOMEN.PRODUCT_IMAGES' | translate"
+      (keydown.arrowright)="step(1)"
+      (keydown.arrowleft)="step(-1)"
+    >
+      @if (image.url; as url) {
+        <img [src]="url" [alt]="image.alt || name()" class="max-h-[75dvh] w-full object-contain" />
+      }
+      @if (gallery().length > 1) {
+        <button
+          type="button"
+          (click)="step(-1)"
+          [attr.aria-label]="'CATALOG.PREVIOUS' | translate"
+          class="absolute start-2 grid size-11 place-items-center bg-white"
+        >
+          <i aria-hidden="true" class="pi pi-angle-left rtl:rotate-180"></i></button
+        ><button
+          type="button"
+          (click)="step(1)"
+          [attr.aria-label]="'CATALOG.NEXT' | translate"
+          class="absolute end-2 grid size-11 place-items-center bg-white"
+        >
+          <i aria-hidden="true" class="pi pi-angle-right rtl:rotate-180"></i>
+        </button>
+      }
+    </div>
+  }
+</p-dialog>

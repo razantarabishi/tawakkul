@@ -3,6 +3,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
@@ -16,6 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AutoFocus } from 'primeng/autofocus';
 import { Drawer } from 'primeng/drawer';
 import { AppLanguage, LanguageService } from '../../services/language.service';
+import { NavigationPromo, NavigationPromoContent } from '../navigation-promo/navigation-promo';
 
 export interface NavbarLink {
   label: string;
@@ -36,7 +38,15 @@ export interface NavbarAction extends NavbarLink {
 
 @Component({
   selector: 'app-navbar',
-  imports: [AutoFocus, Drawer, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [
+    AutoFocus,
+    Drawer,
+    NgTemplateOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslatePipe,
+    NavigationPromo,
+  ],
   templateUrl: './navbar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -56,6 +66,15 @@ export class Navbar {
   readonly actions = input.required<readonly NavbarAction[]>();
   readonly navigationId = input('primary-navigation');
   readonly mobileSupportLinks = input<readonly NavbarLink[]>([]);
+  readonly promos = input<readonly NavigationPromoContent[]>([]);
+  protected readonly desktopPromoSlots = computed(() =>
+    ['featured', 'secondary'].map(
+      (placement) => this.promos().find((promo) => promo.placement === placement) ?? null,
+    ),
+  );
+  protected readonly mobilePromo = computed(() =>
+    this.promos().find((promo) => promo.placement === 'mobile'),
+  );
 
   protected readonly languageService = inject(LanguageService);
   protected readonly languages = [
@@ -88,6 +107,9 @@ export class Navbar {
   protected setMobileOpen(open: boolean): void {
     const wasOpen = this.mobileOpen();
     this.mobileOpen.set(open);
+    if (open && !wasOpen) {
+      this.mobileGroup.set(this.links().find((link) => 'sections' in link)?.label ?? null);
+    }
     if (!open && wasOpen) {
       this.mobileGroup.set(null);
       this.menuButton().nativeElement.focus({ preventScroll: true });

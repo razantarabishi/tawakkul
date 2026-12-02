@@ -1,0 +1,35 @@
+<a
+  [routerLink]="collection().route"
+  class="group block min-w-0 text-[#0e0e0f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#801e3e]"
+>
+  <div class="aspect-[4/5] overflow-hidden bg-[#f7f6f5]">
+    @if (collection().imageUrl; as url) {
+      <img
+        [src]="url"
+        [alt]="collection().title"
+        loading="lazy"
+        class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+      />
+    }
+  </div>
+  <div class="mt-5 flex items-end justify-between gap-4 border-b border-[#e4e1e2] pb-5">
+    <div class="min-w-0">
+      <p
+        class="text-[11px] font-semibold text-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+      >
+        {{ number() }} —
+        {{ 'CATALOG.PIECES' | translate: { count: language.formatInteger(collection().count) } }}
+      </p>
+      <h2
+        class="mt-1 break-words text-[clamp(1.375rem,2.4vw,2rem)] leading-[1.1] font-semibold tracking-[-0.015em] uppercase group-hover:text-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+      >
+        {{ collection().title }}
+      </h2>
+      <p class="mt-1 text-sm leading-[1.55] text-[#636369]">{{ collection().subtitle }}</p>
+    </div>
+    <i
+      aria-hidden="true"
+      class="pi pi-arrow-right mb-1 shrink-0 text-lg transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+    ></i>
+  </div>
+</a>

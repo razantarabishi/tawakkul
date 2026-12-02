@@ -51,16 +51,9 @@
                   <div
                     class="mx-auto grid w-full max-w-[88rem] grid-cols-12 gap-8 px-[clamp(1.5rem,3.4vw,3rem)] py-12"
                   >
-                    @for (
-                      section of link.sections;
-                      track section.label;
-                      let first = $first;
-                      let sectionIndex = $index
-                    ) {
+                    @for (section of link.sections; track section.label; let first = $first) {
                       <div
-                        class="col-span-3"
-                        [class.col-start-5]="sectionIndex === 1"
-                        [class]="first ? '' : 'border-s border-[#e9e6e7] ps-8'"
+                        [class]="first ? 'col-span-4' : 'col-span-3 border-s border-[#e9e6e7] ps-8'"
                       >
                         <p class="text-xs font-semibold tracking-[0.14em] text-[#5c5759] uppercase">
                           {{ section.label | translate }}
@@ -71,7 +64,7 @@
                               class="group/row transition-colors hover:text-[#801e3e] focus-within:text-[#801e3e]"
                               [class]="
                                 first
-                                  ? 'text-2xl font-semibold tracking-tight uppercase [&>*]:min-h-12'
+                                  ? 'max-w-xs text-2xl font-semibold tracking-tight uppercase [&>*]:min-h-12'
                                   : '[&>*]:min-h-7'
                               "
                             >
@@ -84,6 +77,24 @@
                             </li>
                           }
                         </ul>
+                      </div>
+                    }
+                    @for (promo of desktopPromoSlots(); track $index; let index = $index) {
+                      <div [class]="index === 0 ? 'col-span-3' : 'col-span-2'">
+                        @if (promo) {
+                          <app-navigation-promo
+                            [promo]="promo"
+                            [compact]="index === 1"
+                            (selected)="close()"
+                          />
+                        } @else {
+                          <div
+                            aria-hidden="true"
+                            class="bg-[#f7f6f5]"
+                            [class.aspect-[4/5]]="index === 0"
+                            [class.aspect-[3/4]]="index === 1"
+                          ></div>
+                        }
                       </div>
                     }
                   </div>
@@ -196,6 +207,18 @@
                       <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item }" />
                     </li>
                   }
+                  @for (section of link.sections.slice(1); track section.label) {
+                    <li
+                      class="mt-4 border-t border-[#e4e1e2] pt-4 text-[11px] font-semibold tracking-widest text-[#636369] uppercase"
+                    >
+                      {{ section.label | translate }}
+                    </li>
+                    @for (item of section.links; track item.label) {
+                      <li class="hover:text-[#801e3e]">
+                        <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item }" />
+                      </li>
+                    }
+                  }
                 </ul>
               } @else {
                 <div
@@ -230,6 +253,13 @@
               </li>
             }
           </ul>
+        }
+        @if (mobilePromo(); as promo) {
+          <div class="mt-8">
+            <app-navigation-promo [promo]="promo" [mobile]="true" (selected)="close()" />
+          </div>
+        } @else {
+          <div aria-hidden="true" class="mt-8 aspect-[16/10] bg-[#f7f6f5]"></div>
         }
       </nav>
     </div>

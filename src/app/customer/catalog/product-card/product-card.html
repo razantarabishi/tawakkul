@@ -2,9 +2,8 @@
   class="group relative min-w-0 text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]"
 >
   <div class="relative aspect-[3/4] overflow-hidden bg-[#f7f6f5]">
-    <button
-      type="button"
-      (click)="opened.emit(product())"
+    <a
+      [routerLink]="['/product', product().slug ?? product().id]"
       class="absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e]"
       [attr.aria-label]="'CATALOG.VIEW_PRODUCT' | translate: { name: product().name }"
     >
@@ -17,11 +16,17 @@
           class="size-full object-cover"
         />
       }
-    </button>
-    <span
-      class="pointer-events-none absolute start-3 top-3 max-w-[75%] bg-white px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
-      >{{ 'CATALOG.NEW_BADGE' | translate }}</span
-    >
+    </a>
+    @if (!product().available || product().badge || product().isNewArrival) {
+      <span
+        class="pointer-events-none absolute start-3 top-3 max-w-[75%] bg-white px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        >{{
+          !product().available
+            ? ('CATALOG.SOLD_OUT' | translate)
+            : (product().badge ?? ('CATALOG.NEW_BADGE' | translate))
+        }}</span
+      >
+    }
     <button
       type="button"
       disabled
@@ -44,13 +49,12 @@
       <h2
         class="min-w-0 text-[13px] leading-snug font-semibold tracking-[0.06em] uppercase sm:text-sm [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
-        <button
-          type="button"
+        <a
+          [routerLink]="['/product', product().slug ?? product().id]"
           class="text-start uppercase hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-[#801e3e]"
-          (click)="opened.emit(product())"
         >
           {{ product().name }}
-        </button>
+        </a>
       </h2>
       <p class="shrink-0 text-[13px] sm:text-sm">
         @if (product().priceVaries) {
