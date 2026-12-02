@@ -1,0 +1,99 @@
+<article
+  class="group relative min-w-0 text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]"
+>
+  <div class="relative aspect-[3/4] overflow-hidden bg-[#f7f6f5]">
+    <button
+      type="button"
+      (click)="opened.emit(product())"
+      class="absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e]"
+      [attr.aria-label]="'CATALOG.VIEW_PRODUCT' | translate: { name: product().name }"
+    >
+      @if (product().imageUrl; as url) {
+        <img
+          [src]="url"
+          [alt]="product().name"
+          loading="lazy"
+          decoding="async"
+          class="size-full object-cover"
+        />
+      }
+    </button>
+    <span
+      class="pointer-events-none absolute start-3 top-3 max-w-[75%] bg-white px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+      >{{ 'CATALOG.NEW_BADGE' | translate }}</span
+    >
+    <button
+      type="button"
+      disabled
+      [attr.aria-label]="'CATALOG.WISHLIST_UNAVAILABLE' | translate"
+      [title]="'CATALOG.WISHLIST_UNAVAILABLE' | translate"
+      class="absolute end-1.5 top-1.5 grid size-10 place-items-center"
+    >
+      <i aria-hidden="true" class="pi pi-heart text-sm"></i>
+    </button>
+    <button
+      type="button"
+      (click)="opened.emit(product())"
+      class="absolute inset-x-3 bottom-3 hidden h-11 translate-y-2 items-center justify-center bg-white text-[10px] font-semibold tracking-[0.18em] uppercase opacity-0 transition-all duration-300 hover:bg-[#0e0e0f] hover:text-white focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[#801e3e] group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 md:flex [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+    >
+      {{ 'CATALOG.QUICK_VIEW' | translate }}
+    </button>
+  </div>
+  <div class="pt-4">
+    <div class="flex items-start justify-between gap-3">
+      <h2
+        class="min-w-0 text-[13px] leading-snug font-semibold tracking-[0.06em] uppercase sm:text-sm [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+      >
+        <button
+          type="button"
+          class="text-start uppercase hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+          (click)="opened.emit(product())"
+        >
+          {{ product().name }}
+        </button>
+      </h2>
+      <p class="shrink-0 text-[13px] sm:text-sm">
+        @if (product().priceVaries) {
+          {{ 'CATALOG.FROM' | translate }}
+        }
+        {{ price() }}
+      </p>
+    </div>
+    <div class="mt-2.5 flex items-center justify-between gap-3">
+      <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="'CATALOG.AVAILABLE_COLORS' | translate">
+        @for (color of product().colors; track color.value) {
+          <li [title]="color.label">
+            <span class="sr-only">{{ color.label }}</span>
+            @if (color.swatch) {
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                <rect
+                  x="0.5"
+                  y="0.5"
+                  width="11"
+                  height="11"
+                  [attr.fill]="color.swatch"
+                  stroke="#00000026"
+                />
+              </svg>
+            } @else {
+              <span class="text-xs text-[#636369]">{{ color.label }}</span>
+            }
+          </li>
+        }
+      </ul>
+      <p class="text-xs leading-[1.5] tracking-[0.02em] text-[#636369]">
+        {{ product().sizes.join(' · ') }}
+      </p>
+    </div>
+    <button
+      type="button"
+      class="mt-2 text-xs leading-[1.5] tracking-[0.02em] text-[#636369] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#801e3e] md:hidden"
+      (click)="opened.emit(product())"
+    >
+      {{ 'CATALOG.QUICK_VIEW_MOBILE' | translate }}
+    </button>
+    @if (!product().available) {
+      <p class="mt-2 text-xs text-[#801e3e]">{{ 'CATALOG.SOLD_OUT' | translate }}</p>
+    }
+  </div>
+</article>

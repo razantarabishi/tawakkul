@@ -13,7 +13,7 @@ import { SearchOverlay } from '../../search/search-overlay';
 import { SUPPORT_PAGES } from '../../support/support-pages';
 import { AuthService } from '../../../core/services/auth';
 
-const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS' };
+const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS', route: '/new-arrivals' };
 const KIDS = { label: 'NAVBAR.KIDS', route: '/kids' };
 const OUR_STORY = { label: 'NAVBAR.OUR_STORY', route: '/our-story' };
 const SIZE_GUIDE = SUPPORT_PAGES.size;

@@ -1,0 +1,22 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageService } from '../../../shared/services/language.service';
+import { CatalogProduct } from '../catalog';
+
+@Component({
+  selector: 'app-product-card',
+  imports: [TranslatePipe],
+  templateUrl: './product-card.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductCard {
+  readonly product = input.required<CatalogProduct>();
+  readonly opened = output<CatalogProduct>();
+  private readonly language = inject(LanguageService);
+  protected readonly price = computed(() =>
+    new Intl.NumberFormat(this.language.language(), {
+      style: 'currency',
+      currency: this.product().currency,
+    }).format(this.product().price),
+  );
+}

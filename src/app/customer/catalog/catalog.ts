@@ -1,0 +1,145 @@
+export type FilterKind = 'category' | 'size' | 'color' | 'price' | 'availability';
+export type CatalogSort = 'featured' | 'newest' | 'price_asc' | 'price_desc';
+export type CatalogSelection = Readonly<Record<FilterKind, readonly string[]>>;
+
+export interface CatalogOption {
+  readonly value: string;
+  readonly label: string;
+  readonly swatch: string | null;
+}
+export interface CatalogFilter {
+  readonly kind: FilterKind;
+  readonly label: string;
+  readonly options: readonly CatalogOption[];
+}
+export interface CatalogProduct {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly price: number;
+  readonly currency: string;
+  readonly priceVaries: boolean;
+  readonly imageUrl: string | null;
+  readonly colors: readonly CatalogOption[];
+  readonly sizes: readonly string[];
+  readonly available: boolean;
+}
+export interface CatalogPage {
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly description: string;
+  readonly heroUrl: string | null;
+  readonly heroAlt: string;
+  readonly filters: readonly CatalogFilter[];
+  readonly sorts: readonly { value: CatalogSort; label: string }[];
+  readonly products: readonly CatalogProduct[];
+  readonly total: number;
+  readonly pageSize: number;
+}
+
+export const EMPTY_SELECTION: CatalogSelection = {
+  category: [],
+  size: [],
+  color: [],
+  price: [],
+  availability: [],
+};
+export const FILTER_KINDS: readonly FilterKind[] = [
+  'category',
+  'size',
+  'color',
+  'price',
+  'availability',
+];
+export const CATALOG_SORTS: readonly CatalogSort[] = [
+  'featured',
+  'newest',
+  'price_asc',
+  'price_desc',
+];
+
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid catalog data.');
+  return Object.fromEntries(Object.entries(value));
+}
+function text(value: unknown): string {
+  if (typeof value !== 'string') throw new Error('Invalid catalog text.');
+  return value;
+}
+function array(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error('Invalid catalog list.');
+  return value;
+}
+function number(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+    throw new Error('Invalid catalog number.');
+  return value;
+}
+function bool(value: unknown): boolean {
+  if (typeof value !== 'boolean') throw new Error('Invalid catalog flag.');
+  return value;
+}
+function url(value: unknown): string | null {
+  if (value === null) return null;
+  const candidate = text(value);
+  if (new URL(candidate).protocol !== 'https:') throw new Error('Invalid catalog image.');
+  return candidate;
+}
+function option(value: unknown): CatalogOption {
+  const row = record(value);
+  const swatch = row['swatch'] === null ? null : text(row['swatch']);
+  if (swatch && !/^#[0-9a-f]{6}$/i.test(swatch)) throw new Error('Invalid color swatch.');
+  return { value: text(row['value']), label: text(row['label']), swatch };
+}
+export function isFilterKind(value: string): value is FilterKind {
+  return FILTER_KINDS.some((kind) => kind === value);
+}
+export function isCatalogSort(value: string): value is CatalogSort {
+  return CATALOG_SORTS.some((sort) => sort === value);
+}
+export function parseCatalogPage(value: unknown): CatalogPage {
+  const row = record(value);
+  const pageSize = number(row['page_size']);
+  const total = number(row['total']);
+  if (!Number.isInteger(total) || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 48)
+    throw new Error('Invalid catalog pagination.');
+  return {
+    eyebrow: text(row['eyebrow']),
+    title: text(row['title']),
+    description: text(row['description']),
+    heroUrl: url(row['hero_url']),
+    heroAlt: text(row['hero_alt']),
+    total,
+    pageSize,
+    filters: array(row['filters']).map((value) => {
+      const filter = record(value);
+      const kind = text(filter['kind']);
+      if (!isFilterKind(kind)) throw new Error('Unsupported catalog filter.');
+      return { kind, label: text(filter['label']), options: array(filter['options']).map(option) };
+    }),
+    sorts: array(row['sorts']).map((value) => {
+      const sort = record(value);
+      const code = text(sort['value']);
+      if (!isCatalogSort(code)) throw new Error('Unsupported catalog sort.');
+      return { value: code, label: text(sort['label']) };
+    }),
+    products: array(row['products']).map((value) => {
+      const product = record(value);
+      const currency = text(product['currency']);
+      if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Invalid catalog currency.');
+      return {
+        id: text(product['id']),
+        name: text(product['name']),
+        description: text(product['description']),
+        price: number(product['price']),
+        currency,
+        priceVaries: bool(product['price_varies']),
+        imageUrl: url(product['image_url']),
+        colors: array(product['colors']).map(option),
+        sizes: array(product['sizes']).map(text),
+        available: bool(product['available']),
+      };
+    }),
+  };
+}

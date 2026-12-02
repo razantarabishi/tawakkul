@@ -1,0 +1,74 @@
+@for (group of groups(); track group.kind) {
+  <details open class="group border-b border-[#e4e1e2] py-4">
+    <summary
+      class="flex cursor-pointer list-none items-center justify-between py-1 text-[11px] font-semibold tracking-[0.18em] uppercase hover:text-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] [&::-webkit-details-marker]:hidden"
+    >
+      {{ group.label
+      }}<i
+        aria-hidden="true"
+        class="pi pi-angle-down text-[10px] transition-transform group-open:rotate-180"
+      ></i>
+    </summary>
+    <div class="pt-3">
+      <div class="flex flex-wrap gap-2">
+        @for (option of group.options; track option.value) {
+          @if (group.kind === 'availability') {
+            <label
+              class="flex min-h-6 w-full cursor-pointer items-center justify-between gap-3 text-sm leading-[1.55]"
+            >
+              {{ option.label }}
+              <input
+                type="checkbox"
+                role="switch"
+                class="peer sr-only"
+                [checked]="selection()[group.kind].includes(option.value)"
+                (change)="changed.emit({ kind: group.kind, value: option.value })"
+              />
+              <span
+                aria-hidden="true"
+                class="relative h-6 w-11 shrink-0 rounded-full bg-[#c9c5c7] transition-colors peer-checked:bg-[#0e0e0f] peer-checked:[&>span]:translate-x-5 rtl:peer-checked:[&>span]:-translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e]"
+                ><span
+                  class="absolute start-1 top-1 size-4 rounded-full bg-white transition-transform"
+                ></span
+              ></span>
+            </label>
+          } @else {
+            <div>
+              <input
+                type="checkbox"
+                class="peer sr-only"
+                [id]="idPrefix() + '-' + group.kind + '-' + option.value"
+                [checked]="selection()[group.kind].includes(option.value)"
+                (change)="changed.emit({ kind: group.kind, value: option.value })"
+              />
+              <label
+                [for]="idPrefix() + '-' + group.kind + '-' + option.value"
+                class="flex min-h-10 cursor-pointer items-center gap-2 border border-[#e4e1e2] px-3 text-sm leading-[1.55] transition-colors hover:border-[#0e0e0f] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e]"
+              >
+                @if (option.swatch) {
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 14 14"
+                    aria-hidden="true"
+                    class="shrink-0"
+                  >
+                    <rect
+                      x="0.5"
+                      y="0.5"
+                      width="13"
+                      height="13"
+                      [attr.fill]="option.swatch"
+                      stroke="#00000033"
+                    />
+                  </svg>
+                }
+                {{ option.label }}
+              </label>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </details>
+}

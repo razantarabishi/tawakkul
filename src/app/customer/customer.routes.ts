@@ -7,6 +7,10 @@ export const CUSTOMER_ROUTES: Routes = [
       import('./layout/customer-layout/customer-layout').then((m) => m.CustomerLayout),
     children: [
       {
+        path: 'new-arrivals',
+        loadComponent: () => import('./new-arrivals/new-arrivals').then((m) => m.NewArrivals),
+      },
+      {
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./home/home').then((m) => m.Home),
