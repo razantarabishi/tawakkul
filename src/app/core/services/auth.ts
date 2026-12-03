@@ -10,6 +10,12 @@ export interface CustomerRegistration {
   readonly phone: string;
 }
 
+export class RoleAccessError extends Error {
+  constructor() {
+    super('Unable to verify account permissions.');
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly client = inject(SupabaseService).client;
@@ -29,6 +35,31 @@ export class AuthService {
   async signIn(email: string, password: string): Promise<void> {
     const { error } = await this.client.auth.signInWithPassword({ email, password });
     if (error) throw error;
+  }
+
+  async hasManagerAccess(): Promise<boolean> {
+    // Validate the session with Auth, then read trusted assignments through RLS.
+    // Never derive permissions from user metadata or browser storage.
+    const {
+      data: { user },
+      error: authError,
+    } = await this.client.auth.getUser();
+    if (authError) throw new RoleAccessError();
+    if (!user) return false;
+    const { data, error } = await this.client
+      .from('user_roles')
+      .select('roles!inner(name)')
+      .eq('user_id', user.id)
+      .returns<{ roles: { name: string } }[]>();
+    if (error) throw new RoleAccessError();
+    return this.user()?.id === user.id && data.some(({ roles }) => roles.name === 'manager');
+  }
+
+  async initialize(): Promise<void> {
+    const { data, error } = await this.client.auth.getSession();
+    if (error) throw error;
+    this.currentSession.set(data.session);
+    this.ready.set(true);
   }
 
   async register(details: CustomerRegistration, emailRedirectTo: string): Promise<boolean> {

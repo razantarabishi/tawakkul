@@ -101,6 +101,8 @@ export class AuthScreen {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.passwordMismatch()) return;
     const values = this.form.getRawValue();
+    this.passwordVisible.set(false);
+    this.confirmPasswordVisible.set(false);
     this.submitted.emit({
       mode: this.mode(),
       email: values.email.trim(),
@@ -109,9 +111,11 @@ export class AuthScreen {
       lastName: values.lastName.trim(),
       phone: values.phone.trim(),
     });
-    // Credentials are not kept while awaiting the network response.
-    this.form.controls.password.reset();
-    this.form.controls.confirmPassword.reset();
+    // Keep sign-in credentials masked in the form until navigation or retry.
+    if (this.mode() !== 'login') {
+      this.form.controls.password.reset();
+      this.form.controls.confirmPassword.reset();
+    }
   }
 
   protected readonly passwordVisible = signal(false);

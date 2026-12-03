@@ -1,23 +1,22 @@
 import { Routes } from '@angular/router';
+import { managerCanActivateChild } from '../core/guards/manager-guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
-    loadComponent: () =>
-      import('./layout/admin-layout/admin-layout')
-        .then(m => m.AdminLayout),
+    canActivateChild: [managerCanActivateChild],
+    loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
       {
         path: 'dashboard',
-        loadComponent: () =>
-          import('./dashboard/dashboard')
-            .then(m => m.Dashboard)
-      }
-    ]
-  }
+        loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      { path: '**', redirectTo: 'dashboard' },
+    ],
+  },
 ];

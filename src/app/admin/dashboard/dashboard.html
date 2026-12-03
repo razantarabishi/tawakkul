@@ -1,1 +1,197 @@
-<p>{{ 'ADMIN.DASHBOARD_PLACEHOLDER' | translate }}</p>
+<section aria-labelledby="dashboard-title">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 id="dashboard-title" class="text-2xl font-semibold">
+          {{ 'ADMIN.OVERVIEW_TITLE' | translate }}
+        </h1>
+        <span
+          class="rounded border border-blue-200 bg-blue-50 px-2 py-1 text-[10px] text-blue-700"
+          >{{ 'ADMIN.DEMO_DATA' | translate }}</span
+        >
+      </div>
+      <p class="mt-2 text-xs text-[#777583]">{{ 'ADMIN.INTRO' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span class="flex items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 py-2.5"
+        ><i class="pi pi-calendar" aria-hidden="true"></i
+        >{{ 'ADMIN.LAST_30_DAYS' | translate }}</span
+      ><button
+        type="button"
+        [attr.aria-pressed]="compare()"
+        (click)="compare.set(!compare())"
+        class="flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      >
+        <i
+          class="pi text-[#811a3d]"
+          [class.pi-check-circle]="compare()"
+          [class.pi-circle]="!compare()"
+          aria-hidden="true"
+        ></i
+        >{{ 'ADMIN.COMPARE' | translate }}</button
+      ><a
+        routerLink="/"
+        class="flex min-h-11 items-center gap-2 rounded-md bg-[#111113] px-4 font-medium text-white"
+        >{{ 'ADMIN.VIEW_STORE' | translate }}<i class="pi pi-external-link" aria-hidden="true"></i
+      ></a>
+    </div>
+  </div>
+  <p class="mb-5 text-xs text-[#777583]">{{ 'ADMIN.DEMO_NOTICE' | translate }}</p>
+  <div class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+    @for (metric of metrics(); track metric.key) {
+      <article
+        class="flex min-h-36 flex-col justify-between rounded-lg border border-[#e4e3e7] bg-white p-4"
+      >
+        <h2 class="text-xs text-[#777583]">{{ 'ADMIN.' + metric.key | translate }}</h2>
+        <p class="mt-6 text-2xl font-semibold tabular-nums">{{ metric.value }}</p>
+        @if (metric.change) {
+          <p class="mt-2 text-[11px] text-emerald-700" dir="ltr">↗ {{ metric.change }}</p>
+        } @else {
+          <p class="mt-2 text-[11px] text-[#777583]">
+            {{ 'ADMIN.REQUIRES_ANALYTICS' | translate }}
+          </p>
+        }
+      </article>
+    }
+  </div>
+  <div class="grid gap-4 xl:grid-cols-[2fr_1fr]">
+    <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e3e7] p-4">
+        <div>
+          <h2 class="text-sm font-semibold">{{ 'ADMIN.REVENUE_TITLE' | translate }}</h2>
+          <p class="mt-1 text-[11px] text-[#777583]">
+            {{ 'ADMIN.PERIOD_DESCRIPTION' | translate }}
+          </p>
+        </div>
+        <div
+          class="flex flex-wrap rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-1"
+          role="group"
+          [attr.aria-label]="'ADMIN.CHART_PERIOD' | translate"
+        >
+          @for (item of periods; track item) {
+            <button
+              type="button"
+              (click)="period.set(item)"
+              [attr.aria-pressed]="period() === item"
+              [class.bg-white]="period() === item"
+              [class.shadow-sm]="period() === item"
+              class="min-h-10 rounded px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            >
+              {{ 'ADMIN.' + item | translate }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 border-b border-[#e4e3e7] px-4 py-5 text-xs">
+        @for (metric of metrics().slice(0, 3); track metric.key) {
+          <div>
+            <p class="text-[10px] text-[#777583]">{{ 'ADMIN.' + metric.key | translate }}</p>
+            <p class="mt-1 font-semibold">{{ metric.value }}</p>
+          </div>
+        }
+      </div>
+      <div class="p-4 sm:p-6">
+        <svg
+          viewBox="0 0 940 285"
+          class="h-64 w-full sm:h-72"
+          role="img"
+          [attr.aria-label]="'ADMIN.CHART_DESCRIPTION' | translate"
+        >
+          <g stroke="#eeeeF0" stroke-width="1">
+            <path d="M20 20H920 M20 80H920 M20 140H920 M20 200H920 M20 260H920" />
+          </g>
+          <g transform="translate(20 20)">
+            <polygon
+              [attr.points]="'0,240 ' + chart() + ' 900,240'"
+              fill="#811a3d"
+              fill-opacity="0.06"
+            />
+            <polyline
+              [attr.points]="chart()"
+              fill="none"
+              stroke="#811a3d"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            @if (compare()) {
+              <polyline
+                points="0,240 30,130 60,220 120,195 180,240 240,190 300,240 330,140 390,240 450,210 510,160 570,240 630,110 690,240 750,120 810,240 840,205 900,240"
+                fill="none"
+                stroke="#cc879e"
+                stroke-width="1.5"
+                stroke-dasharray="5 5"
+              />
+            }
+          </g>
+        </svg>
+        <div class="mt-2 flex flex-wrap justify-center gap-4 text-[10px] text-[#777583]">
+          <span
+            ><span class="me-1 inline-block size-2 rounded-full bg-[#811a3d]"></span
+            >{{ 'ADMIN.REVENUE_TITLE' | translate }}</span
+          >
+          @if (compare()) {
+            <span
+              ><span class="me-1 inline-block size-2 rounded-full bg-[#cc879e]"></span
+              >{{ 'ADMIN.PREVIOUS_PERIOD' | translate }}</span
+            >
+          }
+        </div>
+      </div>
+    </article>
+    <article class="rounded-lg border border-[#e4e3e7] bg-white">
+      <div class="border-b border-[#e4e3e7] p-4">
+        <h2 class="text-sm font-semibold">{{ 'ADMIN.ORDER_OVERVIEW' | translate }}</h2>
+        <p class="mt-1 text-[11px] text-[#777583]">{{ 'ADMIN.ORDER_DESCRIPTION' | translate }}</p>
+      </div>
+      <div class="space-y-5 p-4">
+        @for (status of statuses; track status.key) {
+          <div>
+            <div class="mb-2 flex justify-between text-xs">
+              <span>{{ 'ADMIN.' + status.key | translate }}</span><span class="tabular-nums">{{
+                status.count
+              }}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[#f2f1f4]">
+              <div class="h-full rounded-full" [class]="status.width + ' ' + status.color"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+    <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
+      <h2 class="border-b border-[#e4e3e7] p-4 text-sm font-semibold">
+        {{ 'ADMIN.RECENT_ORDERS' | translate }}
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-140 text-start text-xs">
+          <thead class="text-[#777583]">
+            <tr>
+              @for (
+                heading of ['ORDER', 'CUSTOMER', 'DATE', 'TOTAL', 'PAYMENT', 'FULFILLMENT'];
+                track heading
+              ) {
+                <th scope="col" class="p-4 text-start font-normal">
+                  {{ 'ADMIN.' + heading | translate }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6" class="px-4 py-10 text-center text-[#777583]">
+                {{ 'ADMIN.ORDERS_PREVIEW' | translate }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article class="rounded-lg border border-[#e4e3e7] bg-white">
+      <div class="border-b border-[#e4e3e7] p-4">
+        <h2 class="text-sm font-semibold">{{ 'ADMIN.CUSTOM_SIZING' | translate }}</h2>
+        <p class="mt-1 text-[11px] text-[#777583]">{{ 'ADMIN.SIZING_DESCRIPTION' | translate }}</p>
+      </div>
+      <p class="p-6 text-xs leading-6 text-[#777583]">{{ 'ADMIN.COMING_SOON' | translate }}</p>
+    </article>
+  </div>
+</section>

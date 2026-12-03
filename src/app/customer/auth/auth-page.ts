@@ -11,7 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { isAuthApiError } from '@supabase/supabase-js';
-import { AuthService } from '../../core/services/auth';
+import { AuthService, RoleAccessError } from '../../core/services/auth';
 import { CustomerAccount } from '../account/customer-account/customer-account';
 import {
   AuthScreen,
@@ -31,6 +31,7 @@ export class AuthPage {
   private readonly document = inject(DOCUMENT);
   protected readonly auth = inject(AuthService);
   protected readonly busy = signal(false);
+  protected readonly signingIn = signal(false);
   protected readonly errorKey = signal('');
   protected readonly successKey = signal('');
   private confirmationHandled = false;
@@ -59,7 +60,9 @@ export class AuthPage {
           ? 'AUTH.ERRORS.CONFIRMATION'
           : registered === 'confirmation-error'
             ? 'AUTH.ERRORS.CONFIRMATION_FAILED'
-            : '',
+            : this.queryParams().get('access') === 'verification-error'
+              ? 'AUTH.ERRORS.ROLE_ACCESS'
+              : '',
       );
       this.successKey.set(
         this.mode() === 'login' && registered === 'confirm'
@@ -70,7 +73,9 @@ export class AuthPage {
               ? 'AUTH.REGISTER.CONFIRMED'
               : this.mode() === 'login' && registered === 'created'
                 ? 'AUTH.REGISTER.SUCCESS'
-                : '',
+                : this.queryParams().get('access') === 'manager'
+                  ? 'AUTH.MANAGER_LOGIN'
+                  : '',
       );
     });
     effect(() => {
@@ -88,6 +93,8 @@ export class AuthPage {
 
   protected async submit(details: AuthSubmission): Promise<void> {
     if (this.busy() || details.mode !== this.mode()) return;
+    // Keep the sign-in form mounted while the session, role and destination resolve.
+    this.signingIn.set(details.mode === 'login');
     this.busy.set(true);
     this.errorKey.set('');
     this.successKey.set('');
@@ -103,11 +110,16 @@ export class AuthPage {
         });
       } else if (details.mode === 'login') {
         await this.auth.signIn(details.email, details.password);
-        await this.router.navigateByUrl('/');
+        const manager = await this.auth.hasManagerAccess();
+        await this.router.navigateByUrl(manager ? '/admin/dashboard' : '/');
       }
     } catch (error: unknown) {
+      if (error instanceof RoleAccessError) {
+        await this.auth.signOut().catch(() => undefined);
+      }
       this.errorKey.set(this.authErrorKey(error, details.mode));
     } finally {
+      this.signingIn.set(false);
       this.busy.set(false);
     }
   }
@@ -151,6 +163,7 @@ export class AuthPage {
   }
 
   private authErrorKey(error: unknown, mode: AuthScreenMode): string {
+    if (error instanceof RoleAccessError) return 'AUTH.ERRORS.ROLE_ACCESS';
     if (isAuthApiError(error)) {
       switch (error.code) {
         case 'invalid_credentials':
