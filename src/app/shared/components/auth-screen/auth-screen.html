@@ -120,28 +120,103 @@
 
           @if (mode() === 'register') {
             <div>
-              <div class="flex items-baseline justify-between gap-3">
-                <label for="auth-phone">{{ 'AUTH.PHONE' | translate }}</label>
-                <span id="auth-phone-hint" class="text-[0.6875rem] text-[#717078]">
-                  {{ 'AUTH.OPTIONAL' | translate }}
-                </span>
-              </div>
-              <input
-                id="auth-phone"
-                formControlName="phone"
-                name="tel"
-                type="tel"
-                autocomplete="tel"
+              <label for="auth-phone">{{ 'AUTH.PHONE' | translate }}</label>
+              <div
+                class="flex min-w-0 items-stretch border border-[#c9c5c7] focus-within:border-[#801e3e]"
                 dir="ltr"
-                class="rtl:text-right"
-                [attr.aria-invalid]="invalid('phone')"
-                [attr.aria-describedby]="invalid('phone') ? 'auth-phone-error' : 'auth-phone-hint'"
-              />
-              @if (invalid('phone')) {
-                <p id="auth-phone-error" class="mt-2 text-xs leading-relaxed text-[#801e3e]">
-                  {{ 'AUTH.VALIDATION.PHONE' | translate }}
+              >
+                <p-select
+                  inputId="auth-country"
+                  formControlName="country"
+                  [options]="countries()"
+                  optionLabel="name"
+                  optionValue="isoCode"
+                  [filter]="true"
+                  filterBy="name,isoCode,dialCode"
+                  [loading]="countriesLoading()"
+                  [readonly]="countriesLoading() || countriesError() || busy()"
+                  [placeholder]="'AUTH.COUNTRY.SELECT' | translate"
+                  [ariaLabel]="'AUTH.COUNTRY.LABEL' | translate"
+                  [filterPlaceholder]="'AUTH.COUNTRY.SEARCH' | translate"
+                  [emptyMessage]="'AUTH.COUNTRY.EMPTY' | translate"
+                  [emptyFilterMessage]="'AUTH.COUNTRY.NO_MATCH' | translate"
+                  appendTo="body"
+                  styleClass="!w-32 !min-h-12 !shrink-0 !rounded-none !border-0 !border-e !border-[#c9c5c7] !bg-transparent !shadow-none !text-sm"
+                  panelStyleClass="!w-72 !min-w-0 !max-w-[calc(100vw-2rem)]"
+                  [pt]="{
+                    label: {
+                      class: '!px-2 !py-3',
+                      'aria-required': 'true',
+                      'aria-invalid': invalid('country'),
+                      'aria-describedby': 'auth-country-error',
+                    },
+                    dropdown: { class: '!w-7' },
+                    option: { class: '!min-h-11 !px-3 !py-2' },
+                    list: { class: '!p-1' },
+                  }"
+                >
+                  <ng-template #selectedItem let-country>
+                    <span class="flex items-center gap-2"
+                      ><img
+                        [src]="country.flagUrl"
+                        alt=""
+                        class="h-3.5 w-5 shrink-0 object-contain"
+                      /><span>{{ country.dialCode }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template #item let-country>
+                    <span class="flex min-w-0 items-center gap-3"
+                      ><img
+                        [src]="country.flagUrl"
+                        alt=""
+                        loading="lazy"
+                        class="h-4 w-6 shrink-0 object-contain"
+                      /><span class="min-w-0 flex-1 text-sm whitespace-normal">{{
+                        country.name
+                      }}</span
+                      ><span class="shrink-0 text-xs text-[#717078]">{{
+                        country.dialCode
+                      }}</span></span
+                    >
+                  </ng-template>
+                </p-select>
+                <input
+                  id="auth-phone"
+                  formControlName="phone"
+                  name="tel-national"
+                  type="tel"
+                  autocomplete="tel-national"
+                  inputmode="tel"
+                  [placeholder]="'AUTH.PHONE_PLACEHOLDER' | translate"
+                  required
+                  maxlength="25"
+                  class="!min-w-0 !flex-1 !border-0 disabled:!bg-[#f7f6f5] disabled:cursor-not-allowed"
+                  [attr.aria-invalid]="invalid('phone')"
+                />
+              </div>
+              @if (countriesLoading()) {
+                <p role="status" class="mt-2 text-xs text-[#717078]">
+                  {{ 'AUTH.COUNTRY.LOADING' | translate }}
+                </p>
+              } @else if (countriesError() || !countries().length) {
+                <p role="alert" class="mt-2 text-xs text-[#801e3e]">
+                  {{ 'AUTH.COUNTRY.ERROR' | translate }}
+                  <button
+                    type="button"
+                    class="min-h-11 underline underline-offset-4"
+                    (click)="retryCountries.emit()"
+                  >
+                    {{ 'AUTH.COUNTRY.RETRY' | translate }}
+                  </button>
                 </p>
               }
+              <p
+                id="auth-country-error"
+                class="mt-2 text-xs text-[#801e3e]"
+                [hidden]="!invalid('country')"
+              >
+                {{ 'AUTH.COUNTRY.REQUIRED' | translate }}
+              </p>
             </div>
           }
 

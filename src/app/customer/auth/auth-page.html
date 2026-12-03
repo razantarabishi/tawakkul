@@ -12,6 +12,10 @@
 } @else {
   <app-auth-screen
     [mode]="mode()"
+    [countries]="countries.hasValue() ? countries.value() : []"
+    [countriesLoading]="countries.isLoading()"
+    [countriesError]="!!countries.error()"
+    (retryCountries)="countries.reload()"
     signInRoute="/login"
     createAccountRoute="/register"
     forgotPasswordRoute="/forgot-password"

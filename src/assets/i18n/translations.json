@@ -48,6 +48,7 @@
         "UNAVAILABLE": "Password reset is not available yet. Please contact us for help."
       },
       "PHONE": "Phone number",
+      "PHONE_PLACEHOLDER": "Phone number",
       "OPTIONAL": "Optional",
       "CONFIRM_PASSWORD": "Confirm password",
       "PASSWORD_LETTERS_NUMBERS": "Letters and numbers",
@@ -69,7 +70,7 @@
         "FIRST_NAME": "Enter your first name (up to 120 characters).",
         "LAST_NAME": "Enter your last name (up to 120 characters).",
         "EMAIL": "Enter a valid email address.",
-        "PHONE": "Use up to 40 characters for your phone number.",
+        "PHONE": "Enter a valid phone number using at least 4 digits, without the country code.",
         "PASSWORD": "Use 8–128 characters with at least one letter and one number.",
         "PASSWORD_REQUIRED": "Enter your password.",
         "CONFIRM_PASSWORD": "Enter the same password in both fields.",
@@ -88,7 +89,20 @@
         "CONFIRMATION_FAILED": "We couldn’t complete email confirmation. Please check your connection and open the latest confirmation email.",
         "ROLE_ACCESS": "Unable to verify your account permissions. Please try signing in again or contact the store owner."
       },
-      "MANAGER_LOGIN": "Sign in with your manager account to access the dashboard."
+      "MANAGER_LOGIN": "Sign in with your manager account to access the dashboard.",
+      "COUNTRY": {
+        "SELECT": "Country",
+        "LABEL": "Phone country and dialing code",
+        "SEARCH": "Search country or code",
+        "EMPTY": "No countries available",
+        "NO_MATCH": "No matching countries",
+        "SELECT_FIRST": "Select a country before entering your phone number.",
+        "NUMBER_HINT": "Enter your national number. The selected dialing code is added automatically.",
+        "LOADING": "Loading countries…",
+        "ERROR": "Countries could not be loaded.",
+        "RETRY": "Try again",
+        "REQUIRED": "Select your phone country."
+      }
     },
     "NAVBAR": {
       "MENU": "Menu",
@@ -620,6 +634,7 @@
         "UNAVAILABLE": "استعادة كلمة المرور غير متاحة حاليًا. يُرجى التواصل معنا للمساعدة."
       },
       "PHONE": "رقم الهاتف",
+      "PHONE_PLACEHOLDER": "رقم الهاتف",
       "OPTIONAL": "اختياري",
       "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
       "PASSWORD_LETTERS_NUMBERS": "أحرف وأرقام",
@@ -641,7 +656,7 @@
         "FIRST_NAME": "أدخلوا الاسم الأول (حتى ١٢٠ حرفًا).",
         "LAST_NAME": "أدخلوا اسم العائلة (حتى ١٢٠ حرفًا).",
         "EMAIL": "أدخلوا عنوان بريد إلكتروني صالحًا.",
-        "PHONE": "استخدموا حتى ٤٠ حرفًا لرقم الهاتف.",
+        "PHONE": "أدخلوا رقم هاتف صالحًا من ٤ أرقام على الأقل، دون رمز الدولة.",
         "PASSWORD": "استخدموا من ٨ إلى ١٢٨ حرفًا مع حرف واحد ورقم واحد على الأقل.",
         "PASSWORD_REQUIRED": "أدخلوا كلمة المرور.",
         "CONFIRM_PASSWORD": "أدخلوا كلمة المرور نفسها في الحقلين.",
@@ -660,7 +675,20 @@
         "CONFIRMATION_FAILED": "تعذّر إتمام تأكيد البريد الإلكتروني. تحقّقوا من الاتصال وافتحوا أحدث رسالة تأكيد.",
         "ROLE_ACCESS": "تعذّر التحقق من صلاحيات حسابك. حاول تسجيل الدخول مجدداً أو تواصل مع صاحب المتجر."
       },
-      "MANAGER_LOGIN": "سجّل الدخول بحساب المدير للوصول إلى لوحة التحكم."
+      "MANAGER_LOGIN": "سجّل الدخول بحساب المدير للوصول إلى لوحة التحكم.",
+      "COUNTRY": {
+        "SELECT": "الدولة",
+        "LABEL": "دولة الهاتف ورمز الاتصال",
+        "SEARCH": "ابحثوا عن دولة أو رمز",
+        "EMPTY": "لا توجد دول متاحة",
+        "NO_MATCH": "لا توجد دول مطابقة",
+        "SELECT_FIRST": "اختاروا الدولة قبل إدخال رقم الهاتف.",
+        "NUMBER_HINT": "أدخلوا الرقم المحلي. يُضاف رمز الاتصال المحدد تلقائيًا.",
+        "LOADING": "جارٍ تحميل الدول…",
+        "ERROR": "تعذّر تحميل الدول.",
+        "RETRY": "حاولوا مجددًا",
+        "REQUIRED": "اختاروا دولة رقم الهاتف."
+      }
     },
     "NAVBAR": {
       "MENU": "القائمة",

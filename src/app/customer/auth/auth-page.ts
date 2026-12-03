@@ -1,3 +1,4 @@
+import { CountriesService } from '../../shared/services/countries.service';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -6,6 +7,7 @@ import {
   effect,
   inject,
   signal,
+  resource,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,6 +23,7 @@ import {
 
 @Component({
   selector: 'app-auth-page',
+  providers: [CountriesService],
   imports: [AuthScreen, CustomerAccount, TranslatePipe],
   templateUrl: './auth-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +52,12 @@ export class AuthPage {
       default:
         return 'login';
     }
+  });
+
+  private readonly countriesService = inject(CountriesService);
+  protected readonly countries = resource({
+    params: () => (this.mode() === 'register' ? true : undefined),
+    loader: ({ abortSignal }) => this.countriesService.phoneCountries(abortSignal),
   });
 
   constructor() {

@@ -7,8 +7,12 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Select } from 'primeng/select';
+import { PhoneCountry } from '../../models/country';
+import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -25,12 +29,28 @@ export interface AuthSubmission {
 
 @Component({
   selector: 'app-auth-screen',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, Select],
   templateUrl: './auth-screen.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthScreen {
   readonly mode = input<AuthScreenMode>('login');
+  readonly countries = input<PhoneCountry[]>([]);
+  readonly countriesLoading = input(false);
+  readonly countriesError = input(false);
+  readonly retryCountries = output<void>();
+  private readonly phoneValidator: ValidatorFn = (control) => {
+    const value: unknown = control.value;
+    if (typeof value !== 'string' || !value.trim()) return { required: true };
+    if (!/^[0-9][0-9 ()-]*$/.test(value.trim())) return { phone: true };
+    const digits = value.replace(/\D/g, '');
+    const country = untracked(() =>
+      this.countries().find((country) => country.isoCode === this.form.controls.country.value),
+    );
+    return !country || digits.length < 4 || country.dialCode.length - 1 + digits.length > 15
+      ? { phone: true }
+      : null;
+  };
   readonly signInRoute = input.required<string>();
   readonly forgotPasswordRoute = input.required<string>();
   // Omit this route when reusing the sign-in screen for administrators.
@@ -47,11 +67,19 @@ export class AuthScreen {
     firstName: [''],
     lastName: [''],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    phone: ['', Validators.maxLength(40)],
+    country: [''],
+    phone: [{ value: '', disabled: true }],
     password: [''],
     confirmPassword: [''],
     terms: [false],
   });
+
+  private readonly countryValue = toSignal(this.form.controls.country.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly selectedCountry = computed(() =>
+    this.countries().find((country) => country.isoCode === this.countryValue()),
+  );
 
   constructor() {
     effect(() => {
@@ -79,10 +107,24 @@ export class AuthScreen {
               ]
             : [Validators.required],
       );
+      controls.country.setValidators(register ? [Validators.required] : []);
+      controls.phone.setValidators(register ? [this.phoneValidator] : []);
       controls.confirmPassword.setValidators(register ? [Validators.required] : []);
       controls.terms.setValidators(register ? [Validators.requiredTrue] : []);
       for (const control of Object.values(controls))
         control.updateValueAndValidity({ emitEvent: false });
+    });
+    effect(() => {
+      const phone = this.form.controls.phone;
+      if (
+        this.mode() === 'register' &&
+        this.selectedCountry() &&
+        !this.countriesLoading() &&
+        !this.countriesError()
+      )
+        phone.enable({ emitEvent: false });
+      else phone.disable({ emitEvent: false });
+      phone.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -100,6 +142,15 @@ export class AuthScreen {
     if (this.busy() || this.mode() === 'forgot-password') return;
     this.form.markAllAsTouched();
     if (this.form.invalid || this.passwordMismatch()) return;
+    const country = this.selectedCountry();
+    if (
+      this.mode() === 'register' &&
+      (!country ||
+        this.countriesLoading() ||
+        this.countriesError() ||
+        this.form.controls.phone.disabled)
+    )
+      return;
     const values = this.form.getRawValue();
     this.passwordVisible.set(false);
     this.confirmPasswordVisible.set(false);
@@ -109,7 +160,10 @@ export class AuthScreen {
       password: values.password,
       firstName: values.firstName.trim(),
       lastName: values.lastName.trim(),
-      phone: values.phone.trim(),
+      phone:
+        this.mode() === 'register' && country
+          ? country.dialCode + values.phone.replace(/\D/g, '')
+          : values.phone.trim(),
     });
     // Keep sign-in credentials masked in the form until navigation or retry.
     if (this.mode() !== 'login') {
