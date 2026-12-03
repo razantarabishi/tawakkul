@@ -1,0 +1,46 @@
+<figure>
+  <div class="relative">
+    <app-home-image [media]="media()" [shape]="square() ? 'square' : 'portrait'" />
+    @for (annotation of media().annotations; track annotation.id; let index = $index) {
+      <div
+        aria-hidden="true"
+        class="absolute flex items-start gap-1"
+        [class]="
+          positions[annotation.position] +
+          (annotation.position.endsWith('left') ? ' flex-row-reverse text-end' : '')
+        "
+      >
+        <span
+          class="relative mt-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#801e3e] text-[0.625rem] font-semibold text-white md:mt-1.5 md:size-3.5 md:border md:border-white"
+          aria-hidden="true"
+          ><span class="md:hidden">{{ language.formatInteger(index + 1) }}</span></span
+        >
+        <span
+          class="mt-3 hidden h-px w-[clamp(1rem,3vw,4rem)] shrink-0 bg-white md:block"
+          aria-hidden="true"
+        ></span>
+        <div class="hidden w-[clamp(7rem,10vw,11rem)] bg-white/95 p-3 text-[#0e0e0f] md:block">
+          <p
+            class="text-[0.625rem] leading-[1.4] font-medium tracking-[0.12em] text-[#801e3e] uppercase"
+          >
+            {{ number(index) }} — {{ annotation.title }}
+          </p>
+          <p class="mt-1 text-xs leading-[1.5]">{{ annotation.body }}</p>
+        </div>
+      </div>
+    }
+  </div>
+  <figcaption class="mt-5 md:sr-only">
+    <ol>
+      @for (annotation of media().annotations; track annotation.id; let index = $index) {
+        <li class="flex gap-3 border-t border-[#e4e1e2] py-3 text-sm">
+          <span class="font-medium text-[#801e3e]">{{ number(index) }}</span>
+          <div>
+            <p class="font-medium uppercase">{{ annotation.title }}</p>
+            <p class="mt-1 text-xs leading-[1.6] text-[#636369]">{{ annotation.body }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </figcaption>
+</figure>

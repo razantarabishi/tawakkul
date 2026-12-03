@@ -1,0 +1,25 @@
+<div
+  class="relative w-full overflow-hidden bg-[#f2f0ef]"
+  [class]="
+    shape() === 'square'
+      ? 'aspect-square'
+      : shape() === 'landscape'
+        ? 'aspect-[4/3]'
+        : shape() === 'hero'
+          ? 'aspect-[4/5] lg:aspect-auto lg:min-h-[calc(100svh-4.75rem)]'
+          : 'aspect-[4/5]'
+  "
+  [attr.aria-hidden]="media()?.url ? null : 'true'"
+>
+  @if (media(); as image) {
+    @if (image.url) {
+      <img
+        [src]="image.url"
+        [alt]="image.alt"
+        [loading]="eager() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="eager() ? 'high' : null"
+        class="absolute inset-0 size-full object-cover"
+      />
+    }
+  }
+</div>

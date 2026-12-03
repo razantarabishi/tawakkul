@@ -1,0 +1,26 @@
+<section
+  id="design-fabric"
+  aria-labelledby="home-fabric-title"
+  class="mx-auto grid w-full max-w-[88rem] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-x-[10%] lg:px-12 lg:py-32"
+>
+  <div class="min-w-0 self-start lg:sticky lg:top-28 lg:[@media(max-height:800px)]:top-20">
+    <app-home-heading [section]="section()" />
+    <p class="mt-8 max-w-sm text-base leading-[1.65] text-[#2b2b2e]">{{ section().body }}</p>
+    <ul class="mt-10 grid grid-cols-3 gap-3">
+      @for (tile of tiles(); track tile.id) {
+        <li class="min-w-0">
+          <app-home-image [media]="tile" shape="square" />
+          <h3 class="mt-3 text-[0.625rem] font-medium tracking-[0.12em] uppercase">
+            {{ tile.title }}
+          </h3>
+          <p class="mt-1 text-xs leading-[1.5] text-[#636369]">{{ tile.body }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+  <div class="min-w-0 space-y-6">
+    @for (figure of figures(); track figure.id; let first = $first) {
+      <app-home-annotated-image class="block" [media]="figure" [square]="first" />
+    }
+  </div>
+</section>

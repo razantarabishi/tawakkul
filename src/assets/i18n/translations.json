@@ -458,6 +458,18 @@
       "PRODUCT_ERROR": "We couldn’t load the product details. Please try again.",
       "PRODUCT_UNAVAILABLE": "This product is currently unavailable.",
       "FULL_DETAILS": "View full details"
+    },
+    "HOME_PAGE": {
+      "LOADING": "Loading Tawakkul…",
+      "ERROR": "Our world is taking a moment to load.",
+      "ERROR_DETAIL": "Please try again in a moment.",
+      "RETRY": "Try again",
+      "EMPTY": "A new perspective is coming.",
+      "SHOP": "Explore the collection",
+      "COLLECTIONS_EMPTY": "Our collections will appear here soon.",
+      "PRODUCTS_EMPTY": "Our signature pieces will appear here soon.",
+      "EXPLORE_STORY": "Explore our story",
+      "NO_BOUNDARIES": "Modesty has no boundaries"
     }
   },
   "ar": {
@@ -919,6 +931,18 @@
       "PRODUCT_ERROR": "تعذّر تحميل تفاصيل المنتج. حاولي مجددًا.",
       "PRODUCT_UNAVAILABLE": "هذا المنتج غير متاح حاليًا.",
       "FULL_DETAILS": "عرض التفاصيل الكاملة"
+    },
+    "HOME_PAGE": {
+      "LOADING": "جارٍ تحميل توكّل…",
+      "ERROR": "نحتاج لحظة لتحميل عالم توكّل.",
+      "ERROR_DETAIL": "يرجى المحاولة مجددًا بعد قليل.",
+      "RETRY": "حاول مجددًا",
+      "EMPTY": "رؤية جديدة قادمة.",
+      "SHOP": "استكشفي المجموعة",
+      "COLLECTIONS_EMPTY": "ستظهر مجموعاتنا هنا قريبًا.",
+      "PRODUCTS_EMPTY": "ستظهر قطعنا المميزة هنا قريبًا.",
+      "EXPLORE_STORY": "اكتشفي قصتنا",
+      "NO_BOUNDARIES": "الاحتشام بلا حدود"
     }
   }
 }

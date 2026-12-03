@@ -1,0 +1,33 @@
+<p
+  class="mb-7 flex items-center gap-3 text-[0.625rem] leading-relaxed font-medium tracking-[0.2em] uppercase"
+  [class]="dark() ? 'text-white/65' : 'text-[#801e3e]'"
+>
+  <span class="h-px w-8 shrink-0 bg-current" aria-hidden="true"></span>{{ section().eyebrow }}
+</p>
+<h2
+  [id]="'home-' + section().key + '-title'"
+  class="break-words leading-[0.98] font-bold tracking-[-0.045em] uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
+  [class]="
+    section().key === 'fabric'
+      ? 'text-[clamp(2.125rem,6vw,5rem)] lg:[@media(max-height:800px)]:text-[4rem]'
+      : scale() === 'intro'
+        ? 'text-[clamp(2.625rem,7.5vw,8.75rem)]'
+        : scale() === 'large'
+          ? 'text-[clamp(2.625rem,7.5vw,8.75rem)]'
+          : 'text-[clamp(2.125rem,6vw,5rem)]'
+  "
+>
+  @for (line of section().title; track $index) {
+    <span
+      [class]="
+        (section().key === 'fabric' ? 'inline lg:block ' : 'block ') +
+        (scale() === 'intro' && $index > 0
+          ? 'lg:ps-[16%]'
+          : dark() && section().key === 'sport' && $index > 0
+            ? 'text-white/45'
+            : '')
+      "
+      >{{ line }}{{ !$last ? ' ' : '' }}</span
+    >
+  }
+</h2>
