@@ -1,0 +1,59 @@
+export interface AdminDestination {
+  readonly key: string;
+  readonly icon: string;
+  readonly route: string | null;
+}
+export interface AdminNavigationItem extends AdminDestination {
+  readonly children?: readonly AdminDestination[];
+}
+
+// Only assign routes when the corresponding Admin feature is implemented.
+export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
+  { key: 'DASHBOARD', icon: 'pi-objects-column', route: '/admin/dashboard' },
+  { key: 'PRODUCTS', icon: 'pi-tag', route: null },
+  { key: 'CATEGORIES_COLLECTIONS', icon: 'pi-th-large', route: null },
+  { key: 'COLORS_SIZES', icon: 'pi-palette', route: null },
+  { key: 'INVENTORY', icon: 'pi-box', route: null },
+  {
+    key: 'STOREFRONT_CONTENT',
+    icon: 'pi-desktop',
+    route: null,
+    children: [
+      { key: 'HOME', icon: 'pi-home', route: null },
+      { key: 'KIDS', icon: 'pi-heart', route: null },
+      { key: 'STORY', icon: 'pi-book', route: null },
+    ],
+  },
+  {
+    key: 'CUSTOMER_CARE_CONTENT',
+    icon: 'pi-file-edit',
+    route: null,
+    children: [
+      { key: 'FAQ', icon: 'pi-question-circle', route: null },
+      { key: 'SIZE_GUIDE', icon: 'pi-arrows-h', route: null },
+      { key: 'SHIPPING', icon: 'pi-truck', route: null },
+      { key: 'PRIVACY', icon: 'pi-shield', route: null },
+      { key: 'TERMS', icon: 'pi-file', route: null },
+    ],
+  },
+  { key: 'MESSAGES', icon: 'pi-envelope', route: null },
+  { key: 'MEDIA', icon: 'pi-image', route: null },
+  { key: 'SETTINGS', icon: 'pi-cog', route: null },
+];
+
+export const ADMIN_NAVIGATION_SECTIONS = [
+  { key: 'OVERVIEW', items: ADMIN_NAVIGATION.filter((item) => item.key === 'DASHBOARD') },
+  {
+    key: 'COMMERCE',
+    items: ADMIN_NAVIGATION.filter((item) =>
+      ['PRODUCTS', 'CATEGORIES_COLLECTIONS', 'COLORS_SIZES', 'INVENTORY'].includes(item.key),
+    ),
+  },
+  {
+    key: 'STOREFRONT',
+    items: ADMIN_NAVIGATION.filter((item) =>
+      ['STOREFRONT_CONTENT', 'CUSTOMER_CARE_CONTENT', 'MESSAGES', 'MEDIA'].includes(item.key),
+    ),
+  },
+  { key: 'SYSTEM', items: ADMIN_NAVIGATION.filter((item) => item.key === 'SETTINGS') },
+] as const;

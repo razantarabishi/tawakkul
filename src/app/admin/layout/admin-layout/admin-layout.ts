@@ -1,11 +1,26 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { Drawer } from 'primeng/drawer';
+import { AutoFocus } from 'primeng/autofocus';
+import { LanguageService } from '../../../shared/services/language.service';
+import { AdminSidebar } from '../admin-sidebar/admin-sidebar';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, TranslatePipe, Drawer, AutoFocus, AdminSidebar],
   templateUrl: './admin-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -13,48 +28,30 @@ export class AdminLayout {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
+  protected readonly sidebarCollapsed = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal(false);
-  protected readonly groups = [
-    {
-      key: 'OVERVIEW',
-      items: [
-        { key: 'DASHBOARD', icon: 'pi-objects-column', route: '/admin/dashboard' },
-        { key: 'ANALYTICS', icon: 'pi-chart-bar', route: null },
-      ],
-    },
-    {
-      key: 'COMMERCE',
-      items: [
-        { key: 'ORDERS', icon: 'pi-shopping-bag', route: null },
-        { key: 'PRODUCTS', icon: 'pi-tag', route: null },
-        { key: 'COLLECTIONS', icon: 'pi-clone', route: null },
-        { key: 'CATEGORIES', icon: 'pi-th-large', route: null },
-        { key: 'INVENTORY', icon: 'pi-box', route: null },
-        { key: 'CUSTOM_SIZING', icon: 'pi-pencil', route: null },
-        { key: 'CUSTOMERS', icon: 'pi-users', route: null },
-      ],
-    },
-    {
-      key: 'STOREFRONT',
-      items: [
-        { key: 'HOMEPAGE', icon: 'pi-home', route: null },
-        { key: 'PAGES', icon: 'pi-file', route: null },
-        { key: 'NAVIGATION', icon: 'pi-bars', route: null },
-        { key: 'MEDIA', icon: 'pi-image', route: null },
-        { key: 'APPEARANCE', icon: 'pi-palette', route: null },
-      ],
-    },
-    {
-      key: 'MARKETING',
-      items: [
-        { key: 'DISCOUNTS', icon: 'pi-ticket', route: null },
-        { key: 'CAMPAIGNS', icon: 'pi-megaphone', route: null },
-      ],
-    },
-  ];
+  protected readonly language = inject(LanguageService);
+  protected readonly desktop = signal(false);
+  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
+  protected restoreMenuFocus(): void {
+    if (!this.desktop()) this.menuButton()?.nativeElement.focus({ preventScroll: true });
+  }
 
   constructor() {
+    inject(BreakpointObserver)
+      .observe('(min-width: 64rem)')
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ matches }) => {
+        this.desktop.set(matches);
+        if (matches) this.menuOpen.set(false);
+      });
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.menuOpen.set(false));
     effect(() => {
       if (this.auth.ready() && !this.auth.user()) {
         void this.router.navigate(['/login'], {

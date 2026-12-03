@@ -1,0 +1,172 @@
+<div
+  class="flex h-full min-h-0 flex-col bg-white font-['Be_Vietnam_Pro',sans-serif] text-[#141416]"
+>
+  <a
+    routerLink="/admin/dashboard"
+    (click)="navigated.emit()"
+    class="flex min-h-15 shrink-0 items-center gap-2.5 px-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#811a3d]"
+    [class]="collapsed() ? '!justify-center !px-2' : ''"
+    [attr.aria-label]="'ADMIN.SIDEBAR.DASHBOARD_LINK' | translate"
+  >
+    <span
+      class="grid size-8 shrink-0 place-items-center rounded-md bg-[#811a3d] text-sm text-white"
+      lang="ar"
+      >ت</span
+    >
+    <span [class.sr-only]="collapsed()"
+      ><span class="block text-[13px] font-semibold tracking-[0.24em]" lang="en">TAWAKKUL</span
+      ><span class="mt-0.5 block text-[9px] tracking-[0.18em] text-[#777583]" lang="en"
+        >MODEST <span class="ms-1" lang="ar">توكّل</span></span
+      ></span
+    >
+  </a>
+  @if (!collapsed()) {
+    <div
+      class="mx-3 mb-1 flex shrink-0 items-center gap-2 rounded-md border border-[#e4e3e7] px-2.5 py-2"
+    >
+      <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-emerald-700"></span>
+      <div class="min-w-0">
+        <p class="truncate text-xs font-medium">{{ 'COMMON.BRAND_NAME' | translate }}</p>
+        <p class="mt-0.5 text-[10px] text-[#777583]">{{ 'ADMIN.SIDEBAR.WORKSPACE' | translate }}</p>
+      </div>
+    </div>
+  }
+  <nav
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4"
+    [attr.aria-label]="'ADMIN.SIDEBAR.NAVIGATION' | translate"
+  >
+    @for (section of sections; track section.key) {
+      <div class="mt-2.5">
+        @if (!collapsed()) {
+          <button
+            type="button"
+            class="group mb-1 flex min-h-9 w-full items-center justify-between gap-2 px-2 text-start text-[10px] tracking-[0.12em] text-[#777583] uppercase hover:text-[#141416] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            [attr.aria-expanded]="sectionExpanded(section.key)"
+            [attr.aria-controls]="instanceId() + '-section-' + section.key"
+            (click)="toggleSection(section.key)"
+          >
+            {{ 'ADMIN.SIDEBAR.' + section.key | translate
+            }}<i
+              aria-hidden="true"
+              class="pi text-[9px] transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100"
+              [class]="
+                sectionExpanded(section.key) ? 'pi-chevron-down' : 'pi-chevron-right rtl:rotate-180'
+              "
+            ></i>
+          </button>
+        }
+        <ul
+          [id]="instanceId() + '-section-' + section.key"
+          [hidden]="!collapsed() && !sectionExpanded(section.key)"
+          class="space-y-0.5"
+          [class]="collapsed() ? 'border-t border-[#e4e3e7] pt-2' : ''"
+        >
+          @for (item of section.items; track item.key) {
+            <li>
+              @if (item.children) {
+                <button
+                  type="button"
+                  class="flex min-h-11 w-full items-center gap-3 rounded-md px-2 py-2 text-start text-[12px] leading-relaxed hover:bg-[#f7f7f9] focus-visible:outline-2 focus-visible:outline-[#811a3d] lg:min-h-8"
+                  [class]="collapsed() ? 'justify-center' : ''"
+                  [attr.title]="collapsed() ? ('ADMIN.SIDEBAR.' + item.key | translate) : null"
+                  [attr.aria-expanded]="!collapsed() && isExpanded(item)"
+                  [attr.aria-controls]="instanceId() + '-' + item.key"
+                  (click)="toggle(item)"
+                >
+                  <i
+                    class="pi w-4 shrink-0 text-center text-sm"
+                    [class]="item.icon"
+                    aria-hidden="true"
+                  ></i
+                  ><span class="flex-1" [class.sr-only]="collapsed()">{{
+                    'ADMIN.SIDEBAR.' + item.key | translate
+                  }}</span>
+                  @if (!collapsed()) {
+                    <i
+                      class="pi text-[9px] text-[#777583]"
+                      [class]="
+                        isExpanded(item) ? 'pi-chevron-down' : 'pi-chevron-right rtl:rotate-180'
+                      "
+                      aria-hidden="true"
+                    ></i>
+                  }
+                </button>
+                <ul
+                  [id]="instanceId() + '-' + item.key"
+                  [hidden]="collapsed() || !isExpanded(item)"
+                  class="ms-4 space-y-0.5 border-s border-[#e4e3e7] ps-2"
+                >
+                  @for (child of item.children; track child.key) {
+                    <li>
+                      <ng-container
+                        *ngTemplateOutlet="destination; context: { $implicit: child }"
+                      />
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <ng-container *ngTemplateOutlet="destination; context: { $implicit: item }" />
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+  @if (collapsible()) {
+    <button
+      type="button"
+      (click)="collapsed.set(!collapsed())"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-label]="
+        (collapsed() ? 'ADMIN.SIDEBAR.EXPAND' : 'ADMIN.SIDEBAR.COLLAPSE') | translate
+      "
+      class="flex min-h-12 shrink-0 items-center gap-3 border-t border-[#e4e3e7] px-5 text-xs text-[#777583] hover:bg-[#f7f7f9] hover:text-[#141416] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#811a3d]"
+      [class]="collapsed() ? 'justify-center !px-2' : ''"
+    >
+      <i
+        class="pi text-xs rtl:rotate-180"
+        [class]="collapsed() ? 'pi-angle-double-right' : 'pi-angle-double-left'"
+        aria-hidden="true"
+      ></i>
+      @if (!collapsed()) {
+        {{ 'ADMIN.SIDEBAR.COLLAPSE' | translate }}
+      }
+    </button>
+  }
+</div>
+<ng-template #destination let-item>
+  @if (item.route) {
+    <a
+      [routerLink]="item.route"
+      routerLinkActive="bg-[#f8f0f4] text-[#811a3d] font-medium"
+      ariaCurrentWhenActive="page"
+      (click)="navigated.emit()"
+      [attr.title]="collapsed() ? ('ADMIN.SIDEBAR.' + item.key | translate) : null"
+      class="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 text-[12px] leading-relaxed hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] lg:min-h-8"
+      [class]="collapsed() ? 'justify-center' : ''"
+      ><i class="pi w-4 shrink-0 text-center text-sm" [class]="item.icon" aria-hidden="true"></i
+      ><span [class.sr-only]="collapsed()">{{ 'ADMIN.SIDEBAR.' + item.key | translate }}</span></a
+    >
+  } @else {
+    <span
+      role="link"
+      aria-disabled="true"
+      [attr.title]="
+        ('ADMIN.SIDEBAR.' + item.key | translate) +
+        ' — ' +
+        ('ADMIN.SIDEBAR.COMING_SOON' | translate)
+      "
+      class="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-md px-2 py-2 text-[12px] leading-relaxed text-[#141416]/75 lg:min-h-8"
+      [class]="collapsed() ? 'justify-center' : ''"
+      ><i class="pi w-4 shrink-0 text-center text-sm" [class]="item.icon" aria-hidden="true"></i
+      ><span class="flex-1" [class.sr-only]="collapsed()">{{
+        'ADMIN.SIDEBAR.' + item.key | translate
+      }}</span
+      ><span class="sr-only">{{ 'ADMIN.SIDEBAR.COMING_SOON' | translate }}</span>
+      @if (!collapsed()) {
+        <i class="pi pi-clock text-[10px] text-[#777583]/60" aria-hidden="true"></i>
+      }
+    </span>
+  }
+</ng-template>
