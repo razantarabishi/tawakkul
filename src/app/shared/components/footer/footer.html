@@ -1,9 +1,9 @@
 <footer
   class="bg-[#101010] text-white [&_a:hover]:underline [&_a:hover]:underline-offset-4 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white">
   <div
-    class="mx-auto w-full max-w-[88rem] px-[max(1.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-16 pb-8 sm:px-8 lg:px-12 lg:pt-24 lg:pb-10">
-    <div class="grid gap-y-12 lg:grid-cols-12 lg:gap-x-8">
-      <div class="min-w-0 lg:col-span-5">
+    class="mx-auto w-full max-w-[88rem] px-[max(1.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-5 pb-8 sm:px-8 lg:px-12 lg:pt-24 lg:pb-10">
+    <div class="grid grid-cols-2 gap-x-5 gap-y-12 text-center lg:grid-cols-12 lg:gap-x-8 lg:text-start">
+      <div class="col-span-2 min-w-0 lg:col-span-5">
         <a class="inline-flex max-w-full flex-col items-center gap-2 px-2 leading-none hover:no-underline"
           [routerLink]="brand().home" [attr.aria-label]="
             'COMMON.HOME_LINK' | translate: { brand: (brand().nameKey | translate) }
@@ -21,7 +21,8 @@
           <span class="block text-[#888688]">{{ supportingLine() | translate }}</span>
         </p>
 
-        <div class="mt-8 max-w-96 sm:mt-10" role="group" [attr.aria-label]="'FOOTER.NEWSLETTER' | translate">
+        <div class="mx-auto mt-8 max-w-96 sm:mt-10 lg:mx-0" role="group"
+          [attr.aria-label]="'FOOTER.NEWSLETTER' | translate">
           <p class="mb-2 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] uppercase">
             {{ 'FOOTER.NEWSLETTER' | translate }}
           </p>
@@ -41,17 +42,18 @@
         </div>
       </div>
 
-      <div class="min-w-0 lg:col-span-2">
+      <div class="min-w-0 text-start lg:col-span-2">
         <ng-container *ngTemplateOutlet="linkList; context: { title: 'FOOTER.SHOP', links: shopLinks() }" />
       </div>
-      <div class="min-w-0 lg:col-span-2">
+      <div class="min-w-0 text-start lg:col-span-2">
         <ng-container *ngTemplateOutlet="
             linkList;
             context: { title: 'FOOTER.CUSTOMER_CARE', links: careLinks() }
           " />
       </div>
 
-      <div class="grid gap-y-8 lg:col-span-3 lg:content-start">
+      <div
+        class="col-span-2 grid gap-x-8 gap-y-8 text-start sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1 lg:content-start">
         <ng-container *ngTemplateOutlet="linkList; context: { title: 'FOOTER.ABOUT', links: aboutLinks() }" />
         <div>
           <h2 class="mb-2 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] uppercase">
@@ -61,7 +63,7 @@
             <i class="pi pi-globe shrink-0" aria-hidden="true"></i><bdi dir="ltr">{{ website().label }}</bdi>
           </a>
           @if (socialLinks().length) {
-          <ul class="mt-3 flex flex-wrap gap-1" [attr.aria-label]="'FOOTER.SOCIAL_MEDIA' | translate">
+          <ul class="mt-4 flex flex-wrap justify-start gap-2" [attr.aria-label]="'FOOTER.SOCIAL_MEDIA' | translate">
             @for (social of socialLinks(); track social.icon) {
             <li>
               @if (social.url) {
@@ -95,12 +97,12 @@
     </div> -->
 
     <div
-      class="mt-6 grid gap-x-6 gap-y-3 border-t border-white/15 pt-5 text-xs text-[#a6a4a6] sm:mt-8 min-[72rem]:grid-cols-[1fr_auto_1fr] min-[72rem]:items-center">
-      <p>
+      class="mt-12 flex flex-col-reverse items-center gap-4 border-t border-white/15 pt-5 text-center text-xs text-[#a6a4a6] lg:mt-16 lg:flex-row lg:justify-between lg:gap-8 lg:text-start">
+      <p class="max-w-sm text-[0.6875rem] leading-relaxed text-white/50 lg:max-w-none">
         {{ 'FOOTER.COPYRIGHT' | translate: { year: year(), brand: (brand().nameKey | translate) } }}
       </p>
       <nav [attr.aria-label]="'FOOTER.LEGAL' | translate">
-        <ul class="flex flex-wrap gap-x-6">
+        <ul class="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:gap-x-6 lg:justify-end">
           @for (link of legalLinks(); track link.label) {
           <li><ng-container *ngTemplateOutlet="footerLink; context: { $implicit: link }" /></li>
           }
@@ -125,12 +127,10 @@
 
 <ng-template #footerLink let-link>
   @if (link.route) {
-  <a class="inline-flex min-h-9 items-center py-1" [routerLink]="link.route">{{
-    link.label | translate
-    }}</a>
+  <a class="inline-flex min-h-11 items-center justify-start py-2 leading-relaxed" [routerLink]="link.route">{{
+    link.label | translate }}</a>
   } @else {
-  <span class="inline-flex min-h-9 items-center py-1" role="link" aria-disabled="true">{{
-    link.label | translate
-    }}</span>
+  <span class="inline-flex min-h-11 items-center justify-start py-2 leading-relaxed" role="link" aria-disabled="true">{{
+    link.label | translate }}</span>
   }
 </ng-template>
