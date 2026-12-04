@@ -17,6 +17,7 @@ import { AdminSidebar } from '../admin-sidebar/admin-sidebar';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth';
+import { NotificationService } from '../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -30,7 +31,7 @@ export class AdminLayout {
   protected readonly menuOpen = signal(false);
   protected readonly sidebarCollapsed = signal(false);
   protected readonly busy = signal(false);
-  protected readonly error = signal(false);
+  private readonly notifications = inject(NotificationService);
   protected readonly language = inject(LanguageService);
   protected readonly desktop = signal(false);
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
@@ -65,11 +66,11 @@ export class AdminLayout {
   protected async signOut(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    this.error.set(false);
     try {
       await this.auth.signOut();
+      this.notifications.success('AUTH.SIGNED_OUT');
     } catch {
-      this.error.set(true);
+      this.notifications.error('AUTH.ERRORS.SIGN_OUT');
     } finally {
       this.busy.set(false);
     }

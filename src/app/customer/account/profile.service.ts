@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { AuthService } from '../../core/services/auth';
 import { SupabaseService } from '../../core/services/supabase';
 
 export interface CustomerProfile {
@@ -17,6 +18,15 @@ export interface ProfileDetails {
 }
 
 const AVATAR_BUCKET = 'customer-avatars';
+const AVATAR_URL_SECONDS = 3600;
+const AVATAR_REFRESH_MARGIN_MS = 60_000;
+
+interface CachedAvatar {
+  readonly userId: string;
+  readonly avatarUrl: string;
+  readonly displayUrl: string;
+  readonly expiresAt: number;
+}
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_EXTENSIONS: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
@@ -63,11 +73,32 @@ function parseProfile(value: unknown): CustomerProfile {
 
 const PROFILE_COLUMNS = 'id,first_name,last_name,phone,avatar_url';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ProfileService {
   private readonly client = inject(SupabaseService).client;
+  private readonly auth = inject(AuthService);
+  private readonly avatar = signal<CachedAvatar | null>(null);
+  private sessionVersion = 0;
+
+  constructor() {
+    let userId = this.auth.user()?.id;
+    const { data } = this.client.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || session?.user.id !== userId) {
+        this.sessionVersion++;
+        this.avatar.set(null);
+      }
+      userId = session?.user.id;
+    });
+    inject(DestroyRef).onDestroy(() => data.subscription.unsubscribe());
+  }
+
+  cachedAvatarDisplayUrl(userId: string): string | null {
+    const cached = this.avatar();
+    return cached?.userId === userId && cached.expiresAt > Date.now() ? cached.displayUrl : null;
+  }
 
   async load(userId: string, signal: AbortSignal): Promise<CustomerProfile | null> {
+    const sessionVersion = this.sessionVersion;
     const { data, error } = await this.client
       .from('profiles')
       .select(PROFILE_COLUMNS)
@@ -76,10 +107,11 @@ export class ProfileService {
       .maybeSingle();
     if (error) throw new Error('Unable to load customer profile.');
     const value: unknown = data;
-    return value === null ? null : this.withAvatarDisplay(parseProfile(value));
+    return value === null ? null : this.withAvatarDisplay(parseProfile(value), sessionVersion);
   }
 
   async update(userId: string, details: ProfileDetails): Promise<CustomerProfile> {
+    const sessionVersion = this.sessionVersion;
     const { data, error } = await this.client
       .from('profiles')
       .update({
@@ -92,7 +124,7 @@ export class ProfileService {
       .single();
     if (error) throw new Error('Unable to save customer profile.');
     const value: unknown = data;
-    return this.withAvatarDisplay(parseProfile(value));
+    return this.withAvatarDisplay(parseProfile(value), sessionVersion);
   }
 
   async uploadAvatar(
@@ -100,6 +132,7 @@ export class ProfileService {
     file: File,
     previousUrl: string | null,
   ): Promise<CustomerProfile> {
+    const sessionVersion = this.sessionVersion;
     const extension = AVATAR_EXTENSIONS[file.type];
     if (!extension) throw new AvatarUploadError('type');
     if (file.size === 0 || file.size > AVATAR_MAX_BYTES) throw new AvatarUploadError('size');
@@ -123,7 +156,11 @@ export class ProfileService {
     // does not grant public access, and is signed only when displaying the image.
     const avatarUrl = bucket.getPublicUrl(path).data.publicUrl;
     try {
-      const { data: signed, error: signingError } = await bucket.createSignedUrl(path, 3600);
+      const expiresAt = Date.now() + AVATAR_URL_SECONDS * 1000 - AVATAR_REFRESH_MARGIN_MS;
+      const { data: signed, error: signingError } = await bucket.createSignedUrl(
+        path,
+        AVATAR_URL_SECONDS,
+      );
       if (signingError || !signed) throw new AvatarUploadError('upload');
       const { data, error } = await this.client
         .from('profiles')
@@ -134,6 +171,7 @@ export class ProfileService {
       if (error) throw new AvatarUploadError('upload');
       const value: unknown = data;
       const profile = parseProfile(value);
+      this.cacheAvatar(profile, signed.signedUrl, expiresAt, sessionVersion);
       const previousPath = this.avatarPath(previousUrl, userId);
       if (previousPath) await this.removeUnreferencedAvatar(userId, previousPath);
       return { ...profile, avatarDisplayUrl: signed.signedUrl };
@@ -153,13 +191,45 @@ export class ProfileService {
     return /^[a-f0-9-]{36}\.(jpg|png|webp)$/.test(file) ? `${userId}/${file}` : null;
   }
 
-  private async withAvatarDisplay(profile: CustomerProfile): Promise<CustomerProfile> {
+  private async withAvatarDisplay(
+    profile: CustomerProfile,
+    sessionVersion: number,
+  ): Promise<CustomerProfile> {
     const path = this.avatarPath(profile.avatarUrl, profile.id);
-    if (!path) return { ...profile, avatarDisplayUrl: profile.avatarUrl };
+    if (!path) {
+      if (this.sessionVersion === sessionVersion) this.avatar.set(null);
+      return { ...profile, avatarDisplayUrl: profile.avatarUrl };
+    }
+    const cached = this.avatar();
+    if (
+      cached?.userId === profile.id &&
+      cached.avatarUrl === profile.avatarUrl &&
+      cached.expiresAt > Date.now()
+    ) {
+      return { ...profile, avatarDisplayUrl: cached.displayUrl };
+    }
+    const expiresAt = Date.now() + AVATAR_URL_SECONDS * 1000 - AVATAR_REFRESH_MARGIN_MS;
     const { data, error } = await this.client.storage
       .from(AVATAR_BUCKET)
-      .createSignedUrl(path, 3600);
+      .createSignedUrl(path, AVATAR_URL_SECONDS);
+    if (!error && data) this.cacheAvatar(profile, data.signedUrl, expiresAt, sessionVersion);
     return { ...profile, avatarDisplayUrl: error ? null : (data?.signedUrl ?? null) };
+  }
+
+  private cacheAvatar(
+    profile: CustomerProfile,
+    displayUrl: string,
+    expiresAt: number,
+    sessionVersion: number,
+  ): void {
+    // Late requests from a previous session must not repopulate the private cache.
+    if (
+      this.sessionVersion !== sessionVersion ||
+      this.auth.user()?.id !== profile.id ||
+      !profile.avatarUrl
+    )
+      return;
+    this.avatar.set({ userId: profile.id, avatarUrl: profile.avatarUrl, displayUrl, expiresAt });
   }
 
   private async removeUnreferencedAvatar(userId: string, path: string): Promise<void> {

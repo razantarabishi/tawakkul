@@ -91,11 +91,16 @@ export class CustomerLayout {
     },
     {
       label: this.auth.user() ? 'AUTH.ACCOUNT' : 'COMMON.SIGN_IN',
-      route: '/login',
+      route: this.auth.user() ? '/account/details' : '/login',
       icon: 'account',
       inMobileMenu: true,
     },
-    { label: 'COMMON.WISHLIST', route: '/wishlist', icon: 'heart', inMobileMenu: true },
+    {
+      label: 'COMMON.WISHLIST',
+      route: this.auth.user() ? '/account/wishlist' : '/wishlist',
+      icon: 'heart',
+      inMobileMenu: true,
+    },
     {
       label: 'CUSTOMER.SHOPPING_BAG.EMPTY_LABEL',
       icon: 'bag',
@@ -112,11 +117,11 @@ export class CustomerLayout {
     SIZE_GUIDE,
     SUPPORT_PAGES.shipping,
   ];
-  protected readonly careLinks: readonly FooterLink[] = [
+  protected readonly careLinks = computed<readonly FooterLink[]>(() => [
     ...this.mobileSupportLinks,
     { label: 'FOOTER.TRACK_ORDER' },
-    { label: 'FOOTER.MY_ACCOUNT', route: '/login' },
-  ];
+    { label: 'FOOTER.MY_ACCOUNT', route: this.auth.user() ? '/account/details' : '/login' },
+  ]);
   protected readonly aboutLinks: readonly FooterLink[] = [
     OUR_STORY,
     { label: 'FOOTER.CONNECTION', route: '/kids' },

@@ -42,22 +42,6 @@
         (ngSubmit)="submit()"
         [attr.aria-busy]="busy()"
       >
-        @if (successKey()) {
-          <p
-            role="status"
-            class="border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-sm leading-relaxed"
-          >
-            {{ successKey() | translate }}
-          </p>
-        }
-        @if (errorKey()) {
-          <p
-            role="alert"
-            class="border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-sm leading-relaxed text-[#801e3e]"
-          >
-            {{ errorKey() | translate }}
-          </p>
-        }
         <fieldset [disabled]="busy()" class="min-w-0 space-y-5 border-0 p-0">
           @if (mode() === 'register') {
             <div class="grid gap-5 sm:grid-cols-2">

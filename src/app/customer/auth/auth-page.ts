@@ -8,13 +8,14 @@ import {
   inject,
   signal,
   resource,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { isAuthApiError } from '@supabase/supabase-js';
 import { AuthService, RoleAccessError } from '../../core/services/auth';
-import { CustomerAccount } from '../account/customer-account/customer-account';
+import { NotificationService } from '../../shared/services/notification.service';
 import {
   AuthScreen,
   AuthScreenMode,
@@ -24,7 +25,7 @@ import {
 @Component({
   selector: 'app-auth-page',
   providers: [CountriesService],
-  imports: [AuthScreen, CustomerAccount, TranslatePipe],
+  imports: [AuthScreen, TranslatePipe],
   templateUrl: './auth-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +33,7 @@ export class AuthPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly notifications = inject(NotificationService);
   protected readonly auth = inject(AuthService);
   protected readonly busy = signal(false);
   protected readonly signingIn = signal(false);
@@ -61,6 +63,32 @@ export class AuthPage {
   });
 
   constructor() {
+    effect(() => {
+      const errorKey = this.errorKey();
+      const successKey = this.successKey();
+      untracked(() => {
+        if (errorKey) this.notifications.error(errorKey);
+        if (successKey) {
+          if (successKey === 'AUTH.REGISTER.CONFIRMED' || successKey === 'AUTH.REGISTER.SUCCESS') {
+            this.notifications.success(successKey);
+          } else {
+            this.notifications.info(successKey);
+          }
+        }
+      });
+    });
+    effect(() => {
+      if (
+        this.auth.ready() &&
+        this.auth.user() &&
+        !this.busy() &&
+        !this.signingIn() &&
+        this.queryParams().get('confirmed') !== '1' &&
+        !this.queryParams().has('access')
+      ) {
+        void this.router.navigateByUrl(this.accountReturnUrl(), { replaceUrl: true });
+      }
+    });
     effect(() => {
       this.mode();
       const registered = this.queryParams().get('registered');
@@ -120,7 +148,7 @@ export class AuthPage {
       } else if (details.mode === 'login') {
         await this.auth.signIn(details.email, details.password);
         const manager = await this.auth.hasManagerAccess();
-        await this.router.navigateByUrl(manager ? '/admin/dashboard' : '/');
+        await this.router.navigateByUrl(manager ? '/admin/dashboard' : this.accountReturnUrl());
       }
     } catch (error: unknown) {
       if (error instanceof RoleAccessError) {
@@ -133,18 +161,12 @@ export class AuthPage {
     }
   }
 
-  protected async signOut(): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set(true);
-    this.errorKey.set('');
-    try {
-      await this.auth.signOut();
-      this.successKey.set('AUTH.SIGNED_OUT');
-    } catch {
-      this.errorKey.set('AUTH.ERRORS.SIGN_OUT');
-    } finally {
-      this.busy.set(false);
-    }
+  private accountReturnUrl(): string {
+    const returnUrl = this.queryParams().get('returnUrl');
+    // Accept only known account destinations; never redirect to an arbitrary URL.
+    return returnUrl && /^\/account(?:\/(?:details|wishlist))?$/.test(returnUrl)
+      ? returnUrl
+      : '/account/details';
   }
 
   private async finishConfirmation(): Promise<void> {

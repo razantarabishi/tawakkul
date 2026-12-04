@@ -11,6 +11,7 @@ import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/
 import { routes } from './app.routes';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
+import { MessageService } from 'primeng/api';
 import { provideHighcharts } from 'highcharts-angular';
 import { LanguageService } from './shared/services/language.service';
 import { TranslationFileLoader } from './shared/services/translation-file.loader';
@@ -20,6 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(),
+    MessageService,
     provideTranslateService({ loader: provideTranslateLoader(TranslationFileLoader) }),
     provideAppInitializer(() => inject(LanguageService).initialize()),
     providePrimeNG({

@@ -1,0 +1,135 @@
+<div class="grid min-w-0 gap-6" [class.sm:grid-cols-2]="columns() === 2">
+  @for (field of renderedFields(); track field.id) {
+    <div class="min-w-0" [class.sm:col-span-2]="field.fullWidth && columns() === 2">
+      @if (field.kind !== 'checkbox') {
+        <label
+          [for]="field.id"
+          class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase"
+        >
+          {{ field.labelKey | translate }}
+          @if (field.optional) {
+            <span class="font-normal tracking-normal normal-case"
+              >({{ 'FORM.OPTIONAL' | translate }})</span
+            >
+          }
+        </label>
+      }
+      @switch (field.kind) {
+        @case ('input') {
+          <input
+            [id]="field.id"
+            [type]="field.type ?? 'text'"
+            [formControl]="field.control"
+            [attr.autocomplete]="field.autocomplete ?? null"
+            [attr.maxlength]="field.maxLength ?? null"
+            [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
+            [readOnly]="field.readOnly ?? false"
+            [required]="required(field)"
+            [attr.dir]="field.direction ?? null"
+            [attr.aria-invalid]="invalid(field)"
+            [attr.aria-describedby]="describedBy(field)"
+            class="min-h-12 w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-base text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
+          />
+        }
+        @case ('textarea') {
+          <textarea
+            [id]="field.id"
+            [formControl]="field.control"
+            [rows]="field.rows ?? 4"
+            [attr.maxlength]="field.maxLength ?? null"
+            [required]="required(field)"
+            [readOnly]="field.readOnly ?? false"
+            [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
+            [attr.dir]="field.direction ?? null"
+            [attr.aria-invalid]="invalid(field)"
+            [attr.aria-describedby]="describedBy(field)"
+            class="block min-h-28 w-full min-w-0 resize-y border border-[#c9c5c7] bg-white px-3 py-3 text-base text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
+          ></textarea>
+        }
+        @case ('select') {
+          <p-select
+            [inputId]="field.id"
+            [formControl]="field.control"
+            [options]="field.translatedOptions"
+            optionLabel="label"
+            optionValue="value"
+            optionDisabled="disabled"
+            [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : undefined"
+            [filter]="field.filter ?? false"
+            [loading]="field.loading ?? false"
+            [readonly]="field.readOnly || field.loading || false"
+            [ariaLabel]="field.labelKey | translate"
+            [emptyMessage]="'FORM.SELECT_EMPTY' | translate"
+            [emptyFilterMessage]="'FORM.SELECT_NO_MATCH' | translate"
+            [ariaFilterLabel]="'FORM.SELECT_SEARCH' | translate"
+            [filterPlaceholder]="'FORM.SELECT_SEARCH' | translate"
+            appendTo="body"
+            styleClass="w-full! min-h-12! min-w-0! rounded-none! border-[#c9c5c7]! bg-white! text-base! text-[#0e0e0f]! shadow-none! focus-within:border-[#801e3e]! focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#801e3e]"
+            panelStyleClass="max-w-[calc(100vw-2rem)]! rounded-none! text-sm!"
+            [pt]="{
+              root: { class: invalid(field) ? 'border-[#801e3e]!' : '', dir: field.direction },
+              label: {
+                class: 'px-3! py-3! whitespace-normal! wrap-anywhere',
+                'aria-required': required(field),
+                'aria-invalid': invalid(field),
+                'aria-describedby': describedBy(field),
+              },
+              option: {
+                class:
+                  'min-h-11! whitespace-normal! wrap-anywhere aria-selected:bg-[#f6edf0]! aria-selected:text-[#801e3e]!',
+              },
+            }"
+          />
+        }
+        @case ('number') {
+          <input
+            type="number"
+            [id]="field.id"
+            [formControl]="field.control"
+            [attr.min]="field.min ?? null"
+            [attr.max]="field.max ?? null"
+            [attr.step]="field.step ?? null"
+            [required]="required(field)"
+            [readOnly]="field.readOnly ?? false"
+            [attr.dir]="field.direction ?? null"
+            [attr.aria-invalid]="invalid(field)"
+            [attr.aria-describedby]="describedBy(field)"
+            class="min-h-12 w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-base text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
+          />
+        }
+        @case ('checkbox') {
+          <label
+            [for]="field.id"
+            class="flex min-h-12 cursor-pointer items-start gap-3 py-3 text-sm leading-relaxed has-disabled:cursor-not-allowed has-disabled:text-[#82787d]"
+          >
+            <input
+              type="checkbox"
+              [id]="field.id"
+              [formControl]="field.control"
+              [required]="required(field)"
+              [attr.aria-invalid]="invalid(field)"
+              [attr.aria-describedby]="describedBy(field)"
+              class="mt-0.5 size-5 shrink-0 cursor-pointer accent-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed"
+            />
+            <span>{{ field.labelKey | translate }}</span>
+          </label>
+        }
+      }
+      @if (field.hintKey) {
+        <p [id]="field.id + '-hint'" class="mt-2 text-xs leading-relaxed text-[#82787d]">
+          {{ field.hintKey | translate }}
+        </p>
+      }
+      @if (invalid(field)) {
+        <p
+          [id]="field.id + '-error'"
+          role="alert"
+          class="mt-2 text-xs leading-relaxed text-[#801e3e]"
+        >
+          {{ errorKey(field) | translate }}
+        </p>
+      }
+    </div>
+  }
+  <ng-content />
+</div>

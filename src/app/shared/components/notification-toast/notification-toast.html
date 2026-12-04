@@ -1,0 +1,42 @@
+<p-toast
+  key="app-notifications"
+  position="top-right"
+  [baseZIndex]="1200"
+  [preventOpenDuplicates]="true"
+  [pt]="{
+    root: {
+      class:
+        'top-[max(1rem,env(safe-area-inset-top))]! right-[max(1rem,env(safe-area-inset-right))]! w-[calc(100%-2rem)]! max-w-[26rem]! max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:top-6! sm:right-6!',
+    },
+    message: {
+      class: 'mb-3! rounded-xl! border-0! bg-transparent! shadow-none! backdrop-blur-none!',
+    },
+  }"
+>
+  <ng-template #headless let-message let-close="closeFn">
+    <div
+      class="flex items-start gap-3 rounded-xl border border-[#e5e0e2] bg-white p-4 pe-3 text-[#0e0e0f] shadow-[0_8px_30px_-12px_rgba(14,14,15,0.25)] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+    >
+      <span
+        aria-hidden="true"
+        class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f6edf0] text-[#801e3e]"
+      >
+        <i class="text-lg" [class]="message.icon"></i>
+      </span>
+      <div class="min-w-0 flex-1 py-0.5">
+        <p class="text-sm font-semibold leading-5 tracking-[-0.01em]">{{ message.summary }}</p>
+        <p class="mt-1 text-[0.8125rem] leading-[1.65] wrap-anywhere text-[#5c5759]">
+          {{ message.detail }}
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="close($event)"
+        [attr.aria-label]="'NOTIFICATIONS.CLOSE' | translate"
+        class="-me-1 -mt-1 grid size-11 shrink-0 place-items-center rounded-full text-[#82787d] transition-colors hover:bg-[#f6edf0] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+      >
+        <i aria-hidden="true" class="pi pi-times text-xs"></i>
+      </button>
+    </div>
+  </ng-template>
+</p-toast>

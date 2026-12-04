@@ -59,8 +59,6 @@ export class AuthScreen {
   readonly termsRoute = input<string>();
   readonly privacyRoute = input<string>();
   readonly busy = input(false);
-  readonly errorKey = input('');
-  readonly successKey = input('');
   readonly submitted = output<AuthSubmission>();
   private readonly builder = inject(FormBuilder).nonNullable;
   protected readonly form = this.builder.group({

@@ -15,6 +15,22 @@
       "SIGN_IN": "Sign in",
       "WISHLIST": "Wishlist"
     },
+    "FORM": {
+      "OPTIONAL": "Optional",
+      "REQUIRED": "This field is required.",
+      "INVALID_EMAIL": "Enter a valid email address.",
+      "INVALID": "Please check this value.",
+      "SELECT_EMPTY": "No options available.",
+      "SELECT_NO_MATCH": "No matching options.",
+      "SELECT_SEARCH": "Search options"
+    },
+    "NOTIFICATIONS": {
+      "SUCCESS": "Completed",
+      "ERROR": "Unable to complete",
+      "WARN": "Please review",
+      "INFO": "Information",
+      "CLOSE": "Dismiss notification"
+    },
     "AUTH": {
       "EMAIL": "Email address",
       "PASSWORD": "Password",
@@ -472,8 +488,8 @@
       "LOADING": "Loading your personal details…",
       "LOAD_ERROR": "We couldn’t load your profile. Please try again.",
       "MISSING": "Your profile is not available. Contact us for help completing your account.",
-      "SAVED": "Your personal details have been updated.",
-      "SAVE_ERROR": "We couldn’t save your details. Please try again. If this continues, contact us.",
+      "SAVED": "Your account details are saved.",
+      "SAVE_ERROR": "Your changes couldn’t be saved. Please try again.",
       "EMAIL_NOTE": "This is the email address you use to sign in.",
       "SAVE": "Save changes",
       "SAVING": "Saving…",
@@ -483,17 +499,23 @@
       "WISHLIST_DESCRIPTION": "Return to the pieces you have your eye on. A wardrobe, thoughtfully considered.",
       "SUPPORT_TITLE": "Here to help",
       "SUPPORT_DESCRIPTION": "A question about fit, fabric or your account? Get in touch with our team.",
-      "PRIVACY_NOTE": "Your personal details are visible only to you in your customer account.",
+      "PRIVACY_NOTE": "Your personal details are visible only to you.",
       "RETRY": "Try again",
       "AVATAR_ADD": "Add profile photo",
       "AVATAR_CHANGE": "Change profile photo",
-      "AVATAR_HINT": "Private photo · JPG, PNG or WebP · Max. 2 MB",
       "AVATAR_UPLOADING": "Uploading your photo…",
-      "AVATAR_SAVED": "Your profile photo has been updated.",
+      "AVATAR_SAVED": "Your new profile photo is saved.",
       "AVATAR_TYPE_ERROR": "Choose a JPEG, PNG or WebP image.",
       "AVATAR_SIZE_ERROR": "Choose a non-empty image smaller than 2 MB.",
       "AVATAR_INVALID_ERROR": "This image could not be opened. Please choose another file.",
-      "AVATAR_UPLOAD_ERROR": "We couldn’t update your photo. Please try again."
+      "AVATAR_UPLOAD_ERROR": "We couldn’t update your photo. Please try again.",
+      "SAVED_TITLE": "Profile updated",
+      "SAVE_ERROR_TITLE": "Changes not saved",
+      "AVATAR_SAVED_TITLE": "Photo updated",
+      "AVATAR_ERROR_TITLE": "Photo not updated",
+      "MOBILE_INTRO": "Your details. Your favourites.",
+      "DETAILS_TAB": "Details",
+      "EDIT_SHORT": "Edit"
     },
     "CATALOG": {
       "BREADCRUMB": "Breadcrumb",
@@ -600,6 +622,22 @@
       "SHIPPING_AND_RETURNS": "الشحن والإرجاع",
       "SIGN_IN": "تسجيل الدخول",
       "WISHLIST": "قائمة الأمنيات"
+    },
+    "FORM": {
+      "OPTIONAL": "اختياري",
+      "REQUIRED": "هذا الحقل مطلوب.",
+      "INVALID_EMAIL": "أدخلوا عنوان بريد إلكتروني صالحًا.",
+      "INVALID": "يرجى التحقق من هذه القيمة.",
+      "SELECT_EMPTY": "لا توجد خيارات متاحة.",
+      "SELECT_NO_MATCH": "لا توجد خيارات مطابقة.",
+      "SELECT_SEARCH": "البحث في الخيارات"
+    },
+    "NOTIFICATIONS": {
+      "SUCCESS": "تم بنجاح",
+      "ERROR": "تعذّر إتمام العملية",
+      "WARN": "يرجى المراجعة",
+      "INFO": "معلومة",
+      "CLOSE": "إغلاق الإشعار"
     },
     "AUTH": {
       "EMAIL": "البريد الإلكتروني",
@@ -1058,8 +1096,8 @@
       "LOADING": "جارٍ تحميل بياناتكم الشخصية…",
       "LOAD_ERROR": "تعذّر تحميل ملفكم الشخصي. يُرجى المحاولة مجددًا.",
       "MISSING": "ملفكم الشخصي غير متاح. تواصلوا معنا للمساعدة في إكمال حسابكم.",
-      "SAVED": "تم تحديث بياناتكم الشخصية.",
-      "SAVE_ERROR": "تعذّر حفظ بياناتكم. حاولوا مجددًا، وتواصلوا معنا إذا استمرت المشكلة.",
+      "SAVED": "تم حفظ بيانات حسابكم.",
+      "SAVE_ERROR": "تعذّر حفظ تغييراتكم. يرجى المحاولة مجددًا.",
       "EMAIL_NOTE": "هذا هو البريد الإلكتروني الذي تستخدمونه لتسجيل الدخول.",
       "SAVE": "حفظ التغييرات",
       "SAVING": "جارٍ الحفظ…",
@@ -1069,17 +1107,23 @@
       "WISHLIST_DESCRIPTION": "عودوا إلى القطع التي لفتت أنظاركم. خزانة تختارونها بعناية.",
       "SUPPORT_TITLE": "نحن هنا للمساعدة",
       "SUPPORT_DESCRIPTION": "سؤال عن المقاس أو القماش أو حسابكم؟ تواصلوا مع فريقنا.",
-      "PRIVACY_NOTE": "بياناتكم الشخصية تظهر لكم وحدكم في حساب العميل.",
+      "PRIVACY_NOTE": "بياناتكم الشخصية تظهر لكم وحدكم.",
       "RETRY": "حاولوا مجددًا",
       "AVATAR_ADD": "إضافة صورة شخصية",
       "AVATAR_CHANGE": "تغيير الصورة الشخصية",
-      "AVATAR_HINT": "صورة خاصة · JPG أو PNG أو WebP · حتى ٢ ميغابايت",
       "AVATAR_UPLOADING": "جارٍ رفع صورتكم…",
-      "AVATAR_SAVED": "تم تحديث صورتكم الشخصية.",
+      "AVATAR_SAVED": "تم حفظ صورتكم الشخصية الجديدة.",
       "AVATAR_TYPE_ERROR": "اختاروا صورة بصيغة JPEG أو PNG أو WebP.",
       "AVATAR_SIZE_ERROR": "اختاروا صورة غير فارغة بحجم أقل من ٢ ميغابايت.",
       "AVATAR_INVALID_ERROR": "تعذّر فتح هذه الصورة. يُرجى اختيار ملف آخر.",
-      "AVATAR_UPLOAD_ERROR": "تعذّر تحديث صورتكم. يُرجى المحاولة مجددًا."
+      "AVATAR_UPLOAD_ERROR": "تعذّر تحديث صورتكم. يُرجى المحاولة مجددًا.",
+      "SAVED_TITLE": "تم تحديث الملف الشخصي",
+      "SAVE_ERROR_TITLE": "لم تُحفظ التغييرات",
+      "AVATAR_SAVED_TITLE": "تم تحديث الصورة",
+      "AVATAR_ERROR_TITLE": "لم تُحدّث الصورة",
+      "MOBILE_INTRO": "بياناتكم وقطعكم المفضّلة.",
+      "DETAILS_TAB": "البيانات",
+      "EDIT_SHORT": "تعديل"
     },
     "CATALOG": {
       "BREADCRUMB": "مسار التصفح",

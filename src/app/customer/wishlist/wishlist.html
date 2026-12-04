@@ -1,62 +1,71 @@
-<div
-  class="mx-auto w-full max-w-[88rem] px-5 pt-6 pb-14 text-[#0e0e0f] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] sm:px-8 sm:pb-20 lg:px-12"
+<section
+  aria-labelledby="wishlist-title"
+  class="w-full min-w-0 text-[#0e0e0f] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-[#801e3e]"
+  [class]="
+    withinAccount()
+      ? 'bg-white sm:border sm:border-[#e5e0e2]'
+      : 'mx-auto max-w-[88rem] px-5 pt-6 pb-14 sm:px-8 sm:pb-20 lg:px-12'
+  "
 >
-  <nav [attr.aria-label]="'SUPPORT.BREADCRUMB' | translate">
-    <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-      <li>
-        <a
-          routerLink="/"
-          class="text-[#5c5759] underline-offset-4 hover:text-[#801e3e] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
-          >{{ 'COMMON.HOME' | translate }}</a
-        >
-      </li>
-      <li aria-hidden="true" class="text-[#5c5759]">/</li>
-      <li aria-current="page">{{ 'COMMON.WISHLIST' | translate }}</li>
-    </ol>
-  </nav>
-
-  <header class="border-b border-[#e5e0e2] pt-9 pb-10">
-    <p
-      class="mb-5 flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.2em] text-[#801e3e] uppercase"
-    >
-      <span aria-hidden="true" class="h-px w-8 shrink-0 bg-current"></span>
-      {{ 'CUSTOMER.WISHLIST.EYEBROW' | translate }}
-    </p>
-    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+  @if (!withinAccount()) {
+    <nav [attr.aria-label]="'SUPPORT.BREADCRUMB' | translate">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-[#5c5759]">
+        <li>
+          <a routerLink="/" class="underline-offset-4 hover:text-[#801e3e] hover:underline">{{
+            'COMMON.HOME' | translate
+          }}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">{{ 'COMMON.WISHLIST' | translate }}</li>
+      </ol>
+    </nav>
+  }
+  <header class="border-b border-[#e5e0e2]" [class]="withinAccount() ? 'pb-4 sm:p-7' : 'pt-9 pb-8'">
+    @if (withinAccount()) {
+      <h2 id="wishlist-title" class="text-lg font-semibold tracking-[-0.02em] sm:text-2xl">
+        {{ 'COMMON.WISHLIST' | translate }}
+      </h2>
+    } @else {
+      <p class="mb-4 text-xs font-medium tracking-[0.18em] text-[#801e3e] uppercase">
+        {{ 'CUSTOMER.WISHLIST.EYEBROW' | translate }}
+      </p>
       <h1
-        class="min-w-0 text-[clamp(2.375rem,6vw,5.25rem)] leading-[1.08] font-bold tracking-[-0.035em] wrap-break-word uppercase [font-family:Arial,Helvetica,sans-serif]"
+        id="wishlist-title"
+        class="text-3xl font-semibold tracking-[-0.04em] uppercase sm:text-4xl"
       >
         {{ 'COMMON.WISHLIST' | translate }}
       </h1>
-      <p class="text-sm leading-relaxed text-[#5c5759] sm:pb-1">
-        {{ 'CUSTOMER.WISHLIST.SAVED_COUNT' | translate: { count: savedCount() } }}
-      </p>
-    </div>
+    }
+    <p
+      class="mt-2 max-w-lg text-sm leading-relaxed text-[#5c5759]"
+      [class.hidden]="withinAccount()"
+      [class.sm:block]="withinAccount()"
+    >
+      {{ 'ACCOUNT.WISHLIST_DESCRIPTION' | translate }}
+    </p>
   </header>
 
-  <section aria-labelledby="wishlist-empty-title" class="px-5 py-20 text-center sm:px-0 sm:py-28">
+  <div
+    class="text-center"
+    [class]="withinAccount() ? 'px-0 py-10 sm:px-8 sm:py-16' : 'px-5 py-14 sm:px-8 sm:py-20'"
+  >
     <div
       aria-hidden="true"
-      class="mx-auto grid size-16 place-items-center border border-[#e5e0e2] text-[#801e3e]"
+      class="mx-auto grid size-16 place-items-center rounded-full bg-[#f6edf0] text-[#801e3e]"
     >
-      <i class="pi pi-heart text-base" aria-hidden="true"></i>
+      <i class="pi pi-heart text-xl"></i>
     </div>
-    <h2
-      id="wishlist-empty-title"
-      class="mt-6 text-2xl leading-tight font-semibold tracking-[-0.02em] uppercase [font-family:Arial,Helvetica,sans-serif] sm:text-[2rem]"
-    >
+    <h3 class="mt-6 text-xl leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">
       {{ 'CUSTOMER.WISHLIST.EMPTY_TITLE' | translate }}
-    </h2>
-    <p class="mx-auto mt-4 max-w-md text-base leading-[1.7] text-[#5c5759]">
+    </h3>
+    <p class="mx-auto mt-3 max-w-sm text-sm leading-[1.8] text-[#5c5759]">
       {{ 'CUSTOMER.WISHLIST.EMPTY_DESCRIPTION' | translate }}
-      <br class="hidden sm:block" />
-      {{ 'CUSTOMER.WISHLIST.EMPTY_HINT' | translate }}
     </p>
     <a
-      routerLink="/"
-      class="mt-9 inline-flex min-h-12 max-w-full items-center justify-center bg-[#0e0e0f] px-7 py-3 text-[0.6875rem] font-semibold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+      routerLink="/shop"
+      class="mt-7 inline-flex min-h-12 max-w-full items-center justify-center bg-[#0e0e0f] px-7 py-3 text-xs font-medium tracking-[0.1em] text-white uppercase transition-colors hover:bg-[#801e3e]"
     >
       {{ 'CUSTOMER.WISHLIST.CONTINUE_SHOPPING' | translate }}
     </a>
-  </section>
-</div>
+  </div>
+</section>

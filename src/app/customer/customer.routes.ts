@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { wishlistAccountRedirect } from './account/account-guard';
 
 export const CUSTOMER_ROUTES: Routes = [
   {
@@ -40,6 +41,11 @@ export const CUSTOMER_ROUTES: Routes = [
         loadComponent: () => import('./our-story/our-story').then((m) => m.OurStory),
       },
       {
+        path: 'account',
+        loadChildren: () =>
+          import('./account/account.routes').then((module) => module.ACCOUNT_ROUTES),
+      },
+      {
         path: 'login',
         loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
       },
@@ -53,6 +59,7 @@ export const CUSTOMER_ROUTES: Routes = [
       },
       {
         path: 'wishlist',
+        canActivate: [wishlistAccountRedirect],
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),
       },
       {

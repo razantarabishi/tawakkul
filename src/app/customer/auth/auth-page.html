@@ -2,13 +2,6 @@
   <p role="status" class="mx-auto max-w-[88rem] px-5 py-16 text-sm text-[#5c5759]">
     {{ 'AUTH.INITIALIZING' | translate }}
   </p>
-} @else if (!signingIn() && auth.user(); as user) {
-  <app-customer-account
-    [user]="user"
-    [signingOut]="busy()"
-    [signOutError]="errorKey()"
-    (signOut)="signOut()"
-  />
 } @else {
   <app-auth-screen
     [mode]="mode()"
@@ -22,8 +15,6 @@
     termsRoute="/terms"
     privacyRoute="/privacy"
     [busy]="busy()"
-    [errorKey]="errorKey()"
-    [successKey]="successKey()"
     (submitted)="submit($event)"
   />
 }

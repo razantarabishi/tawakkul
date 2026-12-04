@@ -1,57 +1,45 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
-  Injector,
-  input,
-  output,
-  resource,
   signal,
-  viewChild,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
-import { User } from '@supabase/supabase-js';
 import { LanguageService } from '../../../shared/services/language.service';
+import { AccountState } from '../account-state';
 import { AvatarUploadError, ProfileService } from '../profile.service';
+import { NotificationService } from '../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-customer-account',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe, NgTemplateOutlet],
   templateUrl: './customer-account.html',
-  providers: [ProfileService],
+  providers: [AccountState],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerAccount {
-  readonly user = input.required<User>();
-  readonly signingOut = input(false);
-  readonly signOutError = input('');
-  readonly signOut = output<void>();
+  protected readonly account = inject(AccountState);
+  protected readonly profile = this.account.profile;
+  protected readonly saving = this.account.saving;
+  protected readonly editing = this.account.editing;
+  protected readonly avatarUploading = this.account.avatarUploading;
+  protected readonly signingOut = this.account.signingOut;
+  protected readonly avatarFailed = signal(false);
+  private readonly notifications = inject(NotificationService);
   private readonly service = inject(ProfileService);
-  private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly language = inject(LanguageService);
-  private readonly builder = inject(FormBuilder).nonNullable;
-  private readonly firstNameInput = viewChild<ElementRef<HTMLInputElement>>('firstNameInput');
-  private readonly editButton = viewChild<ElementRef<HTMLButtonElement>>('editButton');
-  protected readonly editing = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly feedback = signal<'saved' | 'error' | null>(null);
-  protected readonly avatarFailed = signal(false);
-  protected readonly avatarUploading = signal(false);
-  protected readonly avatarFeedback = signal('');
-  protected readonly avatarUploadFailed = signal(false);
-  private readonly profileUserId = computed(() => this.user().id);
-  protected readonly profile = resource({
-    params: () => this.profileUserId(),
-    loader: ({ params, abortSignal }) => this.service.load(params, abortSignal),
-  });
+  protected readonly avatarDisplayUrl = computed(() =>
+    this.profile.hasValue()
+      ? this.profile.value()?.avatarDisplayUrl
+      : this.service.cachedAvatarDisplayUrl(this.account.user()?.id ?? ''),
+  );
   protected readonly fullName = computed(() => {
     const profile = this.profile.hasValue() ? this.profile.value() : undefined;
     return [profile?.firstName, profile?.lastName].filter(Boolean).join(' ');
@@ -61,10 +49,12 @@ export class CustomerAccount {
     const initials = [profile?.firstName, profile?.lastName]
       .map((name) => name?.trim()[0] ?? '')
       .join('');
-    return (initials || this.user().email?.[0] || '').toLocaleUpperCase(this.language.language());
+    return (initials || this.account.user()?.email?.[0] || '').toLocaleUpperCase(
+      this.language.language(),
+    );
   });
   protected readonly memberSince = computed(() => {
-    const created = new Date(this.user().created_at);
+    const created = new Date(this.account.user()?.created_at ?? '');
     return Number.isNaN(created.getTime())
       ? ''
       : new Intl.DateTimeFormat(this.language.language(), {
@@ -72,69 +62,29 @@ export class CustomerAccount {
           year: 'numeric',
         }).format(created);
   });
-  protected readonly form = this.builder.group({
-    firstName: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
-    lastName: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
-    phone: ['', Validators.maxLength(40)],
-  });
 
   constructor() {
     effect(() => {
-      this.profileUserId();
-      this.form.reset();
-      this.editing.set(false);
-      this.feedback.set(null);
-      this.avatarFailed.set(false);
-      this.avatarFeedback.set('');
-      this.avatarUploadFailed.set(false);
+      if (this.account.auth.ready() && !this.account.user() && !this.signingOut()) {
+        void this.router.navigate(['/login'], {
+          queryParams: { returnUrl: this.router.url },
+          replaceUrl: true,
+        });
+      }
     });
   }
 
-  protected invalid(field: keyof CustomerAccount['form']['controls']): boolean {
-    const control = this.form.controls[field];
-    return control.touched && control.invalid;
-  }
-
-  protected edit(): void {
-    const profile = this.profile.value();
-    if (!profile || this.saving() || this.avatarUploading()) return;
-    this.form.reset({
-      firstName: profile.firstName ?? '',
-      lastName: profile.lastName ?? '',
-      phone: profile.phone ?? '',
-    });
-    this.feedback.set(null);
-    this.editing.set(true);
-    afterNextRender(() => this.firstNameInput()?.nativeElement.focus(), {
-      injector: this.injector,
-    });
-  }
-
-  protected cancel(): void {
-    if (this.saving()) return;
-    this.editing.set(false);
-    this.feedback.set(null);
-    afterNextRender(() => this.editButton()?.nativeElement.focus(), { injector: this.injector });
-  }
-
-  protected async save(): Promise<void> {
-    if (this.saving() || this.signingOut() || this.avatarUploading()) return;
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return;
-    const userId = this.user().id;
-    this.saving.set(true);
-    this.feedback.set(null);
+  protected async signOut(): Promise<void> {
+    if (this.signingOut() || this.account.busy()) return;
+    this.signingOut.set(true);
     try {
-      const profile = await this.service.update(userId, this.form.getRawValue());
-      if (this.destroyRef.destroyed || this.user().id !== userId) return;
-      this.profile.set(profile);
-      this.editing.set(false);
-      this.feedback.set('saved');
-      afterNextRender(() => this.editButton()?.nativeElement.focus(), { injector: this.injector });
+      await this.account.auth.signOut();
+      this.notifications.success('AUTH.SIGNED_OUT');
+      await this.router.navigate(['/login'], { replaceUrl: true });
     } catch {
-      if (!this.destroyRef.destroyed && this.user().id === userId) this.feedback.set('error');
+      this.notifications.error('AUTH.ERRORS.SIGN_OUT');
     } finally {
-      this.saving.set(false);
+      this.signingOut.set(false);
     }
   }
 
@@ -153,21 +103,21 @@ export class CustomerAccount {
       return;
     const current = this.profile.value();
     if (!current) return;
-    const userId = this.user().id;
+    const userId = this.account.user()?.id;
+    if (!userId) return;
     this.avatarUploading.set(true);
-    this.avatarFeedback.set('ACCOUNT.AVATAR_UPLOADING');
-    this.avatarUploadFailed.set(false);
     try {
       const profile = await this.service.uploadAvatar(userId, file, current.avatarUrl);
-      if (this.destroyRef.destroyed || this.user().id !== userId) return;
+      if (this.destroyRef.destroyed || this.account.user()?.id !== userId) return;
       this.profile.set(profile);
       this.avatarFailed.set(false);
-      this.avatarFeedback.set('ACCOUNT.AVATAR_SAVED');
+      this.notifications.success('ACCOUNT.AVATAR_SAVED', {
+        titleKey: 'ACCOUNT.AVATAR_SAVED_TITLE',
+      });
     } catch (error: unknown) {
-      if (this.destroyRef.destroyed || this.user().id !== userId) return;
-      this.avatarUploadFailed.set(true);
+      if (this.destroyRef.destroyed || this.account.user()?.id !== userId) return;
       const reason = error instanceof AvatarUploadError ? error.reason : 'upload';
-      this.avatarFeedback.set(
+      this.notifications.error(
         reason === 'type'
           ? 'ACCOUNT.AVATAR_TYPE_ERROR'
           : reason === 'size'
@@ -175,6 +125,7 @@ export class CustomerAccount {
             : reason === 'invalid'
               ? 'ACCOUNT.AVATAR_INVALID_ERROR'
               : 'ACCOUNT.AVATAR_UPLOAD_ERROR',
+        { titleKey: 'ACCOUNT.AVATAR_ERROR_TITLE' },
       );
     } finally {
       this.avatarUploading.set(false);
