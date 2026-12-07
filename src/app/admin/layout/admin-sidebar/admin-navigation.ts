@@ -10,7 +10,7 @@ export interface AdminNavigationItem extends AdminDestination {
 // Only assign routes when the corresponding Admin feature is implemented.
 export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { key: 'DASHBOARD', icon: 'pi-objects-column', route: '/admin/dashboard' },
-  { key: 'PRODUCTS', icon: 'pi-tag', route: null },
+  { key: 'PRODUCTS', icon: 'pi-tag', route: '/admin/products' },
   { key: 'CATEGORIES_COLLECTIONS', icon: 'pi-th-large', route: null },
   { key: 'COLORS_SIZES', icon: 'pi-palette', route: null },
   { key: 'INVENTORY', icon: 'pi-box', route: null },

@@ -4,7 +4,12 @@
   "cli": {
     "packageManager": "npm",
     "analytics": "5798dfe2-b36a-46d7-9ddb-b6a2dc49dce3",
-    "schematicCollections": ["angular-eslint"]
+    "schematicCollections": [
+      "angular-eslint"
+    ],
+    "cache": {
+      "enabled": false
+    }
   },
   "newProjectRoot": "projects",
   "projects": {

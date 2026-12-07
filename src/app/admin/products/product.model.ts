@@ -1,0 +1,191 @@
+export interface LocalizedText {
+  readonly en: string;
+  readonly ar: string;
+}
+export interface ProductOption {
+  readonly id: string;
+  readonly label: string;
+  readonly active: boolean;
+}
+export interface ProductCollection {
+  readonly id: string;
+  readonly name: LocalizedText;
+  readonly active: boolean;
+  readonly currency: string;
+}
+export interface ProductOptions {
+  readonly currency: string | null;
+  readonly categories: readonly ProductOption[];
+  readonly colors: readonly ProductOption[];
+  readonly sizes: readonly ProductOption[];
+  readonly collections: readonly ProductCollection[];
+}
+export interface ProductVariant {
+  readonly id: string;
+  readonly sku: string;
+  readonly colorId: string | null;
+  readonly sizeId: string | null;
+  readonly price: number;
+  readonly inStock: boolean;
+  readonly enabled: boolean;
+}
+export interface ProductImage {
+  readonly id: string;
+  readonly url: string | null;
+  readonly alt: LocalizedText;
+  readonly enabled: boolean;
+}
+export interface ProductInput {
+  readonly slug: string;
+  readonly name: LocalizedText;
+  readonly description: LocalizedText;
+  readonly categoryId: string;
+  readonly currency: string;
+  readonly imageUrl: string;
+  readonly isNewArrival: boolean;
+  readonly collections: readonly string[];
+  readonly variants: readonly ProductVariant[];
+  readonly images: readonly ProductImage[];
+}
+export interface AdminProduct extends Omit<ProductInput, 'imageUrl'> {
+  readonly id: string;
+  readonly imageUrl: string | null;
+  readonly published: boolean;
+  readonly updatedAt: string;
+}
+export interface ProductRow {
+  readonly id: string;
+  readonly slug: string;
+  readonly name: LocalizedText;
+  readonly imageUrl: string | null;
+  readonly categoryLabel: string;
+  readonly currency: string;
+  readonly published: boolean;
+  readonly updatedAt: string;
+  readonly price: number | null;
+  readonly variantCount: number;
+  readonly availableCount: number;
+}
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid product response.');
+  return Object.fromEntries(Object.entries(value));
+}
+function text(value: unknown): string {
+  if (typeof value !== 'string') throw new Error('Invalid product text.');
+  return value;
+}
+function nullable(value: unknown): string | null {
+  return value === null ? null : text(value);
+}
+function bool(value: unknown): boolean {
+  if (typeof value !== 'boolean') throw new Error('Invalid product flag.');
+  return value;
+}
+function number(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+    throw new Error('Invalid product amount.');
+  return value;
+}
+function array(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error('Invalid product array.');
+  return value;
+}
+function localized(value: unknown): LocalizedText {
+  const row = object(value);
+  return {
+    en: typeof row['en'] === 'string' ? row['en'] : '',
+    ar: typeof row['ar'] === 'string' ? row['ar'] : '',
+  };
+}
+function imageUrl(value: unknown): string | null {
+  const result = nullable(value);
+  if (result && new URL(result).protocol !== 'https:') throw new Error('Invalid image URL.');
+  return result;
+}
+export function parseOptions(value: unknown): ProductOptions {
+  const row = object(value);
+  const options = (value: unknown): ProductOption[] =>
+    array(value).map((item) => {
+      const option = object(item);
+      return {
+        id: text(option['id']),
+        label: text(option['label']),
+        active: bool(option['active']),
+      };
+    });
+  return {
+    currency: nullable(row['currency']),
+    categories: options(row['categories']),
+    colors: options(row['colors']),
+    sizes: options(row['sizes']),
+    collections: array(row['collections']).map((item) => {
+      const c = object(item);
+      return {
+        id: text(c['id']),
+        name: localized(c['name']),
+        active: bool(c['active']),
+        currency: text(c['currency']),
+      };
+    }),
+  };
+}
+export function parseProduct(value: unknown): AdminProduct {
+  const row = object(value);
+  return {
+    id: text(row['id']),
+    slug: text(row['slug']),
+    name: localized(row['name']),
+    description: localized(row['description']),
+    categoryId: text(row['categoryId']),
+    currency: text(row['currency']),
+    imageUrl: imageUrl(row['imageUrl']),
+    isNewArrival: bool(row['isNewArrival']),
+    published: bool(row['published']),
+    updatedAt: text(row['updatedAt']),
+    collections: array(row['collections']).map(text),
+    variants: array(row['variants']).map((item) => {
+      const v = object(item);
+      return {
+        id: text(v['id']),
+        sku: text(v['sku']),
+        colorId: nullable(v['colorId']),
+        sizeId: nullable(v['sizeId']),
+        price: number(v['price']),
+        inStock: bool(v['inStock']),
+        enabled: bool(v['enabled']),
+      };
+    }),
+    images: array(row['images']).map((item) => {
+      const i = object(item);
+      return {
+        id: text(i['id']),
+        url: imageUrl(i['url']),
+        alt: localized(i['alt']),
+        enabled: bool(i['enabled']),
+      };
+    }),
+  };
+}
+export function parseProducts(value: unknown): { total: number; items: ProductRow[] } {
+  const row = object(value);
+  return {
+    total: number(row['total']),
+    items: array(row['items']).map((item) => {
+      const p = object(item);
+      return {
+        id: text(p['id']),
+        slug: text(p['slug']),
+        name: localized(p['name']),
+        imageUrl: imageUrl(p['imageUrl']),
+        categoryLabel: text(p['categoryLabel']),
+        currency: text(p['currency']),
+        published: bool(p['published']),
+        updatedAt: text(p['updatedAt']),
+        price: p['price'] === null ? null : number(p['price']),
+        variantCount: number(p['variantCount']),
+        availableCount: number(p['availableCount']),
+      };
+    }),
+  };
+}

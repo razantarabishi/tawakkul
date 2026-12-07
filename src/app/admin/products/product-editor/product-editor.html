@@ -1,0 +1,328 @@
+<section aria-labelledby="product-editor-title">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <a
+        routerLink="/admin/products"
+        class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] bg-white focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.BACK' | translate"
+        ><i class="pi pi-arrow-left rtl:rotate-180" aria-hidden="true"></i
+      ></a>
+      <h1 id="product-editor-title" class="text-2xl font-semibold">
+        {{ 'ADMIN.PRODUCT_EDITOR.' + (saved() ? 'EDIT_PRODUCT' : 'NEW_PRODUCT') | translate }}
+      </h1>
+      <span class="rounded-full bg-white px-3 py-1 text-xs text-[#777583]">{{
+        'ADMIN.PRODUCT_EDITOR.' + (saved()?.published ? 'PUBLISHED' : 'DRAFT') | translate
+      }}</span>
+    </div>
+    @if (saved()?.published) {
+      <a
+        [routerLink]="['/product', saved()?.slug]"
+        target="_blank"
+        rel="noopener"
+        class="flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
+        >{{ 'ADMIN.PRODUCT_EDITOR.VIEW_PRODUCT' | translate
+        }}<i class="pi pi-external-link" aria-hidden="true"></i
+      ></a>
+    }
+  </div>
+  @if (state.isLoading()) {
+    <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-6 text-sm text-[#777583]">
+      {{ 'ADMIN.PRODUCT_EDITOR.LOADING' | translate }}
+    </p>
+  }
+  @if (state.error()) {
+    <div role="alert" class="rounded-lg bg-red-50 p-6 text-sm text-red-800">
+      <p>{{ 'ADMIN.PRODUCT_EDITOR.' + errorMessage() | translate }}</p>
+      <button type="button" (click)="state.reload()" class="mt-3 min-h-11 rounded border px-4">
+        {{ 'ADMIN.PRODUCT_EDITOR.RETRY' | translate }}
+      </button>
+    </div>
+  }
+  @if (state.hasValue()) {
+    <form [formGroup]="form" (ngSubmit)="save(false)">
+      <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div class="min-w-0 space-y-5">
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <h2 class="mb-6 text-sm font-semibold">
+              {{ 'ADMIN.PRODUCT_EDITOR.GENERAL' | translate }}
+            </h2>
+            <app-form-fields [fields]="generalFields" />
+            <button
+              type="button"
+              (click)="generateSlug()"
+              [disabled]="saving()"
+              class="mt-3 min-h-11 text-xs text-[#811a3d] underline underline-offset-4 disabled:opacity-50"
+            >
+              {{ 'ADMIN.PRODUCT_EDITOR.GENERATE_SLUG' | translate }}
+            </button>
+          </article>
+          <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <h2 class="text-sm font-semibold">{{ 'ADMIN.PRODUCT_EDITOR.MEDIA' | translate }}</h2>
+            <p class="mt-2 text-xs leading-6 text-[#777583]">
+              {{ 'ADMIN.PRODUCT_EDITOR.MEDIA_HINT' | translate }}
+            </p>
+            <div class="my-5 flex flex-wrap items-center gap-3">
+              <label
+                class="relative flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-dashed border-[#811a3d] px-4 text-sm text-[#811a3d] focus-within:outline-2 focus-within:outline-[#811a3d]"
+                ><i class="pi pi-upload" aria-hidden="true"></i
+                >{{ 'ADMIN.PRODUCT_EDITOR.' + (uploading() ? 'UPLOADING' : 'UPLOAD') | translate
+                }}<input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  (change)="upload($event)"
+                  [disabled]="saving() || uploading()"
+                  class="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-wait"
+                  [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.UPLOAD' | translate"
+              /></label>
+              <button
+                type="button"
+                (click)="addImage()"
+                [disabled]="saving() || uploading() || images.length >= 12"
+                class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm disabled:opacity-50"
+              >
+                {{ 'ADMIN.PRODUCT_EDITOR.ADD_IMAGE_URL' | translate }}
+              </button>
+            </div>
+            <app-form-fields [fields]="coverFields" [columns]="1" />
+            <div class="mt-5 space-y-4">
+              @for (image of images.controls; track image.controls.id.value; let index = $index) {
+                <div class="rounded-md border border-[#e4e3e7] p-4">
+                  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    @if (image.controls.url.valid && image.controls.url.value) {
+                      <img
+                        [src]="image.controls.url.value"
+                        [alt]="image.controls.altEn.value"
+                        loading="lazy"
+                        class="size-20 rounded object-cover"
+                      />
+                    }
+                    <div class="flex gap-2">
+                      <button
+                        type="button"
+                        (click)="setCover(image.controls.url.value)"
+                        [disabled]="saving() || !image.controls.url.valid"
+                        class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs disabled:opacity-50"
+                      >
+                        {{ 'ADMIN.PRODUCT_EDITOR.SET_COVER' | translate }}</button><button
+                        type="button"
+                        (click)="removeImage(index)"
+                        [disabled]="saving() || uploading()"
+                        class="min-h-11 rounded-md px-3 text-xs text-red-800"
+                      >
+                        {{ 'ADMIN.PRODUCT_EDITOR.REMOVE' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                  <app-form-fields [fields]="imageFields(image)" />
+                </div>
+              }
+            </div>
+          </article>
+          <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
+              <div>
+                <h2 class="text-sm font-semibold">
+                  {{ 'ADMIN.PRODUCT_EDITOR.VARIANTS' | translate }}
+                </h2>
+                <p class="mt-2 text-xs text-[#777583]">
+                  {{ 'ADMIN.PRODUCT_EDITOR.VARIANT_HINT' | translate }}
+                </p>
+              </div>
+              <button
+                type="button"
+                (click)="addVariant()"
+                [disabled]="saving() || variants.length >= 100"
+                class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs disabled:opacity-50"
+              >
+                <i class="pi pi-plus me-2" aria-hidden="true"></i
+                >{{ 'ADMIN.PRODUCT_EDITOR.ADD_VARIANT' | translate }}
+              </button>
+            </div>
+            <p-table [value]="variants.controls" [scrollable]="true" size="small">
+              <ng-template #header
+                ><tr>
+                  @for (
+                    key of ['SKU', 'COLOR', 'SIZE', 'PRICE', 'IN_STOCK', 'ENABLED', 'ACTIONS'];
+                    track key
+                  ) {
+                    <th scope="col" class="min-w-28">
+                      {{ 'ADMIN.PRODUCT_EDITOR.' + key | translate }}
+                    </th>
+                  }
+                </tr></ng-template
+              >
+              <ng-template #body let-variant let-index="rowIndex"
+                ><tr>
+                  <td class="min-w-40">
+                    <input
+                      [formControl]="variant.controls.sku"
+                      maxlength="100"
+                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.SKU' | translate"
+                      [attr.aria-invalid]="
+                        variant.controls.sku.touched && variant.controls.sku.invalid
+                      "
+                      class="min-h-11 w-full rounded border border-[#e4e3e7] px-2 text-xs aria-invalid:border-red-600"
+                      dir="ltr"
+                    />
+                  </td>
+                  <td>
+                    <select
+                      [formControl]="variant.controls.colorId"
+                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.COLOR' | translate"
+                      class="min-h-11 w-full rounded border border-[#e4e3e7] px-2 text-xs"
+                    >
+                      <option value="">{{ 'ADMIN.PRODUCT_EDITOR.NONE' | translate }}</option>
+                      @for (color of options()?.colors ?? []; track color.id) {
+                        <option [value]="color.id" [disabled]="!color.active">
+                          {{ color.label }}
+                        </option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <select
+                      [formControl]="variant.controls.sizeId"
+                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.SIZE' | translate"
+                      class="min-h-11 w-full rounded border border-[#e4e3e7] px-2 text-xs"
+                    >
+                      <option value="">{{ 'ADMIN.PRODUCT_EDITOR.NONE' | translate }}</option>
+                      @for (size of options()?.sizes ?? []; track size.id) {
+                        <option [value]="size.id" [disabled]="!size.active">
+                          {{ size.label }}
+                        </option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      [formControl]="variant.controls.price"
+                      min="0"
+                      step="0.01"
+                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.PRICE' | translate"
+                      [attr.aria-invalid]="
+                        variant.controls.price.touched && variant.controls.price.invalid
+                      "
+                      class="min-h-11 w-28 rounded border border-[#e4e3e7] px-2 text-xs aria-invalid:border-red-600"
+                      dir="ltr"
+                    />
+                  </td>
+                  <td>
+                    <label class="flex min-h-11 items-center justify-center"
+                      ><input
+                        type="checkbox"
+                        [formControl]="variant.controls.inStock"
+                        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.IN_STOCK' | translate"
+                        class="size-5 accent-[#811a3d]"
+                    /></label>
+                  </td>
+                  <td>
+                    <label class="flex min-h-11 items-center justify-center"
+                      ><input
+                        type="checkbox"
+                        [formControl]="variant.controls.enabled"
+                        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.ENABLED' | translate"
+                        class="size-5 accent-[#811a3d]"
+                    /></label>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      (click)="removeVariant(index)"
+                      [disabled]="saving() || variants.length <= 1"
+                      class="min-h-11 px-3 text-xs text-red-800 disabled:opacity-40"
+                    >
+                      {{ 'ADMIN.PRODUCT_EDITOR.REMOVE' | translate }}
+                    </button>
+                  </td>
+                </tr></ng-template
+              >
+            </p-table>
+            @if (variants.invalid && variants.touched) {
+              <p role="alert" class="p-4 text-xs text-red-800">
+                {{ 'ADMIN.PRODUCT_EDITOR.VARIANT_INVALID' | translate }}
+              </p>
+            }
+          </article>
+        </div>
+        <aside class="space-y-5">
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+            <h2 class="mb-5 text-sm font-semibold">
+              {{ 'ADMIN.PRODUCT_EDITOR.ORGANIZATION' | translate }}
+            </h2>
+            <app-form-fields [fields]="organizationFields()" [columns]="1" />
+          </article>
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+            <h2 class="text-sm font-semibold">
+              {{ 'ADMIN.PRODUCT_EDITOR.COLLECTIONS' | translate }}
+            </h2>
+            <p class="my-3 text-xs leading-6 text-[#777583]">
+              {{ 'ADMIN.PRODUCT_EDITOR.COLLECTION_HINT' | translate }}
+            </p>
+            @for (collection of options()?.collections ?? []; track collection.id) {
+              <label class="flex min-h-11 items-center gap-3 py-2 text-sm"
+                ><input
+                  type="checkbox"
+                  [checked]="form.controls.collections.value.includes(collection.id)"
+                  (change)="toggleCollection(collection.id, $event)"
+                  [disabled]="saving() || !collection.active"
+                  class="size-5 shrink-0 accent-[#811a3d]"
+                /><span>{{ label(collection.name) }}</span></label
+              >
+            } @empty {
+              <p class="text-xs text-[#777583]">
+                {{ 'ADMIN.PRODUCT_EDITOR.NO_COLLECTIONS' | translate }}
+              </p>
+            }
+          </article>
+          <article
+            class="rounded-lg border border-[#e4e3e7] bg-white p-5 text-xs leading-6 text-[#777583]"
+          >
+            {{ 'ADMIN.PRODUCT_EDITOR.PUBLISH_HINT' | translate }}
+          </article>
+        </aside>
+      </div>
+      <div
+        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <div class="min-w-0 flex-1" aria-live="polite">
+          @if (errorKey()) {
+            <p role="alert" class="text-sm text-red-800">
+              {{ 'ADMIN.PRODUCT_EDITOR.' + errorKey() | translate }}
+            </p>
+          } @else {
+            <p class="text-xs text-[#777583]">
+              {{
+                'ADMIN.PRODUCT_EDITOR.' +
+                  (saving() ? 'SAVING' : uploading() ? 'UPLOADING' : 'SAVE_HINT') | translate
+              }}
+            </p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a
+            routerLink="/admin/products"
+            class="flex min-h-11 items-center rounded-md border border-[#e4e3e7] px-4 text-sm"
+            >{{ 'ADMIN.PRODUCT_EDITOR.CANCEL' | translate }}</a
+          >
+          <button
+            type="submit"
+            [disabled]="saving() || uploading()"
+            class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm font-medium disabled:opacity-50"
+          >
+            {{ 'ADMIN.PRODUCT_EDITOR.SAVE_DRAFT' | translate }}
+          </button>
+          <button
+            type="button"
+            (click)="save(true)"
+            [disabled]="saving() || uploading()"
+            class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+          >
+            {{ 'ADMIN.PRODUCT_EDITOR.PUBLISH' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</section>

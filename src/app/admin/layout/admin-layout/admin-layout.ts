@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   effect,
   inject,
@@ -33,7 +34,14 @@ export class AdminLayout {
   protected readonly busy = signal(false);
   private readonly notifications = inject(NotificationService);
   protected readonly language = inject(LanguageService);
+  protected readonly languageBusy = signal(false);
   protected readonly desktop = signal(false);
+  private readonly currentUrl = signal(this.router.url);
+  protected readonly pageTitle = computed(() =>
+    this.currentUrl().startsWith('/admin/products')
+      ? 'ADMIN.PRODUCT_EDITOR.PRODUCTS'
+      : 'ADMIN.DASHBOARD',
+  );
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   protected restoreMenuFocus(): void {
     if (!this.desktop()) this.menuButton()?.nativeElement.focus({ preventScroll: true });
@@ -52,7 +60,10 @@ export class AdminLayout {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.menuOpen.set(false));
+      .subscribe((event) => {
+        this.currentUrl.set(event.urlAfterRedirects);
+        this.menuOpen.set(false);
+      });
     effect(() => {
       if (this.auth.ready() && !this.auth.user()) {
         void this.router.navigate(['/login'], {
@@ -61,6 +72,19 @@ export class AdminLayout {
         });
       }
     });
+  }
+
+  protected async toggleLanguage(): Promise<void> {
+    if (this.languageBusy()) return;
+    this.languageBusy.set(true);
+    try {
+      const next = this.language.language() === 'en' ? 'ar' : 'en';
+      if (!(await this.language.setLanguage(next))) {
+        this.notifications.error('ADMIN.LANGUAGE_ERROR');
+      }
+    } finally {
+      this.languageBusy.set(false);
+    }
   }
 
   protected async signOut(): Promise<void> {

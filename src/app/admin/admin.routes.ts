@@ -16,6 +16,10 @@ export const ADMIN_ROUTES: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
       },
+      {
+        path: 'products',
+        loadChildren: () => import('./products/products.routes').then((m) => m.PRODUCT_ROUTES),
+      },
       { path: '**', redirectTo: 'dashboard' },
     ],
   },

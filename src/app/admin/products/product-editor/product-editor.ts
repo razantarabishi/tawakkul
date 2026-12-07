@@ -1,0 +1,489 @@
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  resource,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TableModule } from 'primeng/table';
+import { LanguageService } from '../../../shared/services/language.service';
+import { NotificationService } from '../../../shared/services/notification.service';
+import { FormFields } from '../../../shared/components/form-fields/form-fields';
+import { FormField } from '../../../shared/components/form-fields/form-field';
+import { AdminProduct, ProductImage, ProductVariant, LocalizedText } from '../product.model';
+import { ProductError, ProductsService } from '../products.service';
+
+function variantGroup(value?: ProductVariant) {
+  return new FormGroup({
+    id: new FormControl(value?.id ?? crypto.randomUUID(), { nonNullable: true }),
+    sku: new FormControl(value?.sku ?? '', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(100)],
+    }),
+    colorId: new FormControl(value?.colorId ?? '', { nonNullable: true }),
+    sizeId: new FormControl(value?.sizeId ?? '', { nonNullable: true }),
+    price: new FormControl<number | null>(value?.price ?? null, [
+      Validators.required,
+      Validators.min(0),
+      Validators.max(9999999999.99),
+    ]),
+    inStock: new FormControl(value?.inStock ?? false, { nonNullable: true }),
+    enabled: new FormControl(value?.enabled ?? true, { nonNullable: true }),
+  });
+}
+function imageGroup(value?: ProductImage) {
+  return new FormGroup({
+    id: new FormControl(value?.id ?? crypto.randomUUID(), { nonNullable: true }),
+    url: new FormControl(value?.url ?? '', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        Validators.maxLength(2048),
+        Validators.pattern(/^https:\/\/\S+$/),
+      ],
+    }),
+    altEn: new FormControl(value?.alt.en ?? '', {
+      nonNullable: true,
+      validators: [Validators.maxLength(300)],
+    }),
+    altAr: new FormControl(value?.alt.ar ?? '', {
+      nonNullable: true,
+      validators: [Validators.maxLength(300)],
+    }),
+    enabled: new FormControl(value?.enabled ?? true, { nonNullable: true }),
+  });
+}
+@Component({
+  selector: 'app-product-editor',
+  imports: [TranslatePipe, RouterLink, ReactiveFormsModule, FormFields, TableModule],
+  providers: [ProductsService],
+  templateUrl: './product-editor.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductEditor {
+  protected readonly language = inject(LanguageService);
+  private readonly service = inject(ProductsService);
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly notifications = inject(NotificationService);
+  private readonly document = inject(DOCUMENT);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap, {
+    initialValue: this.route.snapshot.paramMap,
+  });
+  private readonly routeId = computed(() => this.params().get('id'));
+  private readonly newId = crypto.randomUUID();
+  private readonly fb = inject(FormBuilder);
+  protected readonly variants = new FormArray<ReturnType<typeof variantGroup>>([]);
+  protected readonly images = new FormArray<ReturnType<typeof imageGroup>>([]);
+  protected readonly form = this.fb.nonNullable.group({
+    nameEn: ['', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]],
+    nameAr: ['', [Validators.maxLength(200)]],
+    slug: [
+      '',
+      [
+        Validators.required,
+        Validators.maxLength(160),
+        Validators.pattern(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+      ],
+    ],
+    descriptionEn: ['', [Validators.maxLength(10000)]],
+    descriptionAr: ['', [Validators.maxLength(10000)]],
+    categoryId: ['', Validators.required],
+    currency: ['', [Validators.required, Validators.pattern(/^[A-Z]{3}$/)]],
+    imageUrl: ['', [Validators.maxLength(2048), Validators.pattern(/^https:\/\/\S+$/)]],
+    isNewArrival: [false],
+    collections: this.fb.nonNullable.control<string[]>([]),
+    variants: this.variants,
+    images: this.images,
+  });
+  protected readonly saved = signal<AdminProduct | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly uploading = signal(false);
+  protected readonly errorKey = signal('');
+  private readonly generalFieldsView = viewChild(FormFields);
+  protected readonly state = resource({
+    params: () => this.routeId(),
+    loader: async ({ params, abortSignal }) => {
+      if (params && !/^[0-9a-f-]{36}$/i.test(params)) throw new ProductError('NOT_FOUND');
+      const [options, product] = await Promise.all([
+        this.service.options(abortSignal),
+        params ? this.service.detail(params, abortSignal) : Promise.resolve(null),
+      ]);
+      if (params && !product) throw new ProductError('NOT_FOUND');
+      return { options, product };
+    },
+  });
+  protected readonly options = computed(() =>
+    this.state.hasValue() ? this.state.value().options : null,
+  );
+  protected readonly generalFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'product-name-en',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.NAME_EN',
+      control: this.form.controls.nameEn,
+      maxLength: 200,
+      direction: 'ltr',
+    },
+    {
+      kind: 'input',
+      id: 'product-name-ar',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.NAME_AR',
+      control: this.form.controls.nameAr,
+      maxLength: 200,
+      direction: 'rtl',
+      optional: true,
+    },
+    {
+      kind: 'input',
+      id: 'product-slug',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.SLUG',
+      hintKey: 'ADMIN.PRODUCT_EDITOR.SLUG_HINT',
+      control: this.form.controls.slug,
+      maxLength: 160,
+      direction: 'ltr',
+      fullWidth: true,
+    },
+    {
+      kind: 'textarea',
+      id: 'product-description-en',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.DESCRIPTION_EN',
+      control: this.form.controls.descriptionEn,
+      maxLength: 10000,
+      direction: 'ltr',
+      optional: true,
+    },
+    {
+      kind: 'textarea',
+      id: 'product-description-ar',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.DESCRIPTION_AR',
+      control: this.form.controls.descriptionAr,
+      maxLength: 10000,
+      direction: 'rtl',
+      optional: true,
+    },
+  ];
+  protected readonly organizationFields = computed<readonly FormField[]>(() => [
+    {
+      kind: 'select',
+      id: 'product-category',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.CATEGORY',
+      control: this.form.controls.categoryId,
+      options: (this.options()?.categories ?? []).map((c) => ({
+        value: c.id,
+        label: c.label,
+        disabled: !c.active,
+      })),
+      filter: true,
+      placeholderKey: 'ADMIN.PRODUCT_EDITOR.SELECT_CATEGORY',
+    },
+    {
+      kind: 'input',
+      id: 'product-currency',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.CURRENCY',
+      hintKey: 'ADMIN.PRODUCT_EDITOR.CURRENCY_HINT',
+      control: this.form.controls.currency,
+      readOnly: true,
+      direction: 'ltr',
+    },
+    {
+      kind: 'checkbox',
+      id: 'product-new-arrival',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.NEW_ARRIVAL',
+      control: this.form.controls.isNewArrival,
+    },
+  ]);
+  protected readonly coverFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'product-cover',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.COVER_URL',
+      hintKey: 'ADMIN.PRODUCT_EDITOR.COVER_HINT',
+      control: this.form.controls.imageUrl,
+      type: 'url',
+      maxLength: 2048,
+      direction: 'ltr',
+      optional: true,
+      fullWidth: true,
+    },
+  ];
+  constructor() {
+    effect(() => {
+      if (this.state.hasValue()) {
+        const value = this.state.value();
+        untracked(() => this.populate(value.product, value.options.currency));
+      }
+    });
+  }
+  private populate(product: AdminProduct | null, currency: string | null): void {
+    this.saved.set(product);
+    this.variants.clear();
+    this.images.clear();
+    this.form.reset({
+      nameEn: product?.name.en ?? '',
+      nameAr: product?.name.ar ?? '',
+      slug: product?.slug ?? '',
+      descriptionEn: product?.description.en ?? '',
+      descriptionAr: product?.description.ar ?? '',
+      categoryId: product?.categoryId ?? '',
+      currency: product?.currency ?? currency ?? '',
+      imageUrl: product?.imageUrl ?? '',
+      isNewArrival: product?.isNewArrival ?? false,
+      collections: [...(product?.collections ?? [])],
+    });
+    for (const variant of product?.variants ?? []) this.variants.push(variantGroup(variant));
+    if (!this.variants.length) this.variants.push(variantGroup());
+    for (const image of product?.images ?? []) if (image.url) this.images.push(imageGroup(image));
+    this.form.markAsPristine();
+  }
+  protected generateSlug(): void {
+    const slug = this.form.controls.nameEn.value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 160);
+    this.form.controls.slug.setValue(slug);
+    this.form.controls.slug.markAsDirty();
+    this.form.markAsDirty();
+  }
+  protected addVariant(): void {
+    if (this.variants.length < 100) {
+      this.variants.push(variantGroup());
+      this.form.markAsDirty();
+    }
+  }
+  protected removeVariant(index: number): void {
+    if (this.variants.length > 1) {
+      this.variants.removeAt(index);
+      this.form.markAsDirty();
+    }
+  }
+  protected addImage(): void {
+    if (this.images.length < 12) {
+      this.images.push(imageGroup());
+      this.form.markAsDirty();
+    }
+  }
+  protected removeImage(index: number): void {
+    const previousUrl = this.images.at(index).controls.url.value;
+    this.images.removeAt(index);
+    if (this.form.controls.imageUrl.value === previousUrl) {
+      this.form.controls.imageUrl.setValue(
+        this.images.controls.find((image) => image.controls.enabled.value)?.controls.url.value ??
+          '',
+      );
+    }
+    this.form.markAsDirty();
+  }
+  protected imageFields(image: ReturnType<typeof imageGroup>): readonly FormField[] {
+    const id = image.controls.id.value;
+    return [
+      {
+        kind: 'input',
+        id: 'url-' + id,
+        labelKey: 'ADMIN.PRODUCT_EDITOR.IMAGE_URL',
+        control: image.controls.url,
+        type: 'url',
+        maxLength: 2048,
+        direction: 'ltr',
+        fullWidth: true,
+      },
+      {
+        kind: 'input',
+        id: 'alt-en-' + id,
+        labelKey: 'ADMIN.PRODUCT_EDITOR.ALT_EN',
+        control: image.controls.altEn,
+        maxLength: 300,
+        direction: 'ltr',
+        optional: true,
+      },
+      {
+        kind: 'input',
+        id: 'alt-ar-' + id,
+        labelKey: 'ADMIN.PRODUCT_EDITOR.ALT_AR',
+        control: image.controls.altAr,
+        maxLength: 300,
+        direction: 'rtl',
+        optional: true,
+      },
+      {
+        kind: 'checkbox',
+        id: 'image-enabled-' + id,
+        labelKey: 'ADMIN.PRODUCT_EDITOR.IMAGE_ENABLED',
+        control: image.controls.enabled,
+      },
+    ];
+  }
+  protected setCover(url: string): void {
+    this.form.controls.imageUrl.setValue(url);
+    this.form.markAsDirty();
+  }
+  protected toggleCollection(id: string, event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const current = this.form.controls.collections.value;
+    this.form.controls.collections.setValue(
+      event.target.checked
+        ? [...new Set([...current, id])]
+        : current.filter((value) => value !== id),
+    );
+    this.form.markAsDirty();
+  }
+  protected async upload(event: Event): Promise<void> {
+    if (
+      !(event.target instanceof HTMLInputElement) ||
+      !event.target.files ||
+      this.uploading() ||
+      this.saving()
+    )
+      return;
+    const input = event.target;
+    const files = Array.from(input.files ?? []);
+    if (files.length + this.images.length > 12) {
+      this.errorKey.set('IMAGE_LIMIT');
+      input.value = '';
+      return;
+    }
+    this.uploading.set(true);
+    this.errorKey.set('');
+    try {
+      for (const file of files) {
+        const url = await this.service.upload(file);
+        this.images.push(
+          imageGroup({
+            id: crypto.randomUUID(),
+            url,
+            alt: { en: this.form.controls.nameEn.value, ar: this.form.controls.nameAr.value },
+            enabled: true,
+          }),
+        );
+        if (!this.form.controls.imageUrl.value) this.form.controls.imageUrl.setValue(url);
+        this.form.markAsDirty();
+      }
+    } catch (error) {
+      this.errorKey.set(error instanceof ProductError ? error.key : 'UPLOAD_ERROR');
+    } finally {
+      this.uploading.set(false);
+      input.value = '';
+    }
+  }
+  protected async save(publish: boolean): Promise<void> {
+    if (this.saving() || this.uploading() || !this.state.hasValue()) return;
+    this.errorKey.set('');
+    this.form.markAllAsTouched();
+    if (this.form.invalid || !this.variants.length) {
+      this.errorKey.set('VALIDATION');
+      this.generalFieldsView()?.focusInvalid();
+      this.document
+        .querySelector<HTMLElement>('input.ng-invalid,select.ng-invalid,textarea.ng-invalid')
+        ?.focus();
+      return;
+    }
+    const value = this.form.getRawValue();
+    const combinations = new Set<string>();
+    const skus = new Set<string>();
+    for (const variant of value.variants) {
+      const key = variant.colorId + '|' + variant.sizeId;
+      if (
+        combinations.has(key) ||
+        skus.has(variant.sku.trim()) ||
+        variant.price === null ||
+        Math.round(variant.price * 100) / 100 !== variant.price
+      ) {
+        this.errorKey.set('VARIANT_INVALID');
+        return;
+      }
+      combinations.add(key);
+      skus.add(variant.sku.trim());
+    }
+    if (
+      publish &&
+      (!this.options()?.categories.some((c) => c.id === value.categoryId && c.active) ||
+        !this.options()?.collections.some(
+          (c) => value.collections.includes(c.id) && c.active && c.currency === value.currency,
+        ) ||
+        !value.variants.some((v) => v.enabled))
+    ) {
+      this.errorKey.set('PUBLISH_REQUIREMENTS');
+      return;
+    }
+    const variants: ProductVariant[] = value.variants.map((v) => ({
+      id: v.id,
+      sku: v.sku.trim(),
+      price: v.price ?? 0,
+      colorId: v.colorId || null,
+      sizeId: v.sizeId || null,
+      inStock: v.inStock,
+      enabled: v.enabled,
+    }));
+    this.saving.set(true);
+    this.form.disable();
+    try {
+      const product = await this.service.save(
+        this.saved()?.id ?? this.newId,
+        this.saved()?.updatedAt ?? null,
+        {
+          slug: value.slug,
+          name: { en: value.nameEn.trim(), ar: value.nameAr.trim() },
+          description: { en: value.descriptionEn, ar: value.descriptionAr },
+          categoryId: value.categoryId,
+          currency: value.currency,
+          imageUrl: value.imageUrl,
+          isNewArrival: value.isNewArrival,
+          collections: value.collections,
+          variants,
+          images: value.images.map((i) => ({
+            id: i.id,
+            url: i.url,
+            alt: { en: i.altEn, ar: i.altAr },
+            enabled: i.enabled,
+          })),
+        },
+        publish,
+      );
+      this.populate(product, product.currency);
+      this.notifications.success(
+        'ADMIN.PRODUCT_EDITOR.' + (publish ? 'PUBLISH_SUCCESS' : 'DRAFT_SUCCESS'),
+      );
+      this.form.enable();
+      this.saving.set(false);
+      if (!this.routeId())
+        await this.router.navigate(['/admin/products', product.id], { replaceUrl: true });
+    } catch (error) {
+      this.errorKey.set(error instanceof ProductError ? error.key : 'SAVE_ERROR');
+    } finally {
+      this.form.enable();
+      this.saving.set(false);
+    }
+  }
+  protected label(value: LocalizedText): string {
+    return value[this.language.language()] || value.en;
+  }
+  protected errorMessage(): string {
+    const error = this.state.error();
+    return error instanceof ProductError ? error.key : 'LOAD_ERROR';
+  }
+  canLeave(): boolean {
+    if (this.saving() || this.uploading()) return false;
+    return (
+      !this.form.dirty || window.confirm(this.translate.instant('ADMIN.PRODUCT_EDITOR.UNSAVED'))
+    );
+  }
+}

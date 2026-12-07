@@ -27,9 +27,21 @@
         (click)="menuOpen.set(!menuOpen())"
       >
         <i class="pi pi-bars" aria-hidden="true"></i></button
-      ><span class="text-sm font-medium">{{ 'ADMIN.DASHBOARD' | translate }}</span>
+      ><span class="text-sm font-medium">{{ pageTitle() | translate }}</span>
     </div>
     <div class="flex flex-wrap items-center gap-3 text-xs">
+      <button
+        type="button"
+        (click)="toggleLanguage()"
+        [disabled]="languageBusy()"
+        [attr.aria-busy]="languageBusy()"
+        [attr.aria-label]="'ADMIN.SWITCH_LANGUAGE_LABEL' | translate"
+        [attr.lang]="language.language() === 'en' ? 'ar' : 'en'"
+        class="flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] px-3 hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      >
+        <i class="pi pi-globe" aria-hidden="true"></i>
+        {{ 'ADMIN.SWITCH_LANGUAGE' | translate }}
+      </button>
       <a
         routerLink="/"
         class="rounded-md border border-[#e4e3e7] px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
