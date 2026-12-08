@@ -13,7 +13,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { key: 'PRODUCTS', icon: 'pi-tag', route: '/admin/products' },
   { key: 'CATEGORIES_COLLECTIONS', icon: 'pi-th-large', route: '/admin/categories-collections' },
   { key: 'COLORS_SIZES', icon: 'pi-palette', route: null },
-  { key: 'INVENTORY', icon: 'pi-box', route: null },
+  { key: 'INVENTORY', icon: 'pi-box', route: '/admin/inventory' },
   {
     key: 'STOREFRONT_CONTENT',
     icon: 'pi-desktop',

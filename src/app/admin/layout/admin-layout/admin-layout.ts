@@ -55,7 +55,9 @@ export class AdminLayout {
       ? 'ADMIN.PRODUCT_EDITOR.PRODUCTS'
       : this.currentUrl().startsWith('/admin/categories-collections')
         ? 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS'
-        : 'ADMIN.DASHBOARD',
+        : this.currentUrl().startsWith('/admin/inventory')
+          ? 'ADMIN.INVENTORY.TITLE'
+          : 'ADMIN.DASHBOARD',
   );
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   protected restoreMenuFocus(): void {

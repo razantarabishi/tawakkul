@@ -1,0 +1,454 @@
+<section aria-labelledby="inventory-title" class="min-w-0">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 id="inventory-title" class="text-2xl font-semibold">
+        {{ 'ADMIN.INVENTORY.TITLE' | translate }}
+      </h1>
+      <p class="mt-2 text-sm text-[#777583]">{{ 'ADMIN.INVENTORY.INTRO' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="exportPage()"
+        [disabled]="loading() || !rows().length"
+        class="min-h-11 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm disabled:opacity-50"
+      >
+        <i class="pi pi-download me-2" aria-hidden="true"></i
+        >{{ 'ADMIN.INVENTORY.EXPORT' | translate }}
+      </button>
+      @if (query().view !== 'history') {
+        <button
+          type="button"
+          (click)="open()"
+          [disabled]="loading() || !selected().length"
+          class="min-h-11 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          <i class="pi pi-sliders-h me-2" aria-hidden="true"></i
+          >{{ 'ADMIN.INVENTORY.BULK' | translate }}
+          @if (selected().length) {
+            ({{ selected().length }})
+          }
+        </button>
+      }
+    </div>
+  </div>
+  @if (data(); as data) {
+    <div class="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+      @for (metric of metrics(); track metric.key) {
+        <div class="rounded-lg border border-[#e4e3e7] bg-white p-4">
+          <p class="text-sm text-[#777583]">{{ 'ADMIN.INVENTORY.' + metric.key | translate }}</p>
+          <p class="mt-5 text-2xl font-semibold tabular-nums">{{ count(metric.value) }}</p>
+        </div>
+      }
+      <div class="rounded-lg border border-[#e4e3e7] bg-white p-4">
+        <p class="text-sm text-[#777583]">{{ 'ADMIN.INVENTORY.VALUE' | translate }}</p>
+        <div class="mt-5 text-xl font-semibold tabular-nums">
+          @for (value of data.summary.values; track value.currency) {
+            <p>{{ money(value.amount, value.currency) }}</p>
+          } @empty {
+            <p>—</p>
+          }
+        </div>
+        <p class="mt-1 text-xs text-[#777583]">{{ 'ADMIN.INVENTORY.AT_COST' | translate }}</p>
+      </div>
+    </div>
+    <p class="mb-5 text-xs leading-6 text-[#777583]">
+      {{
+        'ADMIN.INVENTORY.SUMMARY_HINT'
+          | translate: { uncounted: data.summary.uncounted, missing: data.summary.missingCosts }
+      }}
+    </p>
+  }
+  <div class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+    <nav
+      [attr.aria-label]="'ADMIN.INVENTORY.VIEWS' | translate"
+      class="flex flex-wrap gap-1 border-b border-[#e4e3e7] px-3 pt-2"
+    >
+      @for (tab of ['overview', 'low', 'history']; track tab) {
+        <button
+          type="button"
+          (click)="view(tab)"
+          [attr.aria-current]="query().view === tab ? 'page' : null"
+          [class.border-b-2]="query().view === tab"
+          [class.border-[#811a3d]]="query().view === tab"
+          [class.text-[#811a3d]]="query().view === tab"
+          class="min-h-11 px-4 text-sm font-medium hover:bg-[#faf8f9]"
+        >
+          {{ 'ADMIN.INVENTORY.VIEW_' + tab.toUpperCase() | translate }}
+        </button>
+      }
+    </nav>
+    <div class="flex flex-wrap items-end gap-3 border-b border-[#e4e3e7] p-3">
+      <app-form-fields
+        [fields]="searchFields"
+        [columns]="1"
+        size="sm"
+        class="w-full md:min-w-64 md:flex-1"
+      />
+      @if (query().view === 'history') {
+        <app-form-fields [fields]="staffFields()" [columns]="1" size="sm" class="w-full sm:w-48" />
+        <app-form-fields
+          [fields]="directionFields"
+          [columns]="1"
+          size="sm"
+          class="w-full sm:w-44"
+        />
+      } @else {
+        <app-form-fields [fields]="stockFields" [columns]="1" size="sm" class="w-full sm:w-44" />
+      }
+      <app-form-fields [fields]="productFields()" [columns]="1" size="sm" class="w-full sm:w-56" />
+      @if (query().view !== 'history') {
+        <button
+          type="button"
+          (click)="columnsOpen.set(true)"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-sm"
+        >
+          <i class="pi pi-sliders-v me-2" aria-hidden="true"></i
+          >{{ 'ADMIN.INVENTORY.COLUMNS' | translate }}
+        </button>
+      }
+    </div>
+    <p class="border-b border-[#e4e3e7] px-4 py-2 text-xs text-[#777583]">
+      {{ 'ADMIN.INVENTORY.HINT_' + query().view.toUpperCase() | translate }}
+    </p>
+    @if (content.error()) {
+      <div role="alert" class="p-6 text-sm text-red-800">
+        <p>{{ loadError() | translate }}</p>
+        <button
+          type="button"
+          (click)="content.reload()"
+          class="mt-3 min-h-11 rounded border border-red-200 px-4"
+        >
+          {{ 'ADMIN.CATALOG.RETRY' | translate }}
+        </button>
+      </div>
+    } @else {
+      @if (loading()) {
+        <p role="status" class="px-4 py-3 text-sm text-[#777583]">
+          <i class="pi pi-spinner pi-spin me-2" aria-hidden="true"></i
+          >{{ 'ADMIN.INVENTORY.LOADING' | translate }}
+        </p>
+      }
+      <div class="overflow-x-auto" [attr.aria-busy]="loading()">
+        <table class="w-full border-collapse text-start text-sm">
+          <thead class="border-b border-[#e4e3e7] text-xs text-[#777583]">
+            <tr>
+              @if (query().view !== 'history') {
+                <th scope="col" class="w-12 p-3">
+                  <input
+                    type="checkbox"
+                    [checked]="allSelected()"
+                    [indeterminate]="selected().length > 0 && !allSelected()"
+                    (change)="selectAll()"
+                    [disabled]="loading() || !rows().length"
+                    [attr.aria-label]="'ADMIN.INVENTORY.SELECT_ALL' | translate"
+                    class="size-4 accent-[#811a3d]"
+                  />
+                </th>
+              }
+              <th
+                scope="col"
+                [attr.aria-sort]="ariaSort('product')"
+                class="min-w-56 px-3 text-start"
+              >
+                <button type="button" (click)="sort('product')" class="min-h-11 font-medium">
+                  {{ 'ADMIN.INVENTORY.PRODUCT' | translate }}
+                  <i class="pi pi-sort-alt ms-1 text-[10px]" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th scope="col" class="min-w-40 px-3 text-start font-medium">
+                {{ 'ADMIN.INVENTORY.VARIANT' | translate }}
+              </th>
+              @if (query().view === 'history') {
+                <th scope="col" class="px-3 text-end font-medium">
+                  {{ 'ADMIN.INVENTORY.PREVIOUS' | translate }}
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSort('adjustment')" class="px-3 text-end">
+                  <button type="button" (click)="sort('adjustment')" class="min-h-11 font-medium">
+                    {{ 'ADMIN.INVENTORY.ADJUSTMENT' | translate }}
+                    <i class="pi pi-sort-alt ms-1 text-[10px]" aria-hidden="true"></i>
+                  </button>
+                </th>
+                <th scope="col" class="px-3 text-end font-medium">
+                  {{ 'ADMIN.INVENTORY.NEW' | translate }}
+                </th>
+                <th scope="col" class="min-w-64 px-3 text-start font-medium">
+                  {{ 'ADMIN.INVENTORY.REASON' | translate }}
+                </th>
+                <th scope="col" class="min-w-40 px-3 text-start font-medium">
+                  {{ 'ADMIN.INVENTORY.STAFF' | translate }}
+                </th>
+                <th
+                  scope="col"
+                  [attr.aria-sort]="ariaSort('date')"
+                  class="min-w-44 px-3 text-start"
+                >
+                  <button type="button" (click)="sort('date')" class="min-h-11 font-medium">
+                    {{ 'ADMIN.INVENTORY.UPDATED' | translate }}
+                    <i class="pi pi-sort-alt ms-1 text-[10px]" aria-hidden="true"></i>
+                  </button>
+                </th>
+              } @else {
+                @if (columns().includes('sku')) {
+                  <th
+                    scope="col"
+                    [attr.aria-sort]="ariaSort('sku')"
+                    class="min-w-40 px-3 text-start"
+                  >
+                    <button type="button" (click)="sort('sku')" class="min-h-11 font-medium">
+                      {{ 'ADMIN.INVENTORY.SKU' | translate }}
+                      <i class="pi pi-sort-alt ms-1 text-[10px]" aria-hidden="true"></i>
+                    </button>
+                  </th>
+                }
+                @for (key of ['available', 'reserved', 'physical']; track key) {
+                  @if (key === 'available' || columns().includes(key)) {
+                    <th scope="col" [attr.aria-sort]="ariaSort(key)" class="px-3 text-end">
+                      <button
+                        type="button"
+                        (click)="sort(key)"
+                        class="min-h-11 whitespace-nowrap font-medium"
+                      >
+                        {{ 'ADMIN.INVENTORY.' + key.toUpperCase() | translate }}
+                        <i class="pi pi-sort-alt ms-1 text-[10px]" aria-hidden="true"></i>
+                      </button>
+                    </th>
+                  }
+                }
+                @if (columns().includes('status')) {
+                  <th scope="col" class="min-w-36 px-3 text-start font-medium">
+                    {{ 'ADMIN.INVENTORY.STATUS' | translate }}
+                  </th>
+                }
+                @if (columns().includes('updated')) {
+                  <th
+                    scope="col"
+                    [attr.aria-sort]="ariaSort('updated')"
+                    class="min-w-44 px-3 text-start"
+                  >
+                    <button type="button" (click)="sort('updated')" class="min-h-11 font-medium">
+                      {{ 'ADMIN.INVENTORY.UPDATED' | translate }}
+                      <i class="pi pi-sort-alt ms-1 text-[10px]" aria-hidden="true"></i>
+                    </button>
+                  </th>
+                }
+                <th scope="col" class="px-3 text-end font-medium">
+                  {{ 'ADMIN.INVENTORY.ACTIONS' | translate }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr class="border-b border-[#e4e3e7] last:border-0 hover:bg-[#faf9fb]">
+                @if (query().view !== 'history') {
+                  <td class="p-3">
+                    <input
+                      type="checkbox"
+                      [checked]="selected().includes(row.id)"
+                      (change)="toggle(row.id)"
+                      [disabled]="loading()"
+                      [attr.aria-label]="('ADMIN.INVENTORY.SELECT' | translate) + ' ' + row.sku"
+                      class="size-4 accent-[#811a3d]"
+                    />
+                  </td>
+                }
+                <td class="px-3 py-3">
+                  <div class="flex items-center gap-3">
+                    @if (query().view !== 'history') {
+                      @if (row.imageUrl) {
+                        <img
+                          [src]="row.imageUrl"
+                          alt=""
+                          loading="lazy"
+                          class="size-10 shrink-0 rounded-md object-cover"
+                        />
+                      } @else {
+                        <span
+                          class="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#f3f2f4] text-[#a5a2ab]"
+                          ><i class="pi pi-image" aria-hidden="true"></i
+                        ></span>
+                      }
+                    }
+                    <div>
+                      <p class="font-medium">{{ label(row.name) }}</p>
+                      @if (query().view !== 'history' && !row.active) {
+                        <p class="mt-1 text-xs text-[#777583]">
+                          {{ 'ADMIN.INVENTORY.INACTIVE' | translate }}
+                        </p>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="px-3 py-3">
+                  <p>{{ row.color || '—' }} / {{ row.size || '—' }}</p>
+                  @if (query().view === 'history') {
+                    <p class="mt-1 font-mono text-xs text-[#777583]">{{ row.sku }}</p>
+                  }
+                </td>
+                @if (query().view === 'history') {
+                  <td class="px-3 py-3 text-end tabular-nums">{{ count(row.previous) }}</td>
+                  <td
+                    class="px-3 py-3 text-end tabular-nums"
+                    [class.text-emerald-700]="row.delta !== null && row.delta > 0"
+                    [class.text-red-700]="row.delta !== null && row.delta < 0"
+                  >
+                    {{ row.delta !== null && row.delta > 0 ? '+' : '' }}{{ count(row.delta) }}
+                  </td>
+                  <td class="px-3 py-3 text-end tabular-nums">{{ count(row.physical) }}</td>
+                  <td class="px-3 py-3">
+                    <p>{{ 'ADMIN.INVENTORY.REASON_' + row.reason.toUpperCase() | translate }}</p>
+                    @if (row.previous === null) {
+                      <p class="mt-1 text-xs text-[#777583]">
+                        {{ 'ADMIN.INVENTORY.INITIAL_COUNT' | translate }}
+                      </p>
+                    }
+                    @if (row.previousReserved !== row.reserved) {
+                      <p class="mt-1 text-xs text-[#777583]">
+                        {{ 'ADMIN.INVENTORY.RESERVED' | translate }}:
+                        {{ count(row.previousReserved) }} → {{ count(row.reserved) }}
+                      </p>
+                    }
+                    @if (row.previousThreshold !== row.threshold) {
+                      <p class="mt-1 text-xs text-[#777583]">
+                        {{ 'ADMIN.INVENTORY.THRESHOLD' | translate }}:
+                        {{ count(row.previousThreshold) }} → {{ count(row.threshold) }}
+                      </p>
+                    }
+                    @if (row.previousCost !== row.cost) {
+                      <p class="mt-1 text-xs text-[#777583]">
+                        {{ 'ADMIN.INVENTORY.COST' | translate }}:
+                        {{ money(row.previousCost, row.currency) }} →
+                        {{ money(row.cost, row.currency) }}
+                      </p>
+                    }
+                    @if (row.note) {
+                      <p class="mt-1 max-w-72 text-xs break-words text-[#777583]">{{ row.note }}</p>
+                    }
+                  </td>
+                  <td class="px-3 py-3 text-xs break-all">{{ row.staff }}</td>
+                  <td class="px-3 py-3 text-xs text-[#777583]">{{ date(row.updatedAt) }}</td>
+                } @else {
+                  @if (columns().includes('sku')) {
+                    <td class="px-3 py-3 font-mono text-xs text-[#777583]">{{ row.sku }}</td>
+                  }
+                  <td class="px-3 py-3 text-end font-medium tabular-nums">
+                    {{ count(row.available) }}
+                  </td>
+                  @if (columns().includes('reserved')) {
+                    <td class="px-3 py-3 text-end tabular-nums text-[#777583]">
+                      {{ count(row.reserved) }}
+                    </td>
+                  }
+                  @if (columns().includes('physical')) {
+                    <td class="px-3 py-3 text-end tabular-nums">{{ count(row.physical) }}</td>
+                  }
+                  @if (columns().includes('status')) {
+                    <td class="px-3 py-3">
+                      <span
+                        [class.bg-red-50]="row.status === 'out'"
+                        [class.text-red-700]="row.status === 'out'"
+                        [class.bg-orange-50]="row.status === 'low'"
+                        [class.text-orange-800]="row.status === 'low'"
+                        [class.bg-emerald-50]="row.status === 'in'"
+                        [class.text-emerald-700]="row.status === 'in'"
+                        [class.bg-gray-100]="row.status === 'uncounted'"
+                        class="inline-flex items-center gap-1 rounded-full border border-current/15 px-2 py-1 text-xs whitespace-nowrap"
+                        ><i class="pi pi-circle-fill text-[6px]" aria-hidden="true"></i
+                        >{{ 'ADMIN.INVENTORY.STOCK_' + row.status.toUpperCase() | translate }}</span
+                      >
+                    </td>
+                  }
+                  @if (columns().includes('updated')) {
+                    <td class="px-3 py-3 text-xs text-[#777583]">{{ date(row.updatedAt) }}</td>
+                  }
+                  <td class="px-3 py-3 text-end">
+                    <button
+                      type="button"
+                      (click)="open(row)"
+                      [disabled]="loading() || saving()"
+                      [attr.aria-label]="('ADMIN.INVENTORY.ADJUST' | translate) + ' ' + row.sku"
+                      class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs hover:border-[#811a3d] disabled:opacity-50"
+                    >
+                      {{ 'ADMIN.INVENTORY.ADJUST' | translate }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              @if (!loading()) {
+                <tr>
+                  <td colspan="20" class="p-10 text-center text-sm text-[#777583]">
+                    {{ 'ADMIN.INVENTORY.EMPTY' | translate }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [page]="query().page"
+        [pageSize]="query().size"
+        [totalItems]="data()?.total ?? 0"
+        [loading]="loading()"
+        (pageChange)="changePage($event)"
+      />
+    }
+  </div>
+</section>
+<p-dialog
+  [visible]="adjusting().length > 0"
+  (visibleChange)="close()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  appendTo="body"
+  [header]="'ADMIN.INVENTORY.ADJUST' | translate"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  styleClass="w-[calc(100vw-2rem)]! max-w-2xl! max-h-[90dvh]!"
+>
+  @if (adjusting().length) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <p class="mb-3 text-sm">
+        {{ 'ADMIN.INVENTORY.ADJUSTING' | translate: { count: adjusting().length } }}
+        @if (adjusting().length === 1) {
+          — {{ adjusting()[0].sku }} ({{ adjusting()[0].currency }})
+        }
+      </p>
+      <p class="mb-5 text-xs leading-6 text-[#777583]">
+        {{ 'ADMIN.INVENTORY.ADJUST_HINT' | translate }}
+      </p>
+      <app-form-fields [fields]="adjustmentFields" size="sm" />
+      @if (error()) {
+        <p role="alert" class="mt-4 text-sm text-red-800">{{ error() | translate }}</p>
+      }
+      <div class="mt-6 flex justify-end border-t border-[#e4e3e7] pt-4">
+        <button
+          type="submit"
+          [disabled]="saving()"
+          class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {{ (saving() ? 'ADMIN.INVENTORY.SAVING' : 'ADMIN.INVENTORY.SAVE') | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</p-dialog>
+<p-dialog
+  [visible]="columnsOpen()"
+  (visibleChange)="columnsOpen.set($event)"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+  [header]="'ADMIN.INVENTORY.COLUMNS' | translate"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  styleClass="w-[calc(100vw-2rem)]! max-w-md!"
+>
+  <app-form-fields [fields]="columnFields" [columns]="1" size="sm" />
+</p-dialog>

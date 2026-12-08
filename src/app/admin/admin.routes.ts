@@ -24,6 +24,10 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./products/products.routes').then((m) => m.PRODUCT_ROUTES),
       },
       {
+        path: 'inventory',
+        loadComponent: () => import('./inventory/inventory').then((m) => m.Inventory),
+      },
+      {
         path: 'categories-collections/collections/new',
         canDeactivate: [collectionEditorCanDeactivate],
         loadComponent: () =>
