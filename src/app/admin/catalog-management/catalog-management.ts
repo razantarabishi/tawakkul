@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Dialog } from 'primeng/dialog';
 import { DOCUMENT } from '@angular/common';
@@ -20,7 +20,6 @@ import { ImagePlaceholder } from '../../shared/components/image-placeholder/imag
 import { AdminCategory, AdminCollection, CatalogText } from './catalog-management.model';
 import { CatalogError, CatalogManagementService } from './catalog-management.service';
 import { CategoryEditor } from './category-editor/category-editor';
-import { CollectionEditor } from './collection-editor/collection-editor';
 
 @Component({
   selector: 'app-catalog-management',
@@ -32,7 +31,6 @@ import { CollectionEditor } from './collection-editor/collection-editor';
     FormFields,
     ImagePlaceholder,
     CategoryEditor,
-    CollectionEditor,
   ],
   providers: [CatalogManagementService],
   templateUrl: './catalog-management.html',
@@ -43,6 +41,7 @@ export class CatalogManagement {
   private readonly service = inject(CatalogManagementService);
   private readonly notifications = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private editorTrigger: HTMLElement | null = null;
   private readonly params = toSignal(this.route.queryParamMap, {
@@ -65,19 +64,11 @@ export class CatalogManagement {
       type: 'search',
       id: 'collection-search',
       labelKey: 'ADMIN.CATALOG.SEARCH',
+      hideLabel: true,
+      placeholderKey: 'ADMIN.CATALOG.SEARCH',
+      icon: 'pi-search',
       control: this.search,
       maxLength: 120,
-    },
-    {
-      kind: 'select',
-      id: 'collection-status',
-      labelKey: 'ADMIN.CATALOG.STATUS',
-      control: this.status,
-      options: [
-        { value: 'all', label: 'ADMIN.CATALOG.ALL' },
-        { value: 'published', label: 'ADMIN.CATALOG.PUBLISHED' },
-        { value: 'draft', label: 'ADMIN.CATALOG.DRAFT' },
-      ],
     },
   ];
   protected readonly collections = computed(() => {
@@ -94,10 +85,9 @@ export class CatalogManagement {
   });
   protected readonly pending = signal(false);
   protected readonly dialogBusy = signal(false);
-  protected readonly editor = signal<'category' | 'collection' | null>(null);
+  protected readonly editor = signal<'category' | null>(null);
   protected readonly editorTitle = signal('ADMIN.CATALOG.ADD_CATEGORY');
   protected readonly editingCategory = signal<AdminCategory | null>(null);
-  protected readonly editingCollection = signal<AdminCollection | null>(null);
   protected readonly loadError = computed(() => this.errorKey(this.content.error()));
   protected label(value: CatalogText): string {
     return value[this.language.language()] || value.en;
@@ -109,12 +99,15 @@ export class CatalogManagement {
     this.editor.set('category');
   }
   protected editCollection(collection: AdminCollection | null): void {
-    this.captureEditorTrigger();
-    this.editorTitle.set(
-      collection ? 'ADMIN.CATALOG.EDIT_COLLECTION' : 'ADMIN.CATALOG.CREATE_COLLECTION',
+    void this.router.navigate([
+      '/admin/categories-collections/collections',
+      collection?.id ?? 'new',
+    ]);
+  }
+  protected date(value: string): string {
+    return new Intl.DateTimeFormat(this.language.language(), { dateStyle: 'medium' }).format(
+      new Date(value),
     );
-    this.editingCollection.set(collection);
-    this.editor.set('collection');
   }
   protected closeEditor(): void {
     if (!this.dialogBusy()) this.editor.set(null);

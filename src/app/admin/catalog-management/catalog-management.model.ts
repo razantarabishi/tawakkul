@@ -25,6 +25,9 @@ export interface AdminCollection {
   readonly published: boolean;
   readonly productCount: number;
   readonly version: string;
+  readonly featured: boolean;
+  readonly updatedAt: string | null;
+  readonly automatic: boolean;
 }
 export interface CatalogSnapshot {
   readonly categories: readonly AdminCategory[];
@@ -108,6 +111,88 @@ export function parseCatalog(value: unknown): CatalogSnapshot {
         published: flag(c['published']),
         productCount: count(c['productCount']),
         version: text(c['version']),
+        featured: c['featured'] === undefined ? false : flag(c['featured']),
+        updatedAt: c['updatedAt'] == null ? null : text(c['updatedAt']),
+        automatic: c['automatic'] === undefined ? false : flag(c['automatic']),
+      };
+    }),
+  };
+}
+
+export interface CollectionProduct {
+  readonly id: string;
+  readonly name: CatalogText;
+  readonly imageUrl: string | null;
+  readonly currency: string;
+  readonly price: number | null;
+  readonly published: boolean;
+  readonly available: boolean;
+}
+export interface CollectionDetails extends AdminCollection {
+  readonly editorial: CatalogText;
+  readonly campaignImages: readonly string[];
+  readonly seoTitle: CatalogText;
+  readonly seoDescription: CatalogText;
+  readonly displayOrder: number;
+  readonly ruleCategoryId: string;
+  readonly ruleNewArrivals: boolean;
+}
+export interface CollectionEditorData {
+  readonly collection: CollectionDetails | null;
+  readonly products: readonly CollectionProduct[];
+  readonly categories: readonly AdminCategory[];
+  readonly membershipVersion: string;
+}
+export interface CollectionEditorInput extends CollectionInput {
+  readonly editorial: CatalogText;
+  readonly campaignImages: readonly string[];
+  readonly seoTitle: CatalogText;
+  readonly seoDescription: CatalogText;
+  readonly displayOrder: number;
+  readonly featured: boolean;
+  readonly automatic: boolean;
+  readonly ruleCategoryId: string;
+  readonly ruleNewArrivals: boolean;
+  readonly productIds: readonly string[];
+}
+export function parseCollectionEditor(value: unknown): CollectionEditorData {
+  const row = object(value);
+  const snapshot = parseCatalog({
+    currency: null,
+    categories: row['categories'],
+    collections: row['collection'] ? [row['collection']] : [],
+  });
+  const c = row['collection'] ? object(row['collection']) : null;
+  const base = snapshot.collections[0];
+  return {
+    collection:
+      c && base
+        ? {
+            ...base,
+            editorial: localized(c['editorial']),
+            campaignImages: list(c['campaignImages']).map(text),
+            seoTitle: localized(c['seoTitle']),
+            seoDescription: localized(c['seoDescription']),
+            displayOrder: count(c['displayOrder']),
+            ruleCategoryId: text(c['ruleCategoryId'] ?? ''),
+            ruleNewArrivals: flag(c['ruleNewArrivals']),
+          }
+        : null,
+    categories: snapshot.categories,
+    membershipVersion: text(row['membershipVersion']),
+    products: list(row['products']).map((value) => {
+      const p = object(value);
+      const price = p['price'];
+      if (price !== null && (typeof price !== 'number' || !Number.isFinite(price) || price < 0))
+        throw new Error('Invalid collection price');
+      return {
+        id: text(p['id']),
+        name: localized(p['name']),
+        imageUrl: p['imageUrl'] === null ? null : text(p['imageUrl']),
+        currency: text(p['currency']),
+        price,
+        published: flag(p['published']),
+        available: flag(p['available']),
       };
     }),
   };

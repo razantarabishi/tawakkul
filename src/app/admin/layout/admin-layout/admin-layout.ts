@@ -37,6 +37,19 @@ export class AdminLayout {
   protected readonly languageBusy = signal(false);
   protected readonly desktop = signal(false);
   private readonly currentUrl = signal(this.router.url);
+  protected readonly collectionArea = computed(
+    () =>
+      this.currentUrl().includes('/categories-collections/collections/') ||
+      this.currentUrl().includes('tab=collections'),
+  );
+  protected readonly collectionEditorPage = computed(() =>
+    this.currentUrl().includes('/categories-collections/collections/'),
+  );
+  protected readonly collectionEditorLabel = computed(() =>
+    this.currentUrl().endsWith('/new')
+      ? 'ADMIN.CATALOG.CREATE_COLLECTION'
+      : 'ADMIN.CATALOG.EDIT_COLLECTION',
+  );
   protected readonly pageTitle = computed(() =>
     this.currentUrl().startsWith('/admin/products')
       ? 'ADMIN.PRODUCT_EDITOR.PRODUCTS'

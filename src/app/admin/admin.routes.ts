@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { managerCanActivateChild } from '../core/guards/manager-guard';
 import { AdminMedia } from './shared/services/admin-media';
+import { collectionEditorCanDeactivate } from './catalog-management/collection-editor/collection-editor-guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -21,6 +22,22 @@ export const ADMIN_ROUTES: Routes = [
       {
         path: 'products',
         loadChildren: () => import('./products/products.routes').then((m) => m.PRODUCT_ROUTES),
+      },
+      {
+        path: 'categories-collections/collections/new',
+        canDeactivate: [collectionEditorCanDeactivate],
+        loadComponent: () =>
+          import('./catalog-management/collection-editor/collection-editor').then(
+            (m) => m.CollectionEditor,
+          ),
+      },
+      {
+        path: 'categories-collections/collections/:id',
+        canDeactivate: [collectionEditorCanDeactivate],
+        loadComponent: () =>
+          import('./catalog-management/collection-editor/collection-editor').then(
+            (m) => m.CollectionEditor,
+          ),
       },
       {
         path: 'categories-collections',

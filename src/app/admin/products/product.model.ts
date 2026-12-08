@@ -12,6 +12,9 @@ export interface ProductCollection {
   readonly name: LocalizedText;
   readonly active: boolean;
   readonly currency: string;
+  readonly automatic: boolean;
+  readonly ruleCategoryId: string | null;
+  readonly ruleNewArrivals: boolean;
 }
 export interface ProductOptions {
   readonly currency: string | null;
@@ -126,6 +129,9 @@ export function parseOptions(value: unknown): ProductOptions {
         name: localized(c['name']),
         active: bool(c['active']),
         currency: text(c['currency']),
+        automatic: c['automatic'] === undefined ? false : bool(c['automatic']),
+        ruleCategoryId: c['ruleCategoryId'] == null ? null : text(c['ruleCategoryId']),
+        ruleNewArrivals: c['ruleNewArrivals'] === undefined ? false : bool(c['ruleNewArrivals']),
       };
     }),
   };

@@ -19,7 +19,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     icon: 'pi-desktop',
     route: null,
     children: [
-      { key: 'HOME', icon: 'pi-home', route: null },
+      // { key: 'HOME', icon: 'pi-home', route: null },
       { key: 'KIDS', icon: 'pi-heart', route: null },
       { key: 'STORY', icon: 'pi-book', route: null },
     ],

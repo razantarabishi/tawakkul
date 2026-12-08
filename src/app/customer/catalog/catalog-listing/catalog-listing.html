@@ -52,6 +52,25 @@
       }
     </div>
   </header>
+  @if (content()?.editorial; as editorial) {
+    <section class="mb-10 max-w-3xl text-sm leading-7 whitespace-pre-line text-[#2b2b2e]">
+      {{ editorial }}
+    </section>
+  }
+  @if (content()?.campaignImages?.length) {
+    <ul class="mb-10 grid grid-cols-2 gap-4 md:grid-cols-3">
+      @for (image of content()?.campaignImages ?? []; track image) {
+        <li class="overflow-hidden bg-[#f7f6f5]">
+          <img
+            [src]="image"
+            [alt]="content()?.title ?? ''"
+            loading="lazy"
+            class="aspect-[4/5] w-full object-cover"
+          />
+        </li>
+      }
+    </ul>
+  }
   <div
     class="sticky top-16 z-20 -mx-5 flex h-14 items-center justify-between border-y border-[#e4e1e2] bg-white px-5 md:-mx-10 md:px-10 min-[72rem]:top-[76px] xl:-mx-16 xl:px-16"
   >

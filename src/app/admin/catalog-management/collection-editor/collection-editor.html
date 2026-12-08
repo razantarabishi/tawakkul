@@ -1,39 +1,466 @@
-<form
-  [formGroup]="form"
-  (ngSubmit)="save()"
-  class="space-y-6"
-  [attr.aria-busy]="saving() || uploading()"
->
-  <app-form-fields [fields]="fields()" />
-  <app-admin-image-upload
-    [control]="form.controls.imageUrl"
-    fieldId="collection-upload"
-    labelKey="ADMIN.CATALOG.COVER_IMAGE"
-    [disabled]="saving()"
-    (busy)="uploadBusy($event)"
-  />
-  <div class="rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-4 text-sm leading-relaxed">
-    <p>{{ 'ADMIN.CATALOG.MEMBERSHIP_HINT' | translate }}</p>
-    @if (!saving()) {
-      <a
-        routerLink="/admin/products"
-        class="mt-2 inline-flex min-h-11 items-center text-[#811a3d] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-        >{{ 'ADMIN.CATALOG.MANAGE_PRODUCTS' | translate }}</a
-      >
-    }
-  </div>
-  @if (error()) {
-    <p role="alert" class="rounded-md bg-red-50 p-3 text-sm text-red-800">
-      {{ error() | translate }}
+<section class="min-w-0 pb-6" aria-labelledby="collection-editor-title">
+  @if (state.isLoading()) {
+    <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-8 text-sm">
+      {{ 'ADMIN.CATALOG.LOADING' | translate }}
     </p>
-  }
-  <div class="flex flex-wrap justify-end gap-3 border-t border-[#e4e3e7] pt-4">
-    <button
-      type="submit"
-      [disabled]="saving() || uploading()"
-      class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+  } @else if (state.error()) {
+    <div role="alert" class="rounded-lg bg-red-50 p-6 text-sm text-red-800">
+      <p>{{ loadError() | translate }}</p>
+      <button type="button" (click)="state.reload()" class="mt-3 min-h-11 underline">
+        {{ 'ADMIN.CATALOG.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (saved()) {
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        <a
+          routerLink="/admin/categories-collections"
+          [queryParams]="{ tab: 'collections' }"
+          [attr.aria-label]="'ADMIN.COLLECTIONS.BACK' | translate"
+          class="grid size-11 shrink-0 place-items-center rounded-md hover:bg-white focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+          ><i class="pi pi-arrow-left rtl:rotate-180" aria-hidden="true"></i
+        ></a>
+        <h1 id="collection-editor-title" class="text-xl font-semibold wrap-anywhere">
+          {{ previewName() || ('ADMIN.CATALOG.CREATE_COLLECTION' | translate) }}
+        </h1>
+        <span
+          class="rounded-full bg-white px-3 py-1 text-xs"
+          [class.text-emerald-700]="saved()?.collection?.published"
+          >{{
+            (saved()?.collection?.published ? 'ADMIN.CATALOG.PUBLISHED' : 'ADMIN.CATALOG.DRAFT')
+              | translate
+          }}</span
+        >
+      </div>
+      @if (saved()?.collection?.published) {
+        <a
+          [routerLink]="saved()?.collection?.route"
+          target="_blank"
+          rel="noopener"
+          class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
+          ><i class="pi pi-external-link" aria-hidden="true"></i
+          >{{ 'ADMIN.COLLECTIONS.STOREFRONT_PREVIEW' | translate }}</a
+        >
+      }
+    </div>
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save(true)"
+      [attr.aria-busy]="saving() || uploading()"
     >
-      {{ (saving() ? 'ADMIN.CATALOG.SAVING' : 'ADMIN.CATALOG.SAVE_COLLECTION') | translate }}
-    </button>
-  </div>
-</form>
+      <div class="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="min-w-0 space-y-5">
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <h2 class="mb-5 text-sm font-semibold">
+              {{ 'ADMIN.COLLECTIONS.IDENTITY' | translate }}
+            </h2>
+            <app-form-fields #identityView [fields]="identityFields()" size="sm" />
+          </article>
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <h2 class="text-sm font-semibold">{{ 'ADMIN.COLLECTIONS.EDITORIAL' | translate }}</h2>
+            <p class="mt-2 mb-5 text-xs leading-relaxed text-[#777583]">
+              {{ 'ADMIN.COLLECTIONS.EDITORIAL_HINT' | translate }}
+            </p>
+            <app-form-fields [fields]="editorialFields" size="sm" />
+          </article>
+          <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <h2 class="mb-5 text-sm font-semibold">
+              {{ 'ADMIN.PRODUCT_EDITOR.MEDIA' | translate }}
+            </h2>
+            @if (preview().imageUrl) {
+              <div class="mb-4 overflow-hidden rounded-md">
+                <app-image-placeholder
+                  shape="landscape"
+                  [image]="{ url: preview().imageUrl || null, alt: previewName() }"
+                />
+              </div>
+              <button
+                type="button"
+                (click)="removeCover()"
+                [disabled]="saving() || uploading()"
+                class="mb-4 min-h-11 px-2 text-sm text-[#811a3d] underline disabled:opacity-50"
+              >
+                {{ 'ADMIN.CATALOG.REMOVE_IMAGE' | translate }}
+              </button>
+            }
+            <app-form-fields [fields]="coverFields" [columns]="1" size="sm" /><button
+              type="button"
+              (click)="library.set('cover'); libraryPage.set(0)"
+              [disabled]="saving() || uploading()"
+              class="mt-3 min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm"
+            >
+              {{ 'ADMIN.COLLECTIONS.MEDIA_LIBRARY' | translate }}
+            </button>
+            <div class="mt-5"><app-form-fields [fields]="altFields" size="sm" /></div>
+            <div class="mt-6">
+              <app-form-fields [fields]="campaignFields" [columns]="1" size="sm" />
+            </div>
+            <button
+              type="button"
+              (click)="library.set('campaign'); libraryPage.set(0)"
+              [disabled]="saving() || uploading() || campaigns().length >= 8"
+              class="mt-3 min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm"
+            >
+              {{ 'ADMIN.COLLECTIONS.MEDIA_LIBRARY' | translate }}
+            </button>
+            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              @for (image of campaigns(); track image; let index = $index) {
+                <li class="relative overflow-hidden rounded-md">
+                  <app-image-placeholder [image]="{ url: image, alt: previewName() }" /><button
+                    type="button"
+                    (click)="removeCampaign(index)"
+                    [disabled]="saving() || uploading()"
+                    [attr.aria-label]="'ADMIN.CATALOG.REMOVE_IMAGE' | translate"
+                    class="absolute end-2 top-2 grid size-11 place-items-center rounded-md bg-white text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+                  >
+                    <i class="pi pi-times" aria-hidden="true"></i>
+                  </button>
+                </li>
+              }
+            </ul>
+          </article>
+          <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-semibold">
+                  {{ 'ADMIN.COLLECTIONS.PRODUCTS' | translate }}
+                </h2>
+                <p class="mt-2 text-xs text-[#777583]">
+                  {{
+                    'ADMIN.CATALOG.PRODUCT_COUNT'
+                      | translate: { count: language.formatInteger(productItems().length) }
+                  }}
+                </p>
+              </div>
+              @if (!automatic()) {
+                <button
+                  type="button"
+                  (click)="picker.set(true)"
+                  [disabled]="saving() || uploading()"
+                  class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] px-4 text-sm"
+                >
+                  <i class="pi pi-plus" aria-hidden="true"></i
+                  >{{ 'ADMIN.COLLECTIONS.ADD_PRODUCTS' | translate }}
+                </button>
+              }
+            </div>
+            <div
+              class="mb-5 inline-flex flex-wrap gap-1 rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-1"
+              role="group"
+              [attr.aria-label]="'ADMIN.COLLECTIONS.SELECTION_MODE' | translate"
+            >
+              @for (item of ['manual', 'automatic']; track item) {
+                <button
+                  type="button"
+                  (click)="mode(item)"
+                  [disabled]="saving() || uploading()"
+                  [attr.aria-pressed]="(automatic() ? 'automatic' : 'manual') === item"
+                  class="min-h-11 rounded px-3 text-sm aria-pressed:bg-white aria-pressed:text-[#811a3d] aria-pressed:shadow-sm"
+                >
+                  {{
+                    (item === 'manual'
+                      ? 'ADMIN.COLLECTIONS.MANUAL_SELECTION'
+                      : 'ADMIN.COLLECTIONS.AUTOMATIC_RULES'
+                    ) | translate
+                  }}
+                </button>
+              }
+            </div>
+            @if (automatic()) {
+              <app-form-fields [fields]="ruleFields()" size="sm" />
+              <p class="mt-3 text-xs leading-relaxed text-[#777583]">
+                {{ 'ADMIN.COLLECTIONS.RULE_HINT' | translate }}
+              </p>
+            }
+            <ul class="mt-5 overflow-hidden rounded-md border border-[#e4e3e7]">
+              @for (
+                product of productItems();
+                track product.id;
+                let index = $index;
+                let first = $first;
+                let last = $last
+              ) {
+                <li
+                  class="flex flex-wrap items-center gap-3 border-b border-[#e4e3e7] p-3 last:border-0 sm:p-4"
+                >
+                  @if (!automatic()) {
+                    <div class="flex shrink-0 flex-col">
+                      <button
+                        type="button"
+                        (click)="moveProduct(index, -1)"
+                        [disabled]="first || saving() || uploading()"
+                        [attr.aria-label]="
+                          'ADMIN.CATALOG.MOVE_UP' | translate: { name: label(product.name) }
+                        "
+                        class="grid size-11 place-items-center disabled:opacity-30"
+                      >
+                        <i class="pi pi-arrow-up" aria-hidden="true"></i></button
+                      ><button
+                        type="button"
+                        (click)="moveProduct(index, 1)"
+                        [disabled]="last || saving() || uploading()"
+                        [attr.aria-label]="
+                          'ADMIN.CATALOG.MOVE_DOWN' | translate: { name: label(product.name) }
+                        "
+                        class="grid size-11 place-items-center disabled:opacity-30"
+                      >
+                        <i class="pi pi-arrow-down" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  }
+                  <span class="text-xs text-[#777583]">{{
+                    language.formatInteger(index + 1)
+                  }}</span><app-image-placeholder
+                    class="w-12 shrink-0 overflow-hidden rounded"
+                    [image]="{ url: product.imageUrl, alt: label(product.name) }"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <a
+                      [routerLink]="['/admin/products', product.id]"
+                      class="inline-flex min-h-11 items-center text-sm font-medium wrap-anywhere hover:text-[#811a3d]"
+                      >{{ label(product.name) }}</a
+                    >
+                    <p class="text-xs text-[#777583]">
+                      {{ money(product) }} ·
+                      {{
+                        (product.available
+                          ? 'ADMIN.COLLECTIONS.IN_STOCK'
+                          : 'ADMIN.COLLECTIONS.OUT_OF_STOCK'
+                        ) | translate
+                      }}
+                    </p>
+                  </div>
+                  <span
+                    class="rounded-full bg-[#f7f7f9] px-3 py-1 text-xs"
+                    [class.text-emerald-700]="product.published"
+                    >{{
+                      (product.published ? 'ADMIN.CATALOG.PUBLISHED' : 'ADMIN.CATALOG.DRAFT')
+                        | translate
+                    }}</span
+                  >
+                  @if (!automatic()) {
+                    <button
+                      type="button"
+                      (click)="removeProduct(product.id)"
+                      [disabled]="saving() || uploading()"
+                      [attr.aria-label]="
+                        'ADMIN.COLLECTIONS.REMOVE_PRODUCT'
+                          | translate: { name: label(product.name) }
+                      "
+                      class="grid size-11 place-items-center text-[#777583]"
+                    >
+                      <i class="pi pi-times" aria-hidden="true"></i>
+                    </button>
+                  }
+                </li>
+              } @empty {
+                <li class="p-8 text-center text-sm text-[#777583]">
+                  {{ 'ADMIN.COLLECTIONS.NO_PRODUCTS' | translate }}
+                </li>
+              }
+            </ul>
+          </article>
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <h2 class="mb-5 text-sm font-semibold">{{ 'ADMIN.COLLECTIONS.SEO' | translate }}</h2>
+            <app-form-fields [fields]="seoFields" size="sm" />
+          </article>
+        </div>
+        <aside class="min-w-0 space-y-5">
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+            <h2 class="mb-5 text-sm font-semibold">
+              {{ 'ADMIN.COLLECTIONS.VISIBILITY' | translate }}
+            </h2>
+            <app-form-fields [fields]="visibilityFields" [columns]="1" size="sm" />
+          </article>
+          <article class="overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+            <h2 class="border-b border-[#e4e3e7] p-5 text-sm font-semibold">
+              {{ 'ADMIN.COLLECTIONS.STOREFRONT_PREVIEW' | translate }}
+            </h2>
+            <div class="relative">
+              <app-image-placeholder
+                [image]="{ url: preview().imageUrl || null, alt: previewName() }"
+              />
+              <div
+                class="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent"
+              ></div>
+              <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+                <p class="text-[10px] tracking-[0.2em] uppercase">
+                  {{ 'WOMEN.COLLECTION' | translate }}
+                </p>
+                <h3 class="mt-2 text-2xl font-semibold wrap-anywhere">
+                  {{ previewName() || ('ADMIN.CATALOG.NAME' | translate) }}
+                </h3>
+                <p class="mt-2 line-clamp-3 text-xs leading-relaxed">{{ previewDescription() }}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 p-1">
+              @for (image of campaigns().slice(0, 3); track image) {
+                <app-image-placeholder [image]="{ url: image, alt: previewName() }" />
+              }
+            </div>
+          </article>
+        </aside>
+      </div>
+      <div
+        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#e4e3e7] bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+      >
+        <div class="min-w-0 flex-1" aria-live="polite">
+          @if (error()) {
+            <p role="alert" class="text-sm text-red-800">{{ error() | translate }}</p>
+          } @else {
+            <p class="text-xs text-[#777583]">
+              {{
+                (saving()
+                  ? 'ADMIN.CATALOG.SAVING'
+                  : uploading()
+                    ? 'ADMIN.CATALOG.UPLOADING'
+                    : form.dirty
+                      ? 'ADMIN.COLLECTIONS.UNSAVED'
+                      : 'ADMIN.COLLECTIONS.ALL_SAVED'
+                ) | translate
+              }}
+            </p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            (click)="save(false)"
+            [disabled]="saving() || uploading()"
+            class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm disabled:opacity-50"
+          >
+            {{ 'ADMIN.COLLECTIONS.SAVE_DRAFT' | translate }}</button><button
+            type="submit"
+            [disabled]="saving() || uploading()"
+            class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {{ 'ADMIN.COLLECTIONS.SAVE_PUBLISH' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</section>
+<p-dialog
+  [visible]="picker()"
+  (visibleChange)="picker.set($event)"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+  [header]="'ADMIN.COLLECTIONS.ADD_PRODUCTS' | translate"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  styleClass="w-[calc(100vw-2rem)]! max-w-3xl! max-h-[90dvh]!"
+>
+  @if (picker()) {
+    <app-form-fields [fields]="pickerFields" [columns]="1" size="sm" />
+    @if (candidates.error()) {
+      <div role="alert" class="p-4 text-sm text-red-800">
+        <p>{{ 'ADMIN.CATALOG.REQUEST_ERROR' | translate }}</p>
+        <button type="button" (click)="candidates.reload()" class="min-h-11 underline">
+          {{ 'ADMIN.CATALOG.RETRY' | translate }}
+        </button>
+      </div>
+    }
+    <ul class="mt-4 divide-y divide-[#e4e3e7]" [attr.aria-busy]="candidates.isLoading()">
+      @for (product of candidateRows(); track product.id) {
+        <li class="flex items-center gap-3 py-3">
+          <app-image-placeholder
+            class="w-10 shrink-0"
+            [image]="{ url: product.imageUrl, alt: label(product.name) }"
+          /><span class="min-w-0 flex-1 text-sm wrap-anywhere">{{ label(product.name) }}</span
+          ><button
+            type="button"
+            (click)="addProduct(product)"
+            [disabled]="hasProduct(product.id) || productItems().length >= 200"
+            class="min-h-11 rounded border border-[#e4e3e7] px-4 text-sm text-[#811a3d] disabled:opacity-40"
+          >
+            {{
+              (hasProduct(product.id) ? 'ADMIN.COLLECTIONS.ADDED' : 'ADMIN.COLLECTIONS.ADD')
+                | translate
+            }}
+          </button>
+        </li>
+      } @empty {
+        <li class="p-6 text-center text-sm text-[#777583]">
+          {{
+            (candidates.isLoading() ? 'ADMIN.CATALOG.LOADING' : 'ADMIN.CATALOG.NO_MATCH')
+              | translate
+          }}
+        </li>
+      }
+    </ul>
+    <app-pagination
+      [page]="productQuery().page"
+      [pageSize]="productQuery().size"
+      [totalItems]="candidateTotal()"
+      [loading]="candidates.isLoading()"
+      (pageChange)="changePage($event)"
+    />
+  }
+</p-dialog>
+
+<p-dialog
+  [visible]="library() !== null"
+  (visibleChange)="!$event && library.set(null)"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+  [header]="'ADMIN.COLLECTIONS.MEDIA_LIBRARY' | translate"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  styleClass="w-[calc(100vw-2rem)]! max-w-3xl! max-h-[90dvh]!"
+>
+  @if (library()) {
+    <p class="mb-4 text-xs text-[#777583]">{{ 'ADMIN.COLLECTIONS.LIBRARY_HINT' | translate }}</p>
+    @if (libraryImages.isLoading()) {
+      <p role="status">{{ 'ADMIN.CATALOG.LOADING' | translate }}</p>
+    } @else if (libraryImages.error()) {
+      <div role="alert">
+        <p>{{ 'ADMIN.CATALOG.REQUEST_ERROR' | translate }}</p>
+        <button type="button" (click)="libraryImages.reload()" class="min-h-11 underline">
+          {{ 'ADMIN.CATALOG.RETRY' | translate }}
+        </button>
+      </div>
+    } @else if (libraryImages.hasValue()) {
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        @for (url of libraryImages.value(); track url) {
+          <button
+            type="button"
+            (click)="chooseMedia(url)"
+            [attr.aria-label]="'ADMIN.COLLECTIONS.USE_IMAGE' | translate"
+            class="overflow-hidden rounded border border-[#e4e3e7] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+          >
+            <app-image-placeholder [image]="{ url, alt: previewName() }" />
+          </button>
+        } @empty {
+          <p class="col-span-full p-6 text-center text-sm text-[#777583]">
+            {{ 'ADMIN.COLLECTIONS.LIBRARY_EMPTY' | translate }}
+          </p>
+        }
+      </div>
+    }
+    <div class="mt-4 flex justify-between gap-3">
+      <button
+        type="button"
+        (click)="libraryPage.update(previousPage)"
+        [disabled]="libraryPage() === 0 || libraryImages.isLoading()"
+        class="min-h-11 rounded border border-[#e4e3e7] px-4 disabled:opacity-40"
+      >
+        {{ 'ADMIN.COLLECTIONS.PREVIOUS' | translate }}</button><button
+        type="button"
+        (click)="libraryPage.update(nextPage)"
+        [disabled]="
+          !libraryImages.hasValue() ||
+          libraryImages.value().length < 24 ||
+          libraryImages.isLoading()
+        "
+        class="min-h-11 rounded border border-[#e4e3e7] px-4 disabled:opacity-40"
+      >
+        {{ 'ADMIN.COLLECTIONS.NEXT' | translate }}
+      </button>
+    </div>
+  }
+</p-dialog>

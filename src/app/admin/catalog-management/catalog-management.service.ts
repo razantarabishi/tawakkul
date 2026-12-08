@@ -1,6 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
-import { CategoryInput, CollectionInput, parseCatalog } from './catalog-management.model';
+import {
+  CategoryInput,
+  CollectionInput,
+  CollectionEditorInput,
+  parseCollectionEditor,
+  parseCatalog,
+} from './catalog-management.model';
 
 export class CatalogError extends Error {
   constructor(readonly key: string) {
@@ -10,6 +16,26 @@ export class CatalogError extends Error {
 @Injectable()
 export class CatalogManagementService {
   private readonly client = inject(SupabaseService).client;
+  async editor(id: string | null, signal: AbortSignal) {
+    return parseCollectionEditor(
+      await this.request('get_admin_collection_editor', { p_id: id }, signal),
+    );
+  }
+  async saveEditor(
+    id: string,
+    expected: string | null,
+    membership: string,
+    value: CollectionEditorInput,
+  ) {
+    return parseCollectionEditor(
+      await this.request('save_admin_collection_editor', {
+        p_id: id,
+        p_expected: expected,
+        p_membership: membership,
+        p_value: value,
+      }),
+    );
+  }
   async load(signal: AbortSignal) {
     return parseCatalog(await this.request('get_admin_catalog_management', {}, signal));
   }

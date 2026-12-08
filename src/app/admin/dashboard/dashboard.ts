@@ -6,17 +6,20 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HighchartsChartComponent, providePartialHighcharts } from 'highcharts-angular';
 import type { Options } from 'highcharts';
 import { TableModule } from 'primeng/table';
+import { FormControl } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormFields } from '../../shared/components/form-fields/form-fields';
+import { FormField } from '../../shared/components/form-fields/form-field';
 import { LanguageService } from '../../shared/services/language.service';
 import { DashboardService } from './dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [TranslatePipe, RouterLink, HighchartsChartComponent, TableModule],
+  imports: [TranslatePipe, HighchartsChartComponent, TableModule, FormFields],
   providers: [
     DashboardService,
     providePartialHighcharts({ modules: () => [import('highcharts/esm/modules/accessibility')] }),
@@ -30,6 +33,20 @@ export class Dashboard {
   private readonly service = inject(DashboardService);
   protected readonly days = signal(30);
   protected readonly periods = [7, 30, 90];
+  protected readonly periodControl = new FormControl('30', { nonNullable: true });
+  protected readonly periodFields = computed<readonly FormField[]>(() => [
+    {
+      kind: 'select',
+      id: 'dashboard-period',
+      labelKey: 'ADMIN.ANALYTICS.PERIOD',
+      control: this.periodControl,
+      options: this.periods.map((value) => ({
+        value: String(value),
+        label: 'ADMIN.ANALYTICS.DAYS',
+        params: { days: this.language.formatInteger(value) },
+      })),
+    },
+  ]);
   protected readonly compare = signal(true);
   protected readonly content = resource({
     params: () => this.days(),
@@ -123,11 +140,11 @@ export class Dashboard {
       ],
     };
   });
-  protected selectPeriod(event: Event): void {
-    if (event.target instanceof HTMLSelectElement) {
-      const days = Number(event.target.value);
+  constructor() {
+    this.periodControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      const days = Number(value);
       if (this.periods.includes(days)) this.days.set(days);
-    }
+    });
   }
   protected formatDate(value: string): string {
     return new Intl.DateTimeFormat(this.language.language(), {

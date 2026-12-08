@@ -28,6 +28,10 @@ export interface CatalogProduct {
   readonly available: boolean;
 }
 export interface CatalogPage {
+  readonly editorial: string;
+  readonly campaignImages: readonly string[];
+  readonly seoTitle: string;
+  readonly seoDescription: string;
   readonly eyebrow: string;
   readonly title: string;
   readonly description: string;
@@ -108,6 +112,17 @@ export function parseCatalogPage(value: unknown): CatalogPage {
   if (!Number.isInteger(total) || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 48)
     throw new Error('Invalid catalog pagination.');
   return {
+    editorial: row['editorial'] === undefined ? '' : text(row['editorial']),
+    campaignImages:
+      row['campaign_images'] === undefined
+        ? []
+        : array(row['campaign_images']).map((value) => {
+            const result = url(value);
+            if (!result) throw new Error('Invalid campaign image');
+            return result;
+          }),
+    seoTitle: row['seo_title'] === undefined ? '' : text(row['seo_title']),
+    seoDescription: row['seo_description'] === undefined ? '' : text(row['seo_description']),
     eyebrow: text(row['eyebrow']),
     title: text(row['title']),
     description: text(row['description']),

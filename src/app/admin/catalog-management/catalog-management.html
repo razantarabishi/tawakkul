@@ -2,10 +2,18 @@
   <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div class="min-w-0">
       <h1 id="catalog-title" tabindex="-1" class="text-2xl font-semibold">
-        {{ 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS' | translate }}
+        {{
+          (tab() === 'collections'
+            ? 'ADMIN.CATALOG.COLLECTIONS'
+            : 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS'
+          ) | translate
+        }}
       </h1>
       <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[#777583]">
-        {{ 'ADMIN.CATALOG.INTRO' | translate }}
+        {{
+          (tab() === 'collections' ? 'ADMIN.CATALOG.COLLECTION_INTRO' : 'ADMIN.CATALOG.INTRO')
+            | translate
+        }}
       </p>
     </div>
     <button
@@ -154,11 +162,25 @@
       }
     </ul>
   } @else {
-    <h2 class="text-lg font-semibold">{{ 'ADMIN.CATALOG.COLLECTIONS' | translate }}</h2>
-    <p class="mt-2 mb-5 text-sm leading-relaxed text-[#777583]">
-      {{ 'ADMIN.CATALOG.COLLECTION_INTRO' | translate }}
-    </p>
-    <app-form-fields class="mb-6 max-w-2xl" [fields]="filterFields" />
+    <div class="mb-5 flex flex-wrap items-center gap-3">
+      <app-form-fields class="w-full max-w-72" [fields]="filterFields" [columns]="1" size="sm" />
+      <div
+        class="inline-flex gap-1 rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-1"
+        role="group"
+        [attr.aria-label]="'ADMIN.CATALOG.STATUS' | translate"
+      >
+        @for (item of ['all', 'published', 'draft']; track item) {
+          <button
+            type="button"
+            (click)="status.setValue(item)"
+            [attr.aria-pressed]="status.value === item"
+            class="min-h-9 rounded px-3 text-xs text-[#777583] aria-pressed:bg-white aria-pressed:text-[#141416] aria-pressed:shadow-sm"
+          >
+            {{ 'ADMIN.CATALOG.' + item.toUpperCase() | translate }}
+          </button>
+        }
+      </div>
+    </div>
     <div class="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
       @for (collection of collections(); track collection.id) {
         <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
@@ -180,6 +202,17 @@
             <div
               class="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent"
             ></div>
+            @if (collection.featured) {
+              <span class="absolute start-3 top-3 rounded bg-white px-2 py-1 text-xs text-[#811a3d]"
+                ><i class="pi pi-star me-1" aria-hidden="true"></i
+                >{{ 'ADMIN.COLLECTIONS.FEATURED_BADGE' | translate }}</span
+              >
+            }
+            @if (!collection.imageUrl) {
+              <span class="absolute inset-x-0 top-1/3 text-center text-xs text-[#777583]">{{
+                'ADMIN.COLLECTIONS.NO_COVER' | translate
+              }}</span>
+            }
             <div class="absolute inset-x-0 bottom-0 p-4 text-white">
               <h3 class="text-lg font-semibold wrap-anywhere">{{ label(collection.name) }}</h3>
               <p class="mt-1 text-xs">
@@ -187,7 +220,11 @@
                   'ADMIN.CATALOG.PRODUCT_COUNT'
                     | translate: { count: language.formatInteger(collection.productCount) }
                 }}
-                · {{ 'ADMIN.CATALOG.MANUAL' | translate }}
+                ·
+                {{
+                  (collection.automatic ? 'ADMIN.COLLECTIONS.AUTOMATIC' : 'ADMIN.CATALOG.MANUAL')
+                    | translate
+                }}
               </p>
             </div>
           </button>
@@ -201,6 +238,12 @@
                   | translate
               }}</span
             >
+            @if (collection.updatedAt) {
+              <span class="text-xs text-[#777583]"
+                >{{ 'ADMIN.COLLECTIONS.UPDATED' | translate }}
+                {{ date(collection.updatedAt) }}</span
+              >
+            }
             <button
               type="button"
               (click)="editCollection(collection)"
@@ -243,13 +286,6 @@
   @if (editor() === 'category') {
     <app-category-editor
       [category]="editingCategory()"
-      (busy)="dialogBusy.set($event)"
-      (saved)="saved()"
-    />
-  }
-  @if (editor() === 'collection') {
-    <app-collection-editor
-      [collection]="editingCollection()"
       (busy)="dialogBusy.set($event)"
       (saved)="saved()"
     />

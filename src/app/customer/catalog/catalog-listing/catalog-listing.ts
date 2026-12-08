@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  DestroyRef,
   Component,
   ElementRef,
   computed,
@@ -12,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DrawerModule } from 'primeng/drawer';
@@ -58,6 +60,8 @@ export class CatalogListing {
   protected readonly language = inject(LanguageService);
   private readonly service = inject(CatalogService);
   private readonly document = inject(DOCUMENT);
+  private readonly title = inject(Title);
+  private readonly meta = inject(Meta);
   private readonly filterTrigger = viewChild<ElementRef<HTMLButtonElement>>('filterTrigger');
   private previewTrigger: HTMLElement | null = null;
   protected readonly drawerAttributes = {
@@ -126,6 +130,23 @@ export class CatalogListing {
   );
 
   constructor() {
+    const originalTitle = this.title.getTitle();
+    const originalDescription = this.meta.getTag('name="description"')?.content;
+    effect(() => {
+      const page = this.content();
+      this.title.setTitle(page?.seoTitle || originalTitle);
+      if (page?.seoDescription)
+        this.meta.updateTag({ name: 'description', content: page.seoDescription });
+      else if (originalDescription !== undefined)
+        this.meta.updateTag({ name: 'description', content: originalDescription });
+      else this.meta.removeTag('name="description"');
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.title.setTitle(originalTitle);
+      if (originalDescription !== undefined)
+        this.meta.updateTag({ name: 'description', content: originalDescription });
+      else this.meta.removeTag('name="description"');
+    });
     effect(() => {
       const slug = this.config().slug;
       untracked(() => {

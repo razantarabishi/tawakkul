@@ -11,6 +11,25 @@ export class AdminMediaError extends Error {
 export class AdminMedia {
   private readonly client = inject(SupabaseService).client;
   private readonly auth = inject(AuthService);
+  async list(offset: number, signal: AbortSignal): Promise<readonly string[]> {
+    const user = this.auth.user();
+    if (!user) throw new AdminMediaError('ACCESS_ERROR');
+    const { data, error } = await this.client.storage
+      .from('product-media')
+      .list(
+        user.id,
+        { limit: 24, offset, sortBy: { column: 'created_at', order: 'desc' } },
+        { signal },
+      );
+    if (error) throw new AdminMediaError('UPLOAD_ERROR');
+    return (data ?? [])
+      .filter((file) => file.id && /^[a-f0-9-]{36}\.(jpg|png|webp)$/.test(file.name))
+      .map(
+        (file) =>
+          this.client.storage.from('product-media').getPublicUrl(user.id + '/' + file.name).data
+            .publicUrl,
+      );
+  }
 
   async upload(file: File): Promise<string> {
     const extensions: Readonly<Record<string, string>> = {

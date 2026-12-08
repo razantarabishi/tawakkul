@@ -34,18 +34,41 @@ second form model. Use `form.getRawValue()` when submitting.
 
 Supported `kind` values:
 
-| Kind       | Control                       | Configuration                                                                                        |
-| ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `input`    | `FormControl<string>`         | `type`: text, email, tel, password, url, search, date, time, datetime-local; autocomplete; maxLength |
-| `textarea` | `FormControl<string>`         | rows, maxLength                                                                                      |
-| `select`   | `FormControl<string>`         | options, filter, loading; uses PrimeNG Select                                                        |
-| `number`   | `FormControl<number \| null>` | min, max, step; an empty numeric input is null                                                       |
-| `checkbox` | `FormControl<boolean>`        | boolean value, requiredTrue validation                                                               |
+| Kind             | Control                        | Configuration                                                                                        |
+| ---------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `input`          | `FormControl<string>`          | `type`: text, email, tel, password, url, search, date, time, datetime-local; autocomplete; maxLength |
+| `textarea`       | `FormControl<string>`          | rows, maxLength                                                                                      |
+| `select`         | `FormControl<string>`          | options, filter, loading; uses PrimeNG Select                                                        |
+| `number`         | `FormControl<number \| null>`  | min, max, step; an empty numeric input is null                                                       |
+| `checkbox`       | `FormControl<boolean>`         | boolean value, requiredTrue validation                                                               |
+| `checkbox-group` | `FormControl<string[]>`        | options share the same array control; unavailable options remain disabled                            |
+| `file`           | `FormControl<readonly File[]>` | accept, multiple; the renderer emits picked files through the control and clears the native input    |
 
 Select options use unique string `value`s and a `label` containing a translation
 key or server-localized text. Options refresh when the field configuration changes;
 translation keys refresh with the selected language. Selects do not enable clearing,
 so they keep string values rather than introducing null into non-nullable controls.
+Option `params` supports translated interpolation, for example a localized day count.
+
+Use `size="sm"`, `size="md"` (default), or `size="lg"` on the renderer. Individual
+fields may override this with their own `size`. The feature controls the component's
+width through its Tailwind container; control height and typography remain centralized.
+Use `hideLabel: true` for table cells or compact filters: the accessible label remains.
+Text fields can supply a PrimeIcon class through `icon`.
+
+File controls are transient picker state, not image URLs or backend payloads. Subscribe
+to their values in the feature to perform an upload; disable the control while busy,
+then reset it to an empty array without emitting another upload. The shared renderer
+never writes a file value into the native input.
+
+## Shared pagination
+
+`Pagination` in `../pagination/pagination` is independent of tables and data services.
+Pass a one-based `page`, `pageSize`, `totalItems`, optional `pageSizeOptions`, and `loading`.
+Its `pageChange` output returns `{ page, pageSize }`. The consuming component owns the
+query, fetches data, and resets page to 1 when filters change. Keep the last known total
+while loading a different page. Currently Products uses this component; other screens
+can adopt the same API without importing Admin code.
 
 All fields accept a unique page-wide `id`, `labelKey`, optional `hintKey`, `errorKey`,
 `errorKeys` (validator-name to translation-key mapping), `optional`, `fullWidth`, and
