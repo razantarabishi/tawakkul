@@ -40,7 +40,9 @@ export class AdminLayout {
   protected readonly pageTitle = computed(() =>
     this.currentUrl().startsWith('/admin/products')
       ? 'ADMIN.PRODUCT_EDITOR.PRODUCTS'
-      : 'ADMIN.DASHBOARD',
+      : this.currentUrl().startsWith('/admin/categories-collections')
+        ? 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS'
+        : 'ADMIN.DASHBOARD',
   );
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   protected restoreMenuFocus(): void {

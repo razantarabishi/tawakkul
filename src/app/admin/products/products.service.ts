@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { AuthService } from '../../core/services/auth';
+import { AdminMedia, AdminMediaError } from '../shared/services/admin-media';
 import { SupabaseService } from '../../core/services/supabase';
 import {
   AdminProduct,
@@ -17,7 +17,7 @@ export class ProductError extends Error {
 @Injectable()
 export class ProductsService {
   private readonly client = inject(SupabaseService).client;
-  private readonly auth = inject(AuthService);
+  private readonly media = inject(AdminMedia);
 
   async options(signal: AbortSignal) {
     return parseOptions(await this.request('get_admin_product_options', {}, signal));
@@ -51,28 +51,11 @@ export class ProductsService {
     );
   }
   async upload(file: File): Promise<string> {
-    const extensions: Readonly<Record<string, string>> = {
-      'image/jpeg': 'jpg',
-      'image/png': 'png',
-      'image/webp': 'webp',
-    };
-    const extension = extensions[file.type];
-    if (!extension || file.size === 0 || file.size > 5 * 1024 * 1024)
-      throw new ProductError('UPLOAD_INVALID');
     try {
-      const bitmap = await createImageBitmap(file);
-      bitmap.close();
-    } catch {
-      throw new ProductError('UPLOAD_INVALID');
+      return await this.media.upload(file);
+    } catch (error) {
+      throw new ProductError(error instanceof AdminMediaError ? error.key : 'UPLOAD_ERROR');
     }
-    const user = this.auth.user();
-    if (!user) throw new ProductError('ACCESS_ERROR');
-    const path = user.id + '/' + crypto.randomUUID() + '.' + extension;
-    const { error } = await this.client.storage
-      .from('product-media')
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (error) throw new ProductError('UPLOAD_ERROR');
-    return this.client.storage.from('product-media').getPublicUrl(path).data.publicUrl;
   }
   private async request(
     name: string,

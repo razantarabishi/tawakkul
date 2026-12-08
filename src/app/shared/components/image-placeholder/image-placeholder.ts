@@ -7,6 +7,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   host: { class: 'block min-w-0' },
 })
 export class ImagePlaceholder {
-  readonly shape = input<'portrait' | 'editorial' | 'hero'>('portrait');
+  readonly shape = input<'portrait' | 'editorial' | 'hero' | 'landscape'>('portrait');
   readonly image = input<{ readonly url: string | null; readonly alt: string }>();
 }

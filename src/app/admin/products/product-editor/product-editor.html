@@ -266,9 +266,16 @@
                   type="checkbox"
                   [checked]="form.controls.collections.value.includes(collection.id)"
                   (change)="toggleCollection(collection.id, $event)"
-                  [disabled]="saving() || !collection.active"
+                  [disabled]="saving()"
                   class="size-5 shrink-0 accent-[#811a3d]"
-                /><span>{{ label(collection.name) }}</span></label
+                /><span
+                  >{{ label(collection.name) }}
+                  @if (!collection.active) {
+                    <span class="ms-2 text-xs text-[#777583]"
+                      >({{ 'ADMIN.CATALOG.DRAFT' | translate }})</span
+                    >
+                  }
+                </span></label
               >
             } @empty {
               <p class="text-xs text-[#777583]">

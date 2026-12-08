@@ -1,0 +1,39 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="save()"
+  class="space-y-6"
+  [attr.aria-busy]="saving() || uploading()"
+>
+  <app-form-fields [fields]="fields()" />
+  <app-admin-image-upload
+    [control]="form.controls.imageUrl"
+    fieldId="collection-upload"
+    labelKey="ADMIN.CATALOG.COVER_IMAGE"
+    [disabled]="saving()"
+    (busy)="uploadBusy($event)"
+  />
+  <div class="rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-4 text-sm leading-relaxed">
+    <p>{{ 'ADMIN.CATALOG.MEMBERSHIP_HINT' | translate }}</p>
+    @if (!saving()) {
+      <a
+        routerLink="/admin/products"
+        class="mt-2 inline-flex min-h-11 items-center text-[#811a3d] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+        >{{ 'ADMIN.CATALOG.MANAGE_PRODUCTS' | translate }}</a
+      >
+    }
+  </div>
+  @if (error()) {
+    <p role="alert" class="rounded-md bg-red-50 p-3 text-sm text-red-800">
+      {{ error() | translate }}
+    </p>
+  }
+  <div class="flex flex-wrap justify-end gap-3 border-t border-[#e4e3e7] pt-4">
+    <button
+      type="submit"
+      [disabled]="saving() || uploading()"
+      class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+    >
+      {{ (saving() ? 'ADMIN.CATALOG.SAVING' : 'ADMIN.CATALOG.SAVE_COLLECTION') | translate }}
+    </button>
+  </div>
+</form>

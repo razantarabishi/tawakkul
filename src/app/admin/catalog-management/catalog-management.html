@@ -1,0 +1,257 @@
+<section aria-labelledby="catalog-title" class="min-w-0">
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0">
+      <h1 id="catalog-title" tabindex="-1" class="text-2xl font-semibold">
+        {{ 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS' | translate }}
+      </h1>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[#777583]">
+        {{ 'ADMIN.CATALOG.INTRO' | translate }}
+      </p>
+    </div>
+    <button
+      type="button"
+      [disabled]="!data() || content.isLoading() || pending()"
+      (click)="tab() === 'categories' ? editCategory(null) : editCollection(null)"
+      class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i
+      >{{
+        (tab() === 'categories' ? 'ADMIN.CATALOG.ADD_CATEGORY' : 'ADMIN.CATALOG.CREATE_COLLECTION')
+          | translate
+      }}
+    </button>
+  </div>
+  <nav
+    [attr.aria-label]="'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS' | translate"
+    class="mb-7 flex gap-2 border-b border-[#e4e3e7]"
+  >
+    @for (item of ['categories', 'collections']; track item) {
+      <a
+        routerLink="/admin/categories-collections"
+        [queryParams]="{ tab: item }"
+        queryParamsHandling="merge"
+        [attr.aria-current]="tab() === item ? 'page' : null"
+        class="inline-flex min-h-12 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#811a3d] aria-[current=page]:border-[#811a3d] aria-[current=page]:text-[#811a3d]"
+      >
+        <i
+          class="pi"
+          [class.pi-th-large]="item === 'categories'"
+          [class.pi-clone]="item === 'collections'"
+          aria-hidden="true"
+        ></i
+        >{{ 'ADMIN.CATALOG.' + item.toUpperCase() | translate }}
+      </a>
+    }
+  </nav>
+  @if (content.isLoading() && !data()) {
+    <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-8 text-sm text-[#777583]">
+      <i class="pi pi-spin pi-spinner me-2" aria-hidden="true"></i
+      >{{ 'ADMIN.CATALOG.LOADING' | translate }}
+    </p>
+  } @else if (content.error()) {
+    <div role="alert" class="rounded-lg border border-red-200 bg-white p-6 text-sm text-red-800">
+      <p>{{ loadError() | translate }}</p>
+      <button
+        type="button"
+        (click)="content.reload()"
+        class="mt-3 min-h-11 rounded-md border border-red-200 px-4 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      >
+        {{ 'ADMIN.CATALOG.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (tab() === 'categories') {
+    <h2 class="text-lg font-semibold">{{ 'ADMIN.CATALOG.CATEGORIES' | translate }}</h2>
+    <p class="mt-2 mb-5 text-sm leading-relaxed text-[#777583]">
+      {{ 'ADMIN.CATALOG.CATEGORY_INTRO' | translate }}
+    </p>
+    <ul
+      class="overflow-hidden rounded-lg border border-[#e4e3e7] bg-white"
+      [attr.aria-busy]="pending()"
+    >
+      @for (
+        category of data()?.categories ?? [];
+        track category.id;
+        let first = $first;
+        let last = $last
+      ) {
+        <li
+          class="flex flex-wrap items-center gap-3 border-b border-[#e4e3e7] p-4 last:border-0 sm:gap-4 sm:p-5"
+        >
+          <div class="flex shrink-0 flex-col">
+            <button
+              type="button"
+              (click)="move(category, -1)"
+              [disabled]="first || pending()"
+              [attr.aria-label]="'ADMIN.CATALOG.MOVE_UP' | translate: { name: category.name }"
+              class="grid size-11 place-items-center rounded hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-30"
+            >
+              <i class="pi pi-arrow-up" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              (click)="move(category, 1)"
+              [disabled]="last || pending()"
+              [attr.aria-label]="'ADMIN.CATALOG.MOVE_DOWN' | translate: { name: category.name }"
+              class="grid size-11 place-items-center rounded hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-30"
+            >
+              <i class="pi pi-arrow-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <app-image-placeholder
+            class="w-12 shrink-0 overflow-hidden rounded-md"
+            [image]="{ url: category.imageUrl, alt: category.name }"
+          />
+          <div class="min-w-0 flex-1 basis-36">
+            <button
+              type="button"
+              (click)="editCategory(category)"
+              [disabled]="pending()"
+              class="min-h-11 text-start text-sm font-semibold wrap-anywhere hover:text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            >
+              {{ category.name }}
+            </button>
+            <p class="text-xs text-[#777583] wrap-anywhere">
+              <span dir="ltr">/{{ category.slug }}</span>
+              @if (category.description) {
+                <span> · {{ category.description }}</span>
+              }
+            </p>
+          </div>
+          <div class="ms-auto flex flex-wrap items-center justify-end gap-3 text-xs">
+            <span>{{
+              'ADMIN.CATALOG.PRODUCT_COUNT'
+                | translate: { count: language.formatInteger(category.productCount) }
+            }}</span>
+            <button
+              type="button"
+              [disabled]="pending()"
+              (click)="toggleVisibility(category)"
+              [attr.aria-label]="
+                (category.active ? 'ADMIN.CATALOG.HIDE_CATEGORY' : 'ADMIN.CATALOG.SHOW_CATEGORY')
+                  | translate: { name: category.name }
+              "
+              class="min-h-11 rounded-full border border-[#e4e3e7] px-3 focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+              [class.text-emerald-700]="category.active"
+              [class.text-[#777583]]="!category.active"
+            >
+              {{ (category.active ? 'ADMIN.CATALOG.VISIBLE' : 'ADMIN.CATALOG.HIDDEN') | translate }}
+            </button>
+            <button
+              type="button"
+              (click)="editCategory(category)"
+              [disabled]="pending()"
+              [attr.aria-label]="'ADMIN.CATALOG.EDIT_NAMED' | translate: { name: category.name }"
+              class="grid size-11 place-items-center rounded hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            >
+              <i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="p-10 text-center text-sm text-[#777583]">
+          {{ 'ADMIN.CATALOG.EMPTY_CATEGORIES' | translate }}
+        </li>
+      }
+    </ul>
+  } @else {
+    <h2 class="text-lg font-semibold">{{ 'ADMIN.CATALOG.COLLECTIONS' | translate }}</h2>
+    <p class="mt-2 mb-5 text-sm leading-relaxed text-[#777583]">
+      {{ 'ADMIN.CATALOG.COLLECTION_INTRO' | translate }}
+    </p>
+    <app-form-fields class="mb-6 max-w-2xl" [fields]="filterFields" />
+    <div class="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      @for (collection of collections(); track collection.id) {
+        <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+          <button
+            type="button"
+            (click)="editCollection(collection)"
+            class="group relative block w-full overflow-hidden text-start focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#811a3d]"
+            [attr.aria-label]="
+              'ADMIN.CATALOG.EDIT_NAMED' | translate: { name: label(collection.name) }
+            "
+          >
+            <app-image-placeholder
+              shape="landscape"
+              [image]="{
+                url: collection.imageUrl,
+                alt: label(collection.imageAlt) || label(collection.name),
+              }"
+            />
+            <div
+              class="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent"
+            ></div>
+            <div class="absolute inset-x-0 bottom-0 p-4 text-white">
+              <h3 class="text-lg font-semibold wrap-anywhere">{{ label(collection.name) }}</h3>
+              <p class="mt-1 text-xs">
+                {{
+                  'ADMIN.CATALOG.PRODUCT_COUNT'
+                    | translate: { count: language.formatInteger(collection.productCount) }
+                }}
+                · {{ 'ADMIN.CATALOG.MANUAL' | translate }}
+              </p>
+            </div>
+          </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <span
+              class="rounded-full bg-[#f7f7f9] px-3 py-1 text-xs"
+              [class.text-emerald-700]="collection.published"
+              [class.text-[#777583]]="!collection.published"
+              >{{
+                (collection.published ? 'ADMIN.CATALOG.PUBLISHED' : 'ADMIN.CATALOG.DRAFT')
+                  | translate
+              }}</span
+            >
+            <button
+              type="button"
+              (click)="editCollection(collection)"
+              class="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            >
+              {{ 'ADMIN.CATALOG.EDIT' | translate }}<i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <p
+          class="col-span-full rounded-lg border border-[#e4e3e7] bg-white p-10 text-center text-sm text-[#777583]"
+        >
+          {{
+            (data()?.collections?.length
+              ? 'ADMIN.CATALOG.NO_MATCH'
+              : 'ADMIN.CATALOG.EMPTY_COLLECTIONS'
+            ) | translate
+          }}
+        </p>
+      }
+    </div>
+  }
+</section>
+<p-dialog
+  (onHide)="restoreEditorFocus()"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  [visible]="editor() !== null"
+  (visibleChange)="!$event && closeEditor()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closeOnEscape]="!dialogBusy()"
+  [closable]="!dialogBusy()"
+  appendTo="body"
+  styleClass="w-[calc(100vw-2rem)]! max-w-3xl! max-h-[90dvh]!"
+  [header]="editorTitle() | translate"
+>
+  @if (editor() === 'category') {
+    <app-category-editor
+      [category]="editingCategory()"
+      (busy)="dialogBusy.set($event)"
+      (saved)="saved()"
+    />
+  }
+  @if (editor() === 'collection') {
+    <app-collection-editor
+      [collection]="editingCollection()"
+      (busy)="dialogBusy.set($event)"
+      (saved)="saved()"
+    />
+  }
+</p-dialog>

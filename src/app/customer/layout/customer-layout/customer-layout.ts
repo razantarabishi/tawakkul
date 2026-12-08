@@ -21,19 +21,11 @@ import { SUPPORT_PAGES } from '../../support/support-pages';
 import { AuthService } from '../../../core/services/auth';
 import { LanguageService } from '../../../shared/services/language.service';
 import { CatalogService } from '../../catalog/catalog.service';
-import { WOMEN_COLLECTION_PAGES } from '../../catalog/catalog-pages';
 
 const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS', route: '/new-arrivals' };
 const KIDS = { label: 'NAVBAR.KIDS', route: '/kids' };
 const OUR_STORY = { label: 'NAVBAR.OUR_STORY', route: '/our-story' };
 const SIZE_GUIDE = SUPPORT_PAGES.size;
-const WOMEN_LINKS: readonly NavbarLink[] = [
-  { label: 'NAVBAR.SHOP_ALL', route: '/shop' },
-  ...WOMEN_COLLECTION_PAGES.map((page) => ({
-    label: page.labelKey,
-    route: '/collections/' + page.slug,
-  })),
-];
 
 @Component({
   selector: 'app-customer-layout',
@@ -52,7 +44,17 @@ export class CustomerLayout {
   });
   private readonly shoppingBag = viewChild.required(ShoppingBag);
   private readonly searchOverlay = viewChild.required(SearchOverlay);
-  protected readonly searchCollections = WOMEN_LINKS.slice(1, 5);
+  private readonly collections = resource({
+    params: () => this.language.language(),
+    loader: ({ params, abortSignal }) => this.catalogService.collections(params, abortSignal),
+  });
+  private readonly womenLinks = computed<readonly NavbarLink[]>(() => [
+    { label: 'NAVBAR.SHOP_ALL', route: '/shop' },
+    ...(this.collections.hasValue() ? (this.collections.value()?.collections ?? []) : [])
+      .filter((collection) => collection.route.startsWith('/collections/'))
+      .map((collection) => ({ label: collection.title, route: collection.route })),
+  ]);
+  protected readonly searchCollections = computed(() => this.womenLinks().slice(1, 5));
 
   protected readonly brand = {
     nameKey: 'COMMON.BRAND_NAME',
@@ -61,12 +63,12 @@ export class CustomerLayout {
     home: '/',
   };
 
-  protected readonly navigation: readonly (NavbarLink | NavbarGroup)[] = [
+  protected readonly navigation = computed<readonly (NavbarLink | NavbarGroup)[]>(() => [
     NEW_ARRIVALS,
     {
       label: 'NAVBAR.WOMEN',
       sections: [
-        { label: 'NAVBAR.WOMEN', links: WOMEN_LINKS },
+        { label: 'NAVBAR.WOMEN', links: this.womenLinks() },
         {
           label: 'NAVBAR.DISCOVER',
           links: [
@@ -80,7 +82,7 @@ export class CustomerLayout {
     },
     KIDS,
     OUR_STORY,
-  ];
+  ]);
 
   protected readonly actions = computed<readonly NavbarAction[]>(() => [
     {
@@ -110,7 +112,12 @@ export class CustomerLayout {
   ]);
 
   protected readonly website = { label: 'tawakkulmodest.com', url: 'https://tawakkulmodest.com/' };
-  protected readonly shopLinks: readonly FooterLink[] = [NEW_ARRIVALS, ...WOMEN_LINKS, KIDS];
+  protected readonly shopLinks = computed<readonly FooterLink[]>(() => [
+    NEW_ARRIVALS,
+    ...this.womenLinks(),
+    { label: 'NAVBAR.ALL_COLLECTIONS', route: '/collections' },
+    KIDS,
+  ]);
   protected readonly mobileSupportLinks: readonly NavbarLink[] = [
     SUPPORT_PAGES.contact,
     SUPPORT_PAGES.faq,

@@ -4,9 +4,11 @@
   [class]="
     shape() === 'hero'
       ? 'aspect-[4/5] md:aspect-auto md:min-h-[48rem]'
-      : shape() === 'editorial'
-        ? 'aspect-[3/4]'
-        : 'aspect-[4/5]'
+      : shape() === 'landscape'
+        ? 'aspect-[8/5]'
+        : shape() === 'editorial'
+          ? 'aspect-[3/4]'
+          : 'aspect-[4/5]'
   "
 >
   @if (image(); as media) {

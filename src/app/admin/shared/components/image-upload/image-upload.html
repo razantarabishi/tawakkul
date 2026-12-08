@@ -1,0 +1,55 @@
+<div class="space-y-3" [attr.aria-busy]="uploading()">
+  <label [for]="fieldId()" class="block text-xs font-semibold tracking-[0.12em] uppercase"
+    >{{ labelKey() | translate }}
+    <span class="font-normal tracking-normal normal-case"
+      >({{ 'FORM.OPTIONAL' | translate }})</span
+    ></label
+  >
+  @if (imageUrl()) {
+    <img
+      [src]="imageUrl()"
+      [alt]="'ADMIN.CATALOG.IMAGE_PREVIEW' | translate"
+      class="aspect-[8/5] w-full max-w-sm rounded-md border border-[#e4e3e7] object-cover"
+    />
+  }
+  <div class="flex flex-wrap items-center gap-3">
+    <label
+      class="relative inline-flex min-h-11 items-center gap-2 rounded-md border border-dashed border-[#811a3d] px-4 text-sm text-[#811a3d] focus-within:outline-2 focus-within:outline-[#811a3d] has-disabled:opacity-50"
+    >
+      <i
+        class="pi"
+        [class.pi-upload]="!uploading()"
+        [class.pi-spinner]="uploading()"
+        [class.pi-spin]="uploading()"
+        aria-hidden="true"
+      ></i>
+      {{ (uploading() ? 'ADMIN.CATALOG.UPLOADING' : 'ADMIN.CATALOG.UPLOAD_IMAGE') | translate }}
+      <input
+        [id]="fieldId()"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="upload($event)"
+        [disabled]="disabled() || uploading()"
+        [attr.aria-label]="labelKey() | translate"
+        [attr.aria-describedby]="fieldId() + '-hint'"
+        class="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-wait"
+      />
+    </label>
+    @if (imageUrl()) {
+      <button
+        type="button"
+        (click)="remove()"
+        [disabled]="disabled() || uploading()"
+        class="min-h-11 rounded-md px-3 text-sm text-[#811a3d] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      >
+        {{ 'ADMIN.CATALOG.REMOVE_IMAGE' | translate }}
+      </button>
+    }
+  </div>
+  <p [id]="fieldId() + '-hint'" class="text-xs leading-relaxed text-[#777583]">
+    {{ 'ADMIN.CATALOG.UPLOAD_HINT' | translate }}
+  </p>
+  @if (error()) {
+    <p role="alert" class="text-sm text-red-800">{{ error() | translate }}</p>
+  }
+</div>

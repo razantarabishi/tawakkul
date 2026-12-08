@@ -7,7 +7,7 @@
   <app-navbar
     class="sticky top-0 z-30 block"
     [brand]="brand"
-    [links]="navigation"
+    [links]="navigation()"
     [actions]="actions()"
     [promos]="navigationPromos.hasValue() ? navigationPromos.value() : []"
     [mobileSupportLinks]="mobileSupportLinks"
@@ -22,7 +22,7 @@
     tagline="FOOTER.TAGLINE"
     supportingLine="FOOTER.SUPPORTING_LINE"
     [website]="website"
-    [shopLinks]="shopLinks"
+    [shopLinks]="shopLinks()"
     [careLinks]="careLinks()"
     [aboutLinks]="aboutLinks"
     [legalLinks]="legalLinks"
@@ -31,4 +31,4 @@
 </div>
 
 <app-shopping-bag />
-<app-search-overlay [collections]="searchCollections" />
+<app-search-overlay [collections]="searchCollections()" />

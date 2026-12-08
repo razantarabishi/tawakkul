@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { managerCanActivateChild } from '../core/guards/manager-guard';
+import { AdminMedia } from './shared/services/admin-media';
 
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
+    providers: [AdminMedia],
     canActivateChild: [managerCanActivateChild],
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
@@ -19,6 +21,11 @@ export const ADMIN_ROUTES: Routes = [
       {
         path: 'products',
         loadChildren: () => import('./products/products.routes').then((m) => m.PRODUCT_ROUTES),
+      },
+      {
+        path: 'categories-collections',
+        loadComponent: () =>
+          import('./catalog-management/catalog-management').then((m) => m.CatalogManagement),
       },
       { path: '**', redirectTo: 'dashboard' },
     ],
