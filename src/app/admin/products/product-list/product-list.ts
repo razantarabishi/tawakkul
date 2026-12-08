@@ -6,10 +6,11 @@ import {
   inject,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableModule } from 'primeng/table';
 import { FormFields } from '../../../shared/components/form-fields/form-fields';
@@ -31,7 +32,14 @@ import { LocalizedText } from '../product.model';
 export class ProductList {
   protected readonly language = inject(LanguageService);
   private readonly service = inject(ProductsService);
-  protected readonly search = new FormControl('', { nonNullable: true });
+  private readonly route = inject(ActivatedRoute);
+  private readonly routeParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+  private readonly initialSearch = (this.route.snapshot.queryParamMap.get('q') ?? '')
+    .trim()
+    .slice(0, 120);
+  protected readonly search = new FormControl(this.initialSearch, { nonNullable: true });
   protected readonly status = new FormControl('all', { nonNullable: true });
   protected readonly searchFields: readonly FormField[] = [
     {
@@ -59,7 +67,12 @@ export class ProductList {
       })),
     },
   ];
-  protected readonly query = signal({ search: '', status: 'all', page: 1, size: 10 });
+  protected readonly query = signal({
+    search: this.initialSearch,
+    status: 'all',
+    page: 1,
+    size: 10,
+  });
   protected readonly content = resource({
     params: () => this.query(),
     loader: ({ params, abortSignal }) =>
@@ -69,6 +82,16 @@ export class ProductList {
   protected readonly rows = computed(() => this.data()?.items ?? []);
   protected readonly totalItems = signal(0);
   constructor() {
+    effect(() => {
+      const search = (this.routeParams().get('q') ?? '').trim().slice(0, 120);
+      untracked(() => {
+        if (search !== this.search.value) {
+          this.search.setValue(search, { emitEvent: false });
+          this.status.setValue('all', { emitEvent: false });
+          this.query.update((q) => ({ ...q, search, status: 'all', page: 1 }));
+        }
+      });
+    });
     effect(() => {
       if (this.content.hasValue()) this.totalItems.set(this.content.value().total);
     });

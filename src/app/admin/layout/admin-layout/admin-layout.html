@@ -1,4 +1,5 @@
 <div
+  [dir]="language.direction()"
   class="min-h-screen bg-[#f7f7f9] font-['Be_Vietnam_Pro',sans-serif] text-[#141416]"
   [class]="sidebarCollapsed() ? 'lg:ps-18' : 'lg:ps-62'"
 >
@@ -13,13 +14,13 @@
     />
   </aside>
   <header
-    class="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-[#e4e3e7] bg-white px-4 py-3 lg:px-6"
+    class="sticky top-0 z-40 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-[#e4e3e7] bg-white px-3 py-2 shadow-sm sm:gap-4 lg:px-5"
   >
-    <div class="flex items-center gap-3">
+    <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
       <button
         #menuButton
         type="button"
-        class="flex size-11 items-center justify-center rounded border border-[#e4e3e7] lg:hidden"
+        class="grid size-11 shrink-0 place-items-center rounded-md border border-[#e4e3e7] focus-visible:outline-2 focus-visible:outline-[#811a3d] lg:hidden"
         [attr.aria-label]="'ADMIN.MENU' | translate"
         [attr.aria-expanded]="menuOpen()"
         aria-controls="admin-mobile-drawer"
@@ -28,69 +29,138 @@
       >
         <i class="pi pi-bars" aria-hidden="true"></i>
       </button>
-      @if (collectionArea()) {
-        <nav
-          class="flex flex-wrap items-center gap-2 text-xs text-[#777583]"
-          [attr.aria-label]="'CATALOG.BREADCRUMB' | translate"
-        >
-          <a routerLink="/admin/dashboard" class="min-h-11 content-center hover:text-[#811a3d]">{{
-            'COMMON.HOME' | translate
-          }}</a><i class="pi pi-angle-right rtl:rotate-180" aria-hidden="true"></i>
-          @if (collectionEditorPage()) {
-            <a
-              routerLink="/admin/categories-collections"
-              [queryParams]="{ tab: 'collections' }"
-              class="min-h-11 content-center hover:text-[#811a3d]"
-              >{{ 'ADMIN.CATALOG.COLLECTIONS' | translate }}</a><i
-              class="pi pi-angle-right rtl:rotate-180"
-              aria-hidden="true"
-            ></i
-            ><span aria-current="page" class="font-medium text-[#141416]">{{
-              collectionEditorLabel() | translate
-            }}</span>
-          } @else {
-            <span aria-current="page" class="font-medium text-[#141416]">{{
-              'ADMIN.CATALOG.COLLECTIONS' | translate
-            }}</span>
+      <nav class="min-w-0" [attr.aria-label]="'CATALOG.BREADCRUMB' | translate">
+        <ol class="flex min-w-0 items-center gap-2 text-xs">
+          @for (crumb of breadcrumbs(); track crumb.key; let last = $last) {
+            <li
+              class="min-w-0 items-center gap-2"
+              [class]="last ? 'flex' : 'hidden shrink-0 sm:flex'"
+            >
+              @if (crumb.route) {
+                <a
+                  [routerLink]="crumb.route"
+                  [queryParams]="crumb.queryParams"
+                  class="inline-flex min-h-11 items-center whitespace-nowrap text-[#777583] hover:text-[#811a3d] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+                  >{{ crumb.key | translate }}</a
+                >
+              } @else {
+                <span aria-current="page" class="block truncate font-medium text-[#141416]">{{
+                  crumb.key | translate
+                }}</span>
+              }
+              @if (!last) {
+                <i
+                  class="pi pi-angle-right text-[10px] text-[#aaa6af] rtl:rotate-180"
+                  aria-hidden="true"
+                ></i>
+              }
+            </li>
           }
-        </nav>
-      } @else {
-        <span class="text-sm font-medium">{{ pageTitle() | translate }}</span>
-      }
+        </ol>
+      </nav>
     </div>
-    <div class="flex flex-wrap items-center gap-3 text-xs">
+    <div class="flex shrink-0 items-center gap-1.5 text-xs sm:gap-3">
+      <form
+        [formGroup]="searchForm"
+        role="search"
+        [attr.aria-label]="'ADMIN.HEADER.SEARCH' | translate"
+        (ngSubmit)="searchProducts()"
+        class="hidden w-56 md:block xl:w-72"
+      >
+        <app-form-fields #headerSearch [fields]="searchFields" [columns]="1" size="sm" />
+      </form>
       <button
         type="button"
         (click)="toggleLanguage()"
         [disabled]="languageBusy()"
         [attr.aria-busy]="languageBusy()"
         [attr.aria-label]="'ADMIN.SWITCH_LANGUAGE_LABEL' | translate"
+        [title]="'ADMIN.SWITCH_LANGUAGE_LABEL' | translate"
         [attr.lang]="language.language() === 'en' ? 'ar' : 'en'"
-        class="flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] px-3 hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+        class="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
       >
-        <i class="pi pi-globe" aria-hidden="true"></i>
-        {{ 'ADMIN.SWITCH_LANGUAGE' | translate }}
+        <i class="pi pi-globe text-sm" aria-hidden="true"></i
+        ><span class="hidden 2xl:inline">{{ 'ADMIN.SWITCH_LANGUAGE' | translate }}</span>
       </button>
       <a
         routerLink="/"
-        class="rounded-md border border-[#e4e3e7] px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-        >{{ 'ADMIN.VIEW_STORE' | translate }}
-        <i class="pi pi-external-link ms-1" aria-hidden="true"></i
-      ></a>
-      <div class="hidden max-w-52 sm:block">
-        <p class="truncate">{{ auth.user()?.email }}</p>
+        [attr.aria-label]="'ADMIN.VIEW_STORE' | translate"
+        [title]="'ADMIN.VIEW_STORE' | translate"
+        class="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-[#e4e3e7] px-3 font-medium hover:bg-[#faf9fb] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      >
+        <span class="hidden lg:inline">{{ 'ADMIN.VIEW_STORE' | translate }}</span><i
+          class="pi pi-external-link"
+          aria-hidden="true"
+        ></i>
+      </a>
+      <button
+        type="button"
+        [cdkMenuTriggerFor]="accountPanel"
+        [cdkMenuPosition]="accountPositions"
+        [attr.aria-label]="'ADMIN.HEADER.ACCOUNT_MENU' | translate"
+        class="flex min-h-11 min-w-11 items-center gap-2 rounded-md px-1.5 text-start hover:bg-[#faf9fb] focus-visible:outline-2 focus-visible:outline-[#811a3d] sm:px-2"
+      >
+        <span
+          class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8f0f4] text-[11px] font-semibold text-[#811a3d]"
+          aria-hidden="true"
+        >
+          @if (initials()) {
+            {{ initials() }}
+          } @else {
+            <i class="pi pi-user"></i>
+          }
+        </span>
+        <span class="hidden min-w-0 xl:block"
+          ><span class="block max-w-44 truncate font-semibold">{{
+            accountName() || ('ADMIN.MANAGER' | translate)
+          }}</span
+          ><span class="mt-0.5 block text-[10px] text-[#777583]">{{
+            'ADMIN.MANAGER' | translate
+          }}</span></span
+        >
+        <i
+          class="pi pi-angle-down hidden text-[10px] text-[#777583] sm:block"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </div>
+  </header>
+  <ng-template #accountPanel>
+    <div
+      cdkMenu
+      [dir]="language.direction()"
+      [attr.aria-label]="'ADMIN.HEADER.ACCOUNT_MENU' | translate"
+      class="w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-[#e4e3e7] bg-white p-1.5 text-sm text-[#141416] shadow-lg"
+    >
+      <div class="border-b border-[#e4e3e7] px-3 py-3">
+        <p class="truncate font-semibold">{{ accountName() || ('ADMIN.MANAGER' | translate) }}</p>
+        <p class="mt-1 truncate text-xs text-[#777583]" dir="ltr">{{ auth.user()?.email }}</p>
         <p class="mt-1 text-[10px] text-[#777583]">{{ 'ADMIN.MANAGER' | translate }}</p>
       </div>
       <button
         type="button"
-        (click)="signOut()"
-        [disabled]="busy()"
-        class="min-h-11 rounded-md px-3 text-[#811a3d] hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="languageBusy()"
+        (cdkMenuItemTriggered)="toggleLanguage()"
+        class="mt-1 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start hover:bg-[#f8f0f4] focus-visible:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
       >
-        {{ (busy() ? 'AUTH.SUBMITTING' : 'AUTH.SIGN_OUT') | translate }}
+        <i class="pi pi-globe text-[#777583]" aria-hidden="true"></i
+        >{{ 'ADMIN.SWITCH_LANGUAGE_LABEL' | translate }}
+      </button>
+      <div class="my-1 border-t border-[#e4e3e7]"></div>
+      <button
+        type="button"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="busy()"
+        (cdkMenuItemTriggered)="signOut()"
+        class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-red-700 hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50"
+      >
+        <i class="pi pi-sign-out" aria-hidden="true"></i
+        >{{ (busy() ? 'AUTH.SUBMITTING' : 'AUTH.SIGN_OUT') | translate }}
       </button>
     </div>
-  </header>
+  </ng-template>
+
   <main class="w-full px-2 py-7 sm:px-3 lg:px-5 lg:py-8">
     <router-outlet />
   </main>

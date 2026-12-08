@@ -26,6 +26,7 @@ export interface TextField extends FieldBase {
   readonly autocomplete?: string;
   readonly maxLength?: number;
   readonly icon?: string;
+  readonly endText?: string;
 }
 
 export interface TextareaField extends FieldBase {

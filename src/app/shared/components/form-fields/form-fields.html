@@ -44,8 +44,16 @@
               [attr.aria-describedby]="describedBy(field)"
               [class]="controlSizeClass(field)"
               [class.ps-10]="!!field.icon"
+              [class.pe-20]="!!field.endText"
               class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
             />
+            @if (field.endText) {
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded border border-[#e4e3e7] bg-[#faf9fb] px-1.5 py-0.5 font-mono text-[10px] text-[#777583]"
+                >{{ field.endText }}</span
+              >
+            }
           </div>
         }
         @case ('textarea') {

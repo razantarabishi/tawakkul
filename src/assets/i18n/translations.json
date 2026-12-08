@@ -635,6 +635,10 @@
         "UPLOAD_INVALID": "Choose a valid JPG, PNG or WebP image up to 5 MB.",
         "UPLOAD_ERROR": "Unable to upload the image. Check your connection and media permissions, then try again.",
         "CLOSE": "Close"
+      },
+      "HEADER": {
+        "SEARCH": "Search products…",
+        "ACCOUNT_MENU": "Open account menu"
       }
     },
     "SUPPORT": {
@@ -1583,6 +1587,10 @@
         "UPLOAD_INVALID": "اختاري صورة JPG أو PNG أو WebP صالحة بحجم لا يتجاوز 5 ميغابايت.",
         "UPLOAD_ERROR": "تعذر رفع الصورة. تحققي من الاتصال وصلاحيات الوسائط ثم حاولي مجدداً.",
         "CLOSE": "إغلاق"
+      },
+      "HEADER": {
+        "SEARCH": "البحث عن منتجات…",
+        "ACCOUNT_MENU": "فتح قائمة الحساب"
       }
     },
     "SUPPORT": {
