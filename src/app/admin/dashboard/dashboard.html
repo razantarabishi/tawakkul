@@ -1,4 +1,5 @@
-<section aria-labelledby="dashboard-title" [attr.aria-busy]="content.isLoading()">
+<section [attr.aria-label]="'ADMIN.DASHBOARD' | translate" [attr.aria-busy]="content.isLoading()">
+  <!--
   <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 id="dashboard-title" class="text-2xl font-semibold">
@@ -14,6 +15,7 @@
       ></a>
     </div>
   </div>
+  -->
   @if (content.isLoading()) {
     <p
       role="status"
@@ -35,7 +37,7 @@
     </div>
   }
   @if (data(); as snapshot) {
-    <p class="mb-4 text-xs text-[#777583]">{{ 'ADMIN.ANALYTICS.SNAPSHOT' | translate }}</p>
+    <!-- <p class="mb-4 text-xs text-[#777583]">{{ 'ADMIN.ANALYTICS.SNAPSHOT' | translate }}</p> -->
     <div class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
       @for (metric of metrics(); track metric.key) {
         <article
@@ -67,22 +69,8 @@
               {{ 'ADMIN.ANALYTICS.ACTIVITY_DESCRIPTION' | translate }}
             </p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="flex items-center gap-2 text-xs"
-              ><span>{{ 'ADMIN.ANALYTICS.PERIOD' | translate }}</span
-              ><select
-                (change)="selectPeriod($event)"
-                class="min-h-11 rounded-md border border-[#e4e3e7] bg-white px-2 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-              >
-                @for (period of periods; track period) {
-                  <option [value]="period" [selected]="period === days()">
-                    {{
-                      'ADMIN.ANALYTICS.DAYS' | translate: { days: language.formatInteger(period) }
-                    }}
-                  </option>
-                }
-              </select></label
-            >
+          <div class="flex flex-wrap items-end gap-2">
+            <app-form-fields [fields]="periodFields()" [columns]="1" size="sm" class="w-40" />
             <button
               type="button"
               (click)="compare.set(!compare())"

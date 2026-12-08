@@ -14,29 +14,20 @@
   </div>
   <div class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
     <div class="flex flex-wrap gap-3 border-b border-[#e4e3e7] p-4">
-      <label class="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-[#e4e3e7] px-3"
-        ><i class="pi pi-search text-[#777583]" aria-hidden="true"></i
-        ><input
-          type="search"
-          [formControl]="search"
-          maxlength="120"
-          [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.SEARCH' | translate"
-          [placeholder]="'ADMIN.PRODUCT_EDITOR.SEARCH' | translate"
-          class="min-h-11 w-full min-w-40 bg-transparent text-sm outline-none focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-      /></label>
-      <label class="flex items-center gap-2 text-sm"
-        ><span>{{ 'ADMIN.PRODUCT_EDITOR.STATUS' | translate }}</span
-        ><select
-          (change)="changeStatus($event)"
-          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-        >
-          @for (status of ['all', 'published', 'draft']; track status) {
-            <option [value]="status" [selected]="status === query().status">
-              {{ 'ADMIN.PRODUCT_EDITOR.' + status.toUpperCase() | translate }}
-            </option>
-          }
-        </select></label
-      >
+      <app-form-fields
+        [fields]="searchFields"
+        [columns]="1"
+        size="sm"
+        class="w-full min-w-0 sm:flex-1"
+      />
+      <div class="flex items-center gap-2 text-sm">
+        <span>{{ 'ADMIN.PRODUCT_EDITOR.STATUS' | translate }}</span><app-form-fields
+          [fields]="statusFields"
+          [columns]="1"
+          size="sm"
+          class="w-40"
+        />
+      </div>
     </div>
     @if (content.error()) {
       <div role="alert" class="p-6 text-sm text-red-800">
@@ -53,14 +44,6 @@
       <p-table
         [value]="rows()"
         dataKey="id"
-        [lazy]="true"
-        (onLazyLoad)="changePage($event)"
-        [paginator]="true"
-        [rows]="query().size"
-        [first]="(query().page - 1) * query().size"
-        [totalRecords]="data()?.total ?? 0"
-        [rowsPerPageOptions]="[10, 20, 50]"
-        [paginatorLocale]="language.language()"
         [loading]="content.isLoading()"
         [scrollable]="true"
         size="small"
@@ -146,6 +129,13 @@
           </tr></ng-template
         >
       </p-table>
+      <app-pagination
+        [page]="query().page"
+        [pageSize]="query().size"
+        [totalItems]="totalItems()"
+        [loading]="content.isLoading()"
+        (pageChange)="changePage($event)"
+      />
     }
   </div>
 </section>

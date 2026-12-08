@@ -13,7 +13,8 @@
       "SIZE_GUIDE": "Size Guide",
       "SHIPPING_AND_RETURNS": "Shipping & Returns",
       "SIGN_IN": "Sign in",
-      "WISHLIST": "Wishlist"
+      "WISHLIST": "Wishlist",
+      "NAVIGATING": "Opening page…"
     },
     "FORM": {
       "OPTIONAL": "Optional",
@@ -730,6 +731,13 @@
       "PRODUCTS_EMPTY": "Our signature pieces will appear here soon.",
       "EXPLORE_STORY": "Explore our story",
       "NO_BOUNDARIES": "Modesty has no boundaries"
+    },
+    "PAGINATION": {
+      "NAVIGATION": "Page navigation",
+      "FIRST": "First page",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page",
+      "LAST": "Last page"
     }
   },
   "ar": {
@@ -746,7 +754,8 @@
       "SIZE_GUIDE": "دليل المقاسات",
       "SHIPPING_AND_RETURNS": "الشحن والإرجاع",
       "SIGN_IN": "تسجيل الدخول",
-      "WISHLIST": "قائمة الأمنيات"
+      "WISHLIST": "قائمة الأمنيات",
+      "NAVIGATING": "جارٍ فتح الصفحة…"
     },
     "FORM": {
       "OPTIONAL": "اختياري",
@@ -1463,6 +1472,13 @@
       "PRODUCTS_EMPTY": "ستظهر قطعنا المميزة هنا قريبًا.",
       "EXPLORE_STORY": "اكتشفي قصتنا",
       "NO_BOUNDARIES": "الاحتشام بلا حدود"
+    },
+    "PAGINATION": {
+      "NAVIGATION": "التنقّل بين الصفحات",
+      "FIRST": "الصفحة الأولى",
+      "PREVIOUS": "الصفحة السابقة",
+      "NEXT": "الصفحة التالية",
+      "LAST": "الصفحة الأخيرة"
     }
   }
 }

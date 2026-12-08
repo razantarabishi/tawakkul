@@ -2,15 +2,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   resource,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+import { TableModule } from 'primeng/table';
+import { FormFields } from '../../../shared/components/form-fields/form-fields';
+import { FormField } from '../../../shared/components/form-fields/form-field';
+import { Pagination, PaginationChange } from '../../../shared/components/pagination/pagination';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { LanguageService } from '../../../shared/services/language.service';
 import { ImagePlaceholder } from '../../../shared/components/image-placeholder/image-placeholder';
@@ -19,7 +23,7 @@ import { LocalizedText } from '../product.model';
 
 @Component({
   selector: 'app-product-list',
-  imports: [TranslatePipe, RouterLink, ReactiveFormsModule, TableModule, ImagePlaceholder],
+  imports: [TranslatePipe, RouterLink, FormFields, Pagination, TableModule, ImagePlaceholder],
   providers: [ProductsService],
   templateUrl: './product-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +32,33 @@ export class ProductList {
   protected readonly language = inject(LanguageService);
   private readonly service = inject(ProductsService);
   protected readonly search = new FormControl('', { nonNullable: true });
+  protected readonly status = new FormControl('all', { nonNullable: true });
+  protected readonly searchFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'products-search',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.SEARCH',
+      placeholderKey: 'ADMIN.PRODUCT_EDITOR.SEARCH',
+      control: this.search,
+      type: 'search',
+      maxLength: 120,
+      hideLabel: true,
+      icon: 'pi-search',
+    },
+  ];
+  protected readonly statusFields: readonly FormField[] = [
+    {
+      kind: 'select',
+      id: 'products-status',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.STATUS',
+      control: this.status,
+      hideLabel: true,
+      options: ['all', 'published', 'draft'].map((value) => ({
+        value,
+        label: 'ADMIN.PRODUCT_EDITOR.' + value.toUpperCase(),
+      })),
+    },
+  ];
   protected readonly query = signal({ search: '', status: 'all', page: 1, size: 10 });
   protected readonly content = resource({
     params: () => this.query(),
@@ -36,26 +67,25 @@ export class ProductList {
   });
   protected readonly data = computed(() => (this.content.hasValue() ? this.content.value() : null));
   protected readonly rows = computed(() => this.data()?.items ?? []);
+  protected readonly totalItems = signal(0);
   constructor() {
+    effect(() => {
+      if (this.content.hasValue()) this.totalItems.set(this.content.value().total);
+    });
     this.search.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((search) =>
         this.query.update((q) => ({ ...q, search: search.trim().slice(0, 120), page: 1 })),
       );
+    this.status.valueChanges.pipe(takeUntilDestroyed()).subscribe((status) => {
+      if (['all', 'published', 'draft'].includes(status))
+        this.query.update((q) => ({ ...q, status, page: 1 }));
+    });
   }
-  protected changeStatus(event: Event): void {
-    if (
-      event.target instanceof HTMLSelectElement &&
-      ['all', 'published', 'draft'].includes(event.target.value)
-    ) {
-      const status = event.target.value;
-      this.query.update((q) => ({ ...q, status, page: 1 }));
-    }
-  }
-  protected changePage(event: TableLazyLoadEvent): void {
-    const size = event.rows ?? 10;
+  protected changePage(event: PaginationChange): void {
+    const size = event.pageSize;
     if (![10, 20, 50].includes(size)) return;
-    const page = Math.floor((event.first ?? 0) / size) + 1;
+    const page = event.page;
     this.query.update((q) => (q.page === page && q.size === size ? q : { ...q, page, size }));
   }
   protected label(value: LocalizedText): string {

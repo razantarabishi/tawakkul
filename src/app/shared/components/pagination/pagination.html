@@ -1,0 +1,23 @@
+<nav
+  [attr.aria-label]="'PAGINATION.NAVIGATION' | translate"
+  [attr.aria-busy]="loading()"
+  [attr.inert]="loading() ? '' : null"
+  [class.opacity-60]="loading()"
+  class="min-w-0 border-t border-[#e4e3e7]"
+>
+  <p-paginator
+    [first]="first()"
+    [rows]="pageSize()"
+    [totalRecords]="totalItems()"
+    [rowsPerPageOptions]="sizes()"
+    [pageLinkSize]="3"
+    [locale]="language.language()"
+    (onPageChange)="change($event)"
+    [pt]="{
+      first: { 'aria-label': 'PAGINATION.FIRST' | translate },
+      prev: { 'aria-label': 'PAGINATION.PREVIOUS' | translate },
+      next: { 'aria-label': 'PAGINATION.NEXT' | translate },
+      last: { 'aria-label': 'PAGINATION.LAST' | translate },
+    }"
+  />
+</nav>

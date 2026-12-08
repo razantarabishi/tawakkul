@@ -10,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FormArray,
   FormBuilder,
@@ -69,6 +69,7 @@ function imageGroup(value?: ProductImage) {
     enabled: new FormControl(value?.enabled ?? true, { nonNullable: true }),
   });
 }
+type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled';
 @Component({
   selector: 'app-product-editor',
   imports: [TranslatePipe, RouterLink, ReactiveFormsModule, FormFields, TableModule],
@@ -116,6 +117,23 @@ export class ProductEditor {
   protected readonly saved = signal<AdminProduct | null>(null);
   protected readonly saving = signal(false);
   protected readonly uploading = signal(false);
+  private readonly uploadControl = new FormControl<readonly File[]>([], { nonNullable: true });
+  protected readonly uploadFields = computed<readonly FormField[]>(() => [
+    {
+      kind: 'file',
+      id: 'product-upload',
+      labelKey:
+        'ADMIN.PRODUCT_EDITOR.' +
+        (this.saving() ? 'SAVING' : this.uploading() ? 'UPLOADING' : 'UPLOAD'),
+      control: this.uploadControl,
+      accept: 'image/jpeg,image/png,image/webp',
+      multiple: true,
+    },
+  ]);
+  private readonly variantFieldCache = new WeakMap<
+    ReturnType<typeof variantGroup>,
+    Readonly<Record<VariantFieldKey, readonly FormField[]>>
+  >();
   protected readonly errorKey = signal('');
   private readonly generalFieldsView = viewChild(FormFields);
   protected readonly state = resource({
@@ -224,7 +242,118 @@ export class ProductEditor {
       fullWidth: true,
     },
   ];
+  protected readonly collectionFields = computed<readonly FormField[]>(() => [
+    {
+      kind: 'checkbox-group',
+      id: 'product-collections',
+      labelKey: 'ADMIN.PRODUCT_EDITOR.COLLECTIONS',
+      hideLabel: true,
+      control: this.form.controls.collections,
+      options: (this.options()?.collections ?? []).map((collection) => ({
+        value: collection.id,
+        label: this.label(collection.name),
+        disabled: !collection.active,
+      })),
+    },
+  ]);
+
+  protected variantFields(
+    variant: ReturnType<typeof variantGroup>,
+    key: VariantFieldKey,
+  ): readonly FormField[] {
+    let fields = this.variantFieldCache.get(variant);
+    if (!fields) {
+      const id = variant.controls.id.value;
+      fields = {
+        sku: [
+          {
+            kind: 'input',
+            id: 'variant-sku-' + id,
+            labelKey: 'ADMIN.PRODUCT_EDITOR.SKU',
+            control: variant.controls.sku,
+            maxLength: 100,
+            direction: 'ltr',
+            hideLabel: true,
+          },
+        ],
+        color: [
+          {
+            kind: 'select',
+            id: 'variant-color-' + id,
+            labelKey: 'ADMIN.PRODUCT_EDITOR.COLOR',
+            control: variant.controls.colorId,
+            hideLabel: true,
+            options: [
+              { value: '', label: 'ADMIN.PRODUCT_EDITOR.NONE' },
+              ...(this.options()?.colors ?? []).map((option) => ({
+                value: option.id,
+                label: option.label,
+                disabled: !option.active,
+              })),
+            ],
+          },
+        ],
+        size: [
+          {
+            kind: 'select',
+            id: 'variant-size-' + id,
+            labelKey: 'ADMIN.PRODUCT_EDITOR.SIZE',
+            control: variant.controls.sizeId,
+            hideLabel: true,
+            options: [
+              { value: '', label: 'ADMIN.PRODUCT_EDITOR.NONE' },
+              ...(this.options()?.sizes ?? []).map((option) => ({
+                value: option.id,
+                label: option.label,
+                disabled: !option.active,
+              })),
+            ],
+          },
+        ],
+        price: [
+          {
+            kind: 'number',
+            id: 'variant-price-' + id,
+            labelKey: 'ADMIN.PRODUCT_EDITOR.PRICE',
+            control: variant.controls.price,
+            min: 0,
+            max: 9999999999.99,
+            step: 0.01,
+            direction: 'ltr',
+            hideLabel: true,
+          },
+        ],
+        inStock: [
+          {
+            kind: 'checkbox',
+            id: 'variant-stock-' + id,
+            labelKey: 'ADMIN.PRODUCT_EDITOR.IN_STOCK',
+            control: variant.controls.inStock,
+            hideLabel: true,
+          },
+        ],
+        enabled: [
+          {
+            kind: 'checkbox',
+            id: 'variant-enabled-' + id,
+            labelKey: 'ADMIN.PRODUCT_EDITOR.ENABLED',
+            control: variant.controls.enabled,
+            hideLabel: true,
+          },
+        ],
+      };
+      this.variantFieldCache.set(variant, fields);
+    }
+    return fields[key];
+  }
   constructor() {
+    this.uploadControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((files) => {
+      if (files.length) void this.upload(files);
+    });
+    effect(() => {
+      if (this.saving() || this.uploading()) this.uploadControl.disable({ emitEvent: false });
+      else this.uploadControl.enable({ emitEvent: false });
+    });
     effect(() => {
       if (this.state.hasValue()) {
         const value = this.state.value();
@@ -336,29 +465,11 @@ export class ProductEditor {
     this.form.controls.imageUrl.setValue(url);
     this.form.markAsDirty();
   }
-  protected toggleCollection(id: string, event: Event): void {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    const current = this.form.controls.collections.value;
-    this.form.controls.collections.setValue(
-      event.target.checked
-        ? [...new Set([...current, id])]
-        : current.filter((value) => value !== id),
-    );
-    this.form.markAsDirty();
-  }
-  protected async upload(event: Event): Promise<void> {
-    if (
-      !(event.target instanceof HTMLInputElement) ||
-      !event.target.files ||
-      this.uploading() ||
-      this.saving()
-    )
-      return;
-    const input = event.target;
-    const files = Array.from(input.files ?? []);
+  private async upload(files: readonly File[]): Promise<void> {
+    if (this.uploading() || this.saving()) return;
     if (files.length + this.images.length > 12) {
       this.errorKey.set('IMAGE_LIMIT');
-      input.value = '';
+      this.uploadControl.setValue([], { emitEvent: false });
       return;
     }
     this.uploading.set(true);
@@ -380,8 +491,8 @@ export class ProductEditor {
     } catch (error) {
       this.errorKey.set(error instanceof ProductError ? error.key : 'UPLOAD_ERROR');
     } finally {
+      this.uploadControl.setValue([], { emitEvent: false });
       this.uploading.set(false);
-      input.value = '';
     }
   }
   protected async save(publish: boolean): Promise<void> {

@@ -1,5 +1,7 @@
 import { FormControl } from '@angular/forms';
 
+export type FormFieldSize = 'sm' | 'md' | 'lg';
+
 interface FieldBase {
   /** Must be unique within the page; used by labels, help text and errors. */
   readonly id: string;
@@ -10,6 +12,8 @@ interface FieldBase {
   readonly optional?: boolean;
   readonly fullWidth?: boolean;
   readonly direction?: 'ltr' | 'rtl';
+  readonly size?: FormFieldSize;
+  readonly hideLabel?: boolean;
 }
 
 export interface TextField extends FieldBase {
@@ -21,6 +25,7 @@ export interface TextField extends FieldBase {
   readonly placeholderKey?: string;
   readonly autocomplete?: string;
   readonly maxLength?: number;
+  readonly icon?: string;
 }
 
 export interface TextareaField extends FieldBase {
@@ -37,6 +42,7 @@ export interface SelectFieldOption {
   /** A translation key, or already-localized text supplied by a data service. */
   readonly label: string;
   readonly disabled?: boolean;
+  readonly params?: Readonly<Record<string, string | number>>;
 }
 
 export interface SelectField extends FieldBase {
@@ -63,4 +69,24 @@ export interface CheckboxField extends FieldBase {
   readonly control: FormControl<boolean>;
 }
 
-export type FormField = TextField | TextareaField | SelectField | NumberField | CheckboxField;
+export interface CheckboxGroupField extends FieldBase {
+  readonly kind: 'checkbox-group';
+  readonly control: FormControl<string[]>;
+  readonly options: readonly SelectFieldOption[];
+}
+
+export interface FileField extends FieldBase {
+  readonly kind: 'file';
+  readonly control: FormControl<readonly File[]>;
+  readonly accept?: string;
+  readonly multiple?: boolean;
+}
+
+export type FormField =
+  | TextField
+  | TextareaField
+  | SelectField
+  | NumberField
+  | CheckboxField
+  | CheckboxGroupField
+  | FileField;

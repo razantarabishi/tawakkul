@@ -46,7 +46,7 @@
             <h2 class="mb-6 text-sm font-semibold">
               {{ 'ADMIN.PRODUCT_EDITOR.GENERAL' | translate }}
             </h2>
-            <app-form-fields [fields]="generalFields" />
+            <app-form-fields size="sm" [fields]="generalFields" />
             <button
               type="button"
               (click)="generateSlug()"
@@ -62,19 +62,7 @@
               {{ 'ADMIN.PRODUCT_EDITOR.MEDIA_HINT' | translate }}
             </p>
             <div class="my-5 flex flex-wrap items-center gap-3">
-              <label
-                class="relative flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-dashed border-[#811a3d] px-4 text-sm text-[#811a3d] focus-within:outline-2 focus-within:outline-[#811a3d]"
-                ><i class="pi pi-upload" aria-hidden="true"></i
-                >{{ 'ADMIN.PRODUCT_EDITOR.' + (uploading() ? 'UPLOADING' : 'UPLOAD') | translate
-                }}<input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  (change)="upload($event)"
-                  [disabled]="saving() || uploading()"
-                  class="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-wait"
-                  [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.UPLOAD' | translate"
-              /></label>
+              <app-form-fields [fields]="uploadFields()" [columns]="1" size="sm" />
               <button
                 type="button"
                 (click)="addImage()"
@@ -84,7 +72,7 @@
                 {{ 'ADMIN.PRODUCT_EDITOR.ADD_IMAGE_URL' | translate }}
               </button>
             </div>
-            <app-form-fields [fields]="coverFields" [columns]="1" />
+            <app-form-fields size="sm" [fields]="coverFields" [columns]="1" />
             <div class="mt-5 space-y-4">
               @for (image of images.controls; track image.controls.id.value; let index = $index) {
                 <div class="rounded-md border border-[#e4e3e7] p-4">
@@ -114,7 +102,7 @@
                       </button>
                     </div>
                   </div>
-                  <app-form-fields [fields]="imageFields(image)" />
+                  <app-form-fields size="sm" [fields]="imageFields(image)" />
                 </div>
               }
             </div>
@@ -155,76 +143,46 @@
               <ng-template #body let-variant let-index="rowIndex"
                 ><tr>
                   <td class="min-w-40">
-                    <input
-                      [formControl]="variant.controls.sku"
-                      maxlength="100"
-                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.SKU' | translate"
-                      [attr.aria-invalid]="
-                        variant.controls.sku.touched && variant.controls.sku.invalid
-                      "
-                      class="min-h-11 w-full rounded border border-[#e4e3e7] px-2 text-xs aria-invalid:border-red-600"
-                      dir="ltr"
+                    <app-form-fields
+                      [fields]="variantFields(variant, 'sku')"
+                      [columns]="1"
+                      size="sm"
                     />
                   </td>
-                  <td>
-                    <select
-                      [formControl]="variant.controls.colorId"
-                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.COLOR' | translate"
-                      class="min-h-11 w-full rounded border border-[#e4e3e7] px-2 text-xs"
-                    >
-                      <option value="">{{ 'ADMIN.PRODUCT_EDITOR.NONE' | translate }}</option>
-                      @for (color of options()?.colors ?? []; track color.id) {
-                        <option [value]="color.id" [disabled]="!color.active">
-                          {{ color.label }}
-                        </option>
-                      }
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      [formControl]="variant.controls.sizeId"
-                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.SIZE' | translate"
-                      class="min-h-11 w-full rounded border border-[#e4e3e7] px-2 text-xs"
-                    >
-                      <option value="">{{ 'ADMIN.PRODUCT_EDITOR.NONE' | translate }}</option>
-                      @for (size of options()?.sizes ?? []; track size.id) {
-                        <option [value]="size.id" [disabled]="!size.active">
-                          {{ size.label }}
-                        </option>
-                      }
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      [formControl]="variant.controls.price"
-                      min="0"
-                      step="0.01"
-                      [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.PRICE' | translate"
-                      [attr.aria-invalid]="
-                        variant.controls.price.touched && variant.controls.price.invalid
-                      "
-                      class="min-h-11 w-28 rounded border border-[#e4e3e7] px-2 text-xs aria-invalid:border-red-600"
-                      dir="ltr"
+                  <td class="min-w-28">
+                    <app-form-fields
+                      [fields]="variantFields(variant, 'color')"
+                      [columns]="1"
+                      size="sm"
                     />
                   </td>
-                  <td>
-                    <label class="flex min-h-11 items-center justify-center"
-                      ><input
-                        type="checkbox"
-                        [formControl]="variant.controls.inStock"
-                        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.IN_STOCK' | translate"
-                        class="size-5 accent-[#811a3d]"
-                    /></label>
+                  <td class="min-w-28">
+                    <app-form-fields
+                      [fields]="variantFields(variant, 'size')"
+                      [columns]="1"
+                      size="sm"
+                    />
                   </td>
-                  <td>
-                    <label class="flex min-h-11 items-center justify-center"
-                      ><input
-                        type="checkbox"
-                        [formControl]="variant.controls.enabled"
-                        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.ENABLED' | translate"
-                        class="size-5 accent-[#811a3d]"
-                    /></label>
+                  <td class="min-w-28">
+                    <app-form-fields
+                      [fields]="variantFields(variant, 'price')"
+                      [columns]="1"
+                      size="sm"
+                    />
+                  </td>
+                  <td class="min-w-28">
+                    <app-form-fields
+                      [fields]="variantFields(variant, 'inStock')"
+                      [columns]="1"
+                      size="sm"
+                    />
+                  </td>
+                  <td class="min-w-28">
+                    <app-form-fields
+                      [fields]="variantFields(variant, 'enabled')"
+                      [columns]="1"
+                      size="sm"
+                    />
                   </td>
                   <td>
                     <button
@@ -251,7 +209,7 @@
             <h2 class="mb-5 text-sm font-semibold">
               {{ 'ADMIN.PRODUCT_EDITOR.ORGANIZATION' | translate }}
             </h2>
-            <app-form-fields [fields]="organizationFields()" [columns]="1" />
+            <app-form-fields size="sm" [fields]="organizationFields()" [columns]="1" />
           </article>
           <article class="rounded-lg border border-[#e4e3e7] bg-white p-5">
             <h2 class="text-sm font-semibold">
@@ -260,21 +218,7 @@
             <p class="my-3 text-xs leading-6 text-[#777583]">
               {{ 'ADMIN.PRODUCT_EDITOR.COLLECTION_HINT' | translate }}
             </p>
-            @for (collection of options()?.collections ?? []; track collection.id) {
-              <label class="flex min-h-11 items-center gap-3 py-2 text-sm"
-                ><input
-                  type="checkbox"
-                  [checked]="form.controls.collections.value.includes(collection.id)"
-                  (change)="toggleCollection(collection.id, $event)"
-                  [disabled]="saving() || !collection.active"
-                  class="size-5 shrink-0 accent-[#811a3d]"
-                /><span>{{ label(collection.name) }}</span></label
-              >
-            } @empty {
-              <p class="text-xs text-[#777583]">
-                {{ 'ADMIN.PRODUCT_EDITOR.NO_COLLECTIONS' | translate }}
-              </p>
-            }
+            <app-form-fields [fields]="collectionFields()" [columns]="1" size="sm" />
           </article>
           <article
             class="rounded-lg border border-[#e4e3e7] bg-white p-5 text-xs leading-6 text-[#777583]"

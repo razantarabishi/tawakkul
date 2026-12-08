@@ -1,2 +1,10 @@
 <app-notification-toast />
+@if (router.currentNavigation()) {
+  <div
+    role="status"
+    class="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1 animate-pulse bg-[#811a3d] motion-reduce:animate-none"
+  >
+    <span class="sr-only">{{ 'COMMON.NAVIGATING' | translate }}</span>
+  </div>
+}
 <router-outlet />
