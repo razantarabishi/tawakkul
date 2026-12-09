@@ -25,6 +25,7 @@ import { ProductOptions } from '../../product-details/product-options/product-op
 })
 export class ProductQuickView {
   readonly product = input<CatalogProduct | null>(null);
+  readonly collection = input<'kids' | null>(null);
   readonly closed = output<void>();
   readonly hidden = output<void>();
   private readonly language = inject(LanguageService);

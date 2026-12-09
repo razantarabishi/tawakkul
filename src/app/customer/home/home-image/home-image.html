@@ -7,7 +7,9 @@
         ? 'aspect-[4/3]'
         : shape() === 'hero'
           ? 'aspect-[4/5] lg:aspect-auto lg:min-h-[calc(100svh-4.75rem)]'
-          : 'aspect-[4/5]'
+          : shape() === 'tall'
+            ? 'aspect-[3/4]'
+            : 'aspect-[4/5]'
   "
   [attr.aria-hidden]="media()?.url ? null : 'true'"
 >

@@ -1,3 +1,12 @@
+<ng-template #productBadge>
+  @if (badge(); as label) {
+    <span
+      class="pointer-events-none absolute start-4 top-4 max-w-[75%] bg-white px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase"
+    >
+      {{ label }}
+    </span>
+  }
+</ng-template>
 <div class="relative lg:hidden">
   <div
     #mobileGallery
@@ -24,6 +33,14 @@
             [loading]="index === 0 ? 'eager' : 'lazy'"
             class="absolute inset-0 size-full object-cover"
           />
+          @if (editorial()) {
+            <span class="absolute end-4 bottom-4 grid size-10 place-items-center bg-white/90">
+              <i aria-hidden="true" class="pi pi-expand"></i>
+            </span>
+          }
+        }
+        @if (index === 0 && image.url) {
+          <ng-container *ngTemplateOutlet="productBadge" />
         }
       </button>
     } @empty {
@@ -67,8 +84,8 @@
       "
       class="group relative cursor-zoom-in overflow-hidden bg-[#f7f6f5] focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-default"
       [class.col-span-2]="index === 0"
-      [class.aspect-[4/5]]="index === 0"
-      [class.aspect-[3/4]]="index !== 0"
+      [class.aspect-[4/5]]="index === 0 && !editorial()"
+      [class.aspect-[3/4]]="index !== 0 || editorial()"
     >
       @if (image.url; as url) {
         <img
@@ -77,15 +94,20 @@
           [loading]="index === 0 ? 'eager' : 'lazy'"
           class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
         /><span
-          class="absolute end-4 bottom-4 grid size-10 place-items-center bg-white opacity-0 transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100"
+          class="absolute end-4 bottom-4 grid size-10 place-items-center bg-white/90 transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100"
+          [class.opacity-0]="!editorial()"
           ><i aria-hidden="true" class="pi pi-expand text-lg"></i
         ></span>
       }
       @if (image.caption) {
         <span
-          class="absolute start-4 bottom-4 bg-white/90 px-2 py-1 text-xs opacity-0 transition-opacity group-hover:opacity-100"
+          class="absolute start-4 bottom-4 bg-white/90 px-2 py-1 text-xs transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100"
+          [class.opacity-0]="!editorial()"
           >{{ image.caption }}</span
         >
+      }
+      @if (index === 0 && image.url) {
+        <ng-container *ngTemplateOutlet="productBadge" />
       }
     </button>
   } @empty {
@@ -119,8 +141,8 @@
       tabindex="0"
       role="group"
       [attr.aria-label]="'WOMEN.PRODUCT_IMAGES' | translate"
-      (keydown.arrowright)="step(1)"
-      (keydown.arrowleft)="step(-1)"
+      (keydown.arrowright)="step(language.direction() === 'rtl' ? -1 : 1)"
+      (keydown.arrowleft)="step(language.direction() === 'rtl' ? 1 : -1)"
     >
       @if (image.url; as url) {
         <img [src]="url" [alt]="image.alt || name()" class="max-h-[75dvh] w-full object-contain" />

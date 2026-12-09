@@ -9,7 +9,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../shared/services/language.service';
 import { CatalogService } from '../../catalog/catalog.service';
 import { CatalogProduct } from '../../catalog/catalog';
@@ -17,6 +17,15 @@ import { ProductCard } from '../../catalog/product-card/product-card';
 import { ProductQuickView } from '../../catalog/product-quick-view/product-quick-view';
 import { ProductGallery } from '../product-gallery/product-gallery';
 import { ProductOptions } from '../product-options/product-options';
+import { HomeAnnotatedImage } from '../../home/home-annotated-image/home-annotated-image';
+
+interface ProductInformationRow {
+  readonly id: string;
+  readonly title: string;
+  readonly body: string;
+  readonly link: string | null;
+}
+
 @Component({
   selector: 'app-product-details',
   imports: [
@@ -26,6 +35,7 @@ import { ProductOptions } from '../product-options/product-options';
     ProductQuickView,
     ProductGallery,
     ProductOptions,
+    HomeAnnotatedImage,
   ],
   providers: [CatalogService],
   templateUrl: './product-details.html',
@@ -36,19 +46,69 @@ export class ProductDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(CatalogService);
   private readonly document = inject(DOCUMENT);
+  private readonly translate = inject(TranslateService);
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
+  });
+  private readonly query = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
   });
   protected readonly content = resource({
     params: () => ({ slug: this.params().get('slug') ?? '', language: this.language.language() }),
     loader: ({ params, abortSignal }) =>
       this.service.product(params.slug, params.language, abortSignal),
   });
-  protected readonly information = computed(() =>
-    this.content.hasValue()
-      ? (this.content.value()?.sections.filter((section) => section.kind === 'information') ?? [])
-      : [],
+  protected readonly information = computed(() => {
+    this.language.language();
+    const detail = this.content.hasValue() ? this.content.value() : null;
+    if (!detail) return [];
+    const information = detail.information.map(({ key, body }) => ({
+      id: key,
+      title: this.translate.instant('PRODUCT_INFORMATION.' + key.toUpperCase()),
+      body,
+      link: key === 'fit' ? '/size-guide' : key === 'shipping' ? '/shipping-returns' : null,
+    }));
+    const titles = new Set(information.map(({ title }) => title.trim().toLowerCase()));
+    const existing = detail.sections
+      .filter(
+        (section) =>
+          section.kind === 'information' &&
+          section.body.trim() &&
+          !titles.has(section.title.trim().toLowerCase()),
+      )
+      .map(({ id, title, body }) => ({ id, title, body, link: null }));
+    const rows: ProductInformationRow[] = [...information, ...existing];
+    const shippingTitle = this.translate.instant('PRODUCT_INFORMATION.SHIPPING');
+    if (!rows.some(({ title }) => title.trim().toLowerCase() === shippingTitle.toLowerCase())) {
+      rows.push({
+        id: 'shipping-policy',
+        title: shippingTitle,
+        body: '',
+        link: '/shipping-returns',
+      });
+    }
+    return rows;
+  });
+  protected readonly kidsView = computed(() => {
+    const detail = this.content.hasValue() ? this.content.value() : null;
+    return (
+      detail?.collection?.route === '/kids' ||
+      (!!detail?.kids && this.query().get('collection') === 'kids')
+    );
+  });
+  protected readonly collection = computed(() => {
+    const detail = this.content.hasValue() ? this.content.value() : null;
+    return this.kidsView() && detail?.kids
+      ? { route: '/kids', title: detail.kids.title }
+      : (detail?.collection ?? null);
+  });
+  protected readonly editorial = computed(() =>
+    this.content.hasValue() ? this.content.value()?.editorial : null,
   );
+  protected readonly related = computed(() => {
+    const detail = this.content.hasValue() ? this.content.value() : null;
+    return (this.kidsView() ? detail?.kids?.related : undefined) ?? detail?.related ?? [];
+  });
   protected readonly design = computed(() =>
     this.content.hasValue()
       ? (this.content.value()?.sections.filter((section) => section.kind === 'design') ?? [])

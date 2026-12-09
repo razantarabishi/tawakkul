@@ -77,6 +77,7 @@
         }
         <a
           [routerLink]="['/product', item.slug ?? item.id]"
+          [queryParams]="collection() ? { collection: collection() } : null"
           (click)="closed.emit()"
           class="mt-6 inline-flex min-h-11 items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase hover:text-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
           >{{ 'WOMEN.FULL_DETAILS' | translate

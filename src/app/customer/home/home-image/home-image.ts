@@ -8,7 +8,7 @@ import { HomeMedia } from '../home-content';
   host: { class: 'block min-w-0' },
 })
 export class HomeImage {
-  readonly media = input<HomeMedia>();
-  readonly shape = input<'portrait' | 'square' | 'landscape' | 'hero'>('portrait');
+  readonly media = input<Pick<HomeMedia, 'url' | 'alt'>>();
+  readonly shape = input<'portrait' | 'square' | 'landscape' | 'hero' | 'tall'>('portrait');
   readonly eager = input(false);
 }

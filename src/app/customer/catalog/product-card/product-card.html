@@ -4,6 +4,7 @@
   <div class="relative aspect-[3/4] overflow-hidden bg-[#f7f6f5]">
     <a
       [routerLink]="['/product', product().slug ?? product().id]"
+      [queryParams]="collection() ? { collection: collection() } : null"
       class="absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e]"
       [attr.aria-label]="'CATALOG.VIEW_PRODUCT' | translate: { name: product().name }"
     >
@@ -51,6 +52,7 @@
       >
         <a
           [routerLink]="['/product', product().slug ?? product().id]"
+          [queryParams]="collection() ? { collection: collection() } : null"
           class="text-start uppercase hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-[#801e3e]"
         >
           {{ product().name }}

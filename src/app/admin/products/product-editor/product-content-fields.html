@@ -1,0 +1,84 @@
+<article
+  class="min-w-0 space-y-5 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6"
+  aria-labelledby="product-page-content"
+>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 id="product-page-content" class="text-sm font-semibold">
+        {{ 'ADMIN.PRODUCT_CONTENT.SECTION' | translate }}
+      </h2>
+      <p class="mt-2 text-xs leading-relaxed text-[#777583]">
+        {{ 'ADMIN.PRODUCT_CONTENT.HINT' | translate }}
+      </p>
+    </div>
+    <fieldset
+      class="inline-flex gap-1 rounded-md border border-[#e4e3e7] p-1"
+      [disabled]="saving()"
+    >
+      <legend class="sr-only">{{ 'ADMIN.KIDS_EDITOR.LOCALE' | translate }}</legend>
+      @for (language of languages; track language) {
+        <button
+          type="button"
+          [attr.lang]="language"
+          [attr.aria-pressed]="locale() === language"
+          (click)="locale.set(language)"
+          class="min-h-10 rounded-sm px-3 text-sm aria-pressed:bg-[#f6edf0] aria-pressed:text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+        >
+          {{
+            (language === 'en' ? 'ADMIN.KIDS_EDITOR.ENGLISH' : 'ADMIN.KIDS_EDITOR.ARABIC')
+              | translate
+          }}
+        </button>
+      }
+    </fieldset>
+  </div>
+  <details class="group rounded-md border border-[#e4e3e7]">
+    <summary
+      class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#811a3d] [&::-webkit-details-marker]:hidden"
+    >
+      {{ 'ADMIN.PRODUCT_CONTENT.INFORMATION' | translate }}
+      <i aria-hidden="true" class="pi pi-angle-down group-open:rotate-180"></i>
+    </summary>
+    <div class="border-t border-[#e4e3e7] p-4">
+      <app-form-fields [fields]="information()" size="sm" />
+    </div>
+  </details>
+  <details class="group rounded-md border border-[#e4e3e7]">
+    <summary
+      class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#811a3d] [&::-webkit-details-marker]:hidden"
+    >
+      {{ 'WOMEN.INTENTION' | translate }}
+      <i aria-hidden="true" class="pi pi-angle-down group-open:rotate-180"></i>
+    </summary>
+    <div class="space-y-4 border-t border-[#e4e3e7] p-4">
+      <p class="text-xs leading-relaxed text-[#777583]">
+        {{ 'ADMIN.PRODUCT_CONTENT.DESIGN_HINT' | translate }}
+      </p>
+      <app-form-fields [fields]="editorial()" size="sm" />
+      <div class="grid gap-4 sm:grid-cols-2">
+        @for (image of images(); track image.number) {
+          <div class="min-w-0 space-y-4 rounded-md border border-[#e4e3e7] p-4">
+            <app-admin-image-upload
+              [control]="image.url"
+              [fieldId]="'product-design-image-' + image.number"
+              [labelKey]="image.label"
+              [disabled]="saving()"
+              (busy)="uploadBusy.emit($event)"
+            />
+            @if (image.url.value) {
+              <app-form-fields [fields]="image.alt" [columns]="1" size="sm" />
+              @for (callout of image.callouts; track callout.number) {
+                <fieldset class="min-w-0 border-t border-[#e4e3e7] pt-3">
+                  <legend class="pe-2 text-xs font-semibold">
+                    {{ 'ADMIN.PRODUCT_CONTENT.CALLOUT' | translate: { number: callout.number } }}
+                  </legend>
+                  <app-form-fields [fields]="callout.fields" [columns]="1" size="sm" />
+                </fieldset>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </details>
+</article>

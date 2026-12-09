@@ -12,6 +12,7 @@ import { CatalogProduct } from '../catalog';
 })
 export class ProductCard {
   readonly product = input.required<CatalogProduct>();
+  readonly collection = input<'kids' | null>(null);
   readonly opened = output<CatalogProduct>();
   private readonly language = inject(LanguageService);
   protected readonly price = computed(() =>

@@ -11,6 +11,9 @@ export function adminBreadcrumbs(
   const home: AdminBreadcrumb = { key: 'COMMON.HOME', route: '/admin/dashboard' };
   const section = segments[1];
   const child = segments[2];
+  if (section === 'storefront-content' && child === 'kids') {
+    return [home, { key: 'ADMIN.SIDEBAR.STOREFRONT_CONTENT' }, { key: 'ADMIN.SIDEBAR.KIDS' }];
+  }
   if (section === 'products') {
     const products: AdminBreadcrumb = {
       key: 'ADMIN.PRODUCT_EDITOR.PRODUCTS',

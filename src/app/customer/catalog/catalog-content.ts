@@ -10,6 +10,11 @@ import {
   text,
   url,
 } from './catalog';
+import type { HomeAnnotation, HomeMedia } from '../home/home-content';
+import {
+  PRODUCT_INFORMATION_FIELDS,
+  ProductInformationField,
+} from '../../shared/models/product-information';
 export interface CatalogCollection {
   readonly id: string;
   readonly slug: string;
@@ -60,6 +65,66 @@ export interface ProductDetail {
   readonly images: readonly ProductImage[];
   readonly sections: readonly ProductSection[];
   readonly related: readonly CatalogProduct[];
+  readonly kids: KidsProductContent | null;
+  readonly information: readonly { readonly key: ProductInformationField; readonly body: string }[];
+  readonly editorial: ProductEditorial | null;
+}
+
+interface KidsProductContent {
+  readonly title: string;
+  readonly related: readonly CatalogProduct[];
+}
+
+interface ProductEditorial {
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly body: string;
+  readonly note: string;
+  readonly images: readonly Pick<HomeMedia, 'id' | 'url' | 'alt' | 'annotations'>[];
+}
+
+function parseProductEditorial(value: unknown): ProductEditorial | null {
+  if (value == null) return null;
+  const editorial = record(value);
+  const content = {
+    eyebrow: text(editorial['eyebrow']),
+    title: text(editorial['title']),
+    body: text(editorial['body']),
+    note: text(editorial['note']),
+    images: array(editorial['images']).flatMap((item, index) => {
+      const image = record(item);
+      const imageUrl = url(image['url']);
+      if (!imageUrl) return [];
+      return [
+        {
+          id: String(index),
+          url: imageUrl,
+          alt: text(image['alt']),
+          annotations: array(image['annotations']).flatMap<HomeAnnotation>((item, index) => {
+            const annotation = record(item);
+            const title = text(annotation['title']);
+            const body = text(annotation['body']);
+            if (!title && !body) return [];
+            return [
+              {
+                id: String(index),
+                title,
+                body,
+                position: index === 0 ? 'upper-right' : 'middle-left',
+              },
+            ];
+          }),
+        },
+      ];
+    }),
+  };
+  return content.body.trim() || content.note.trim() || content.images.length ? content : null;
+}
+
+function parseKidsProductContent(value: unknown): KidsProductContent | null {
+  if (value == null) return null;
+  const kids = record(value);
+  return { title: text(kids['title']), related: array(kids['related']).map(parseCatalogProduct) };
 }
 function route(value: unknown): string {
   const result = text(value);
@@ -106,6 +171,7 @@ export function parsePromos(value: unknown): readonly CatalogPromo[] {
 }
 export function parseProductDetail(value: unknown): ProductDetail {
   const data = record(value);
+  const information = data['information'] == null ? {} : record(data['information']);
   const collection = data['collection'] === null ? null : record(data['collection']);
   return {
     product: parseCatalogProduct(data['product']),
@@ -145,5 +211,11 @@ export function parseProductDetail(value: unknown): ProductDetail {
       };
     }),
     related: array(data['related']).map(parseCatalogProduct),
+    kids: parseKidsProductContent(data['kids']),
+    information: PRODUCT_INFORMATION_FIELDS.flatMap((key) => {
+      const body = information[key];
+      return typeof body === 'string' && body.trim() ? [{ key, body }] : [];
+    }),
+    editorial: parseProductEditorial(data['editorial']),
   };
 }

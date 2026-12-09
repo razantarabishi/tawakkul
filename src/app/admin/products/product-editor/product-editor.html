@@ -107,6 +107,13 @@
               }
             </div>
           </article>
+          @if (options()?.pageContent) {
+            <app-product-content-fields
+              [group]="form.controls.content"
+              [saving]="saving()"
+              (uploadBusy)="contentUploadBusy($event)"
+            />
+          }
           <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
             <div class="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
               <div>

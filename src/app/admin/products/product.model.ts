@@ -18,6 +18,7 @@ export interface ProductCollection {
 }
 export interface ProductOptions {
   readonly currency: string | null;
+  readonly pageContent: boolean;
   readonly categories: readonly ProductOption[];
   readonly colors: readonly ProductOption[];
   readonly sizes: readonly ProductOption[];
@@ -49,12 +50,14 @@ export interface ProductInput {
   readonly collections: readonly string[];
   readonly variants: readonly ProductVariant[];
   readonly images: readonly ProductImage[];
+  readonly content?: ProductPageContent;
 }
 export interface AdminProduct extends Omit<ProductInput, 'imageUrl'> {
   readonly id: string;
   readonly imageUrl: string | null;
   readonly published: boolean;
   readonly updatedAt: string;
+  readonly content: ProductPageContent | undefined;
 }
 export interface ProductRow {
   readonly id: string;
@@ -119,6 +122,7 @@ export function parseOptions(value: unknown): ProductOptions {
     });
   return {
     currency: nullable(row['currency']),
+    pageContent: row['pageContent'] === true,
     categories: options(row['categories']),
     colors: options(row['colors']),
     sizes: options(row['sizes']),
@@ -171,6 +175,42 @@ export function parseProduct(value: unknown): AdminProduct {
         enabled: bool(i['enabled']),
       };
     }),
+    content: row['content'] == null ? undefined : parsePageContent(row['content']),
+  };
+}
+
+function parsePageContent(value: unknown): ProductPageContent {
+  const data = object(value);
+  const information = object(data['information']);
+  const editorial = object(data['editorial']);
+  return {
+    information: {
+      details: localized(information['details']),
+      fabric: localized(information['fabric']),
+      care: localized(information['care']),
+      fit: localized(information['fit']),
+      shipping: localized(information['shipping']),
+    },
+    editorial: {
+      eyebrow: localized(editorial['eyebrow']),
+      title: localized(editorial['title']),
+      body: localized(editorial['body']),
+      note: localized(editorial['note']),
+      images: array(editorial['images']).map((entry) => {
+        const image = object(entry);
+        const link = text(image['url']);
+        if (link && new URL(link).protocol !== 'https:')
+          throw new Error('Invalid editorial image URL.');
+        return {
+          url: link,
+          alt: localized(image['alt']),
+          callouts: array(image['callouts']).map((entry) => {
+            const callout = object(entry);
+            return { title: localized(callout['title']), body: localized(callout['body']) };
+          }),
+        };
+      }),
+    },
   };
 }
 export function parseProducts(value: unknown): { total: number; items: ProductRow[] } {
@@ -195,3 +235,4 @@ export function parseProducts(value: unknown): { total: number; items: ProductRo
     }),
   };
 }
+import type { ProductPageContent } from './product-page-content';

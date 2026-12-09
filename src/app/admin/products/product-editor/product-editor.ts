@@ -28,6 +28,8 @@ import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
 import { AdminProduct, ProductImage, ProductVariant, LocalizedText } from '../product.model';
 import { ProductError, ProductsService } from '../products.service';
+import { createProductPageForm } from '../product-page-content';
+import { ProductContentFields } from './product-content-fields';
 
 function variantGroup(value?: ProductVariant) {
   return new FormGroup({
@@ -72,7 +74,14 @@ function imageGroup(value?: ProductImage) {
 type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled';
 @Component({
   selector: 'app-product-editor',
-  imports: [TranslatePipe, RouterLink, ReactiveFormsModule, FormFields, TableModule],
+  imports: [
+    TranslatePipe,
+    RouterLink,
+    ReactiveFormsModule,
+    FormFields,
+    TableModule,
+    ProductContentFields,
+  ],
   providers: [ProductsService],
   templateUrl: './product-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,10 +122,15 @@ export class ProductEditor {
     collections: this.fb.nonNullable.control<string[]>([]),
     variants: this.variants,
     images: this.images,
+    content: createProductPageForm(this.fb),
   });
   protected readonly saved = signal<AdminProduct | null>(null);
   protected readonly saving = signal(false);
-  protected readonly uploading = signal(false);
+  private readonly galleryUploading = signal(false);
+  private readonly contentUploads = signal(0);
+  protected readonly uploading = computed(
+    () => this.galleryUploading() || this.contentUploads() > 0,
+  );
   private readonly uploadControl = new FormControl<readonly File[]>([], { nonNullable: true });
   protected readonly uploadFields = computed<readonly FormField[]>(() => [
     {
@@ -377,10 +391,14 @@ export class ProductEditor {
       isNewArrival: product?.isNewArrival ?? false,
       collections: [...(product?.collections ?? [])],
     });
+    this.form.setControl('content', createProductPageForm(this.fb, product?.content));
     for (const variant of product?.variants ?? []) this.variants.push(variantGroup(variant));
     if (!this.variants.length) this.variants.push(variantGroup());
     for (const image of product?.images ?? []) if (image.url) this.images.push(imageGroup(image));
     this.form.markAsPristine();
+  }
+  protected contentUploadBusy(busy: boolean): void {
+    this.contentUploads.update((count) => count + (busy ? 1 : -1));
   }
   protected generateSlug(): void {
     const slug = this.form.controls.nameEn.value
@@ -472,7 +490,7 @@ export class ProductEditor {
       this.uploadControl.setValue([], { emitEvent: false });
       return;
     }
-    this.uploading.set(true);
+    this.galleryUploading.set(true);
     this.errorKey.set('');
     try {
       for (const file of files) {
@@ -492,7 +510,7 @@ export class ProductEditor {
       this.errorKey.set(error instanceof ProductError ? error.key : 'UPLOAD_ERROR');
     } finally {
       this.uploadControl.setValue([], { emitEvent: false });
-      this.uploading.set(false);
+      this.galleryUploading.set(false);
     }
   }
   protected async save(publish: boolean): Promise<void> {
@@ -529,7 +547,7 @@ export class ProductEditor {
       (!this.options()?.categories.some((c) => c.id === value.categoryId && c.active) ||
         !this.options()?.collections.some(
           (c) =>
-            (value.collections.includes(c.id) ||
+            ((!c.automatic && value.collections.includes(c.id)) ||
               (c.automatic &&
                 (!c.ruleCategoryId || c.ruleCategoryId === value.categoryId) &&
                 (!c.ruleNewArrivals || value.isNewArrival))) &&
@@ -572,6 +590,9 @@ export class ProductEditor {
             alt: { en: i.altEn, ar: i.altAr },
             enabled: i.enabled,
           })),
+          ...(this.options()?.pageContent && this.form.controls.content.dirty
+            ? { content: value.content }
+            : {}),
         },
         publish,
       );
