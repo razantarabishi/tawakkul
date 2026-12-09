@@ -1115,7 +1115,9 @@
       "FIRST": "First page",
       "PREVIOUS": "Previous page",
       "NEXT": "Next page",
-      "LAST": "Last page"
+      "LAST": "Last page",
+      "PAGE_NUMBER": "Page {{page}}",
+      "ROWS_PER_PAGE": "Rows per page"
     },
     "TAILOR": {
       "CUSTOM": "Custom Size",
@@ -2331,7 +2333,9 @@
       "FIRST": "الصفحة الأولى",
       "PREVIOUS": "الصفحة السابقة",
       "NEXT": "الصفحة التالية",
-      "LAST": "الصفحة الأخيرة"
+      "LAST": "الصفحة الأخيرة",
+      "PAGE_NUMBER": "الصفحة {{page}}",
+      "ROWS_PER_PAGE": "عدد الصفوف في الصفحة"
     },
     "TAILOR": {
       "CUSTOM": "مقاس خاص",
