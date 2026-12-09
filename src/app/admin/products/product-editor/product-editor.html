@@ -89,10 +89,24 @@
                       <button
                         type="button"
                         (click)="setCover(image.controls.url.value)"
-                        [disabled]="saving() || !image.controls.url.valid"
+                        [disabled]="
+                          saving() ||
+                          uploading() ||
+                          !image.controls.url.valid ||
+                          !image.controls.url.value ||
+                          form.controls.imageUrl.value === image.controls.url.value
+                        "
+                        [attr.aria-pressed]="
+                          form.controls.imageUrl.value === image.controls.url.value
+                        "
                         class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs disabled:opacity-50"
                       >
-                        {{ 'ADMIN.PRODUCT_EDITOR.SET_COVER' | translate }}</button><button
+                        {{
+                          (form.controls.imageUrl.value === image.controls.url.value
+                            ? 'ADMIN.PRODUCT_EDITOR.CURRENT_COVER'
+                            : 'ADMIN.PRODUCT_EDITOR.SET_COVER'
+                          ) | translate
+                        }}</button><button
                         type="button"
                         (click)="removeImage(index)"
                         [disabled]="saving() || uploading()"

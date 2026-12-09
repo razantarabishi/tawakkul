@@ -11,6 +11,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Pagination, PaginationChange } from '../../shared/components/pagination/pagination';
 import { TableModule } from 'primeng/table';
 import { OrderRequests } from '../../shared/services/order-requests';
 import { LanguageService } from '../../shared/services/language.service';
@@ -27,6 +28,7 @@ import { OrderRequestItem } from '../../shared/models/order-request';
     RouterLink,
     TranslatePipe,
     TableModule,
+    Pagination,
   ],
   templateUrl: './custom-sizing.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +40,11 @@ export class CustomSizing {
   private readonly notifications = inject(NotificationService);
   protected readonly language = inject(LanguageService);
   protected readonly page = signal(this.initialPage());
+  protected readonly pageSize = signal(this.initialSize());
+  private initialSize(): number {
+    const size = Number(this.route.snapshot.queryParamMap.get('size') ?? 10);
+    return [10, 20, 50].includes(size) ? size : 10;
+  }
   private initialPage(): number {
     const page = Number(this.route.snapshot.queryParamMap.get('page') ?? 1);
     return Number.isInteger(page) && page >= 1 && page <= 100000 ? page : 1;
@@ -49,13 +56,12 @@ export class CustomSizing {
   protected readonly fields = MEASUREMENTS;
   protected readonly listQuery = computed(() => ({
     page: this.page(),
+    size: this.pageSize(),
     q: this.search() || null,
     status: this.filter() === 'all' ? null : this.filter(),
   }));
   protected readonly requests = computed(() =>
-    (this.orders.hasValue() ? this.orders.value() : []).flatMap((order) =>
-      order.items.filter((item) => item.measurements !== null).map((item) => ({ order, item })),
-    ),
+    this.orders.hasValue() ? this.orders.value().items : [],
   );
   protected readonly counts = computed(() => {
     const rows = this.requests();
@@ -72,8 +78,9 @@ export class CustomSizing {
     initialValue: this.route.snapshot.paramMap,
   });
   protected readonly orders = resource({
-    params: () => this.page(),
-    loader: ({ params }) => this.service.list(params),
+    params: () => ({ page: this.page(), size: this.pageSize(), id: this.params().get('id') }),
+    loader: ({ params, abortSignal }) =>
+      this.service.page(params.page, params.size, abortSignal, params.id),
   });
   protected readonly rows = computed(() =>
     this.requests().filter(
@@ -88,6 +95,17 @@ export class CustomSizing {
   protected readonly selected = computed(() => {
     return this.requests().find(({ item }) => item.id === this.detailId());
   });
+  protected changePage(event: PaginationChange): void {
+    if (
+      [10, 20, 50].includes(event.pageSize) &&
+      Number.isInteger(event.page) &&
+      event.page >= 1 &&
+      event.page <= 100000
+    ) {
+      this.pageSize.set(event.pageSize);
+      this.page.set(event.page);
+    }
+  }
   protected requestLabel(item: OrderRequestItem): string {
     return 'CS-' + item.id.slice(0, 8).toUpperCase();
   }

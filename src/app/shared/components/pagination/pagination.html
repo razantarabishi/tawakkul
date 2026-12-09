@@ -3,21 +3,87 @@
   [attr.aria-busy]="loading()"
   [attr.inert]="loading() ? '' : null"
   [class.opacity-60]="loading()"
-  class="min-w-0 border-t border-[#e4e3e7]"
+  class="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-[#e4e3e7] bg-white px-4 py-3 sm:px-5"
 >
-  <p-paginator
-    [first]="first()"
-    [rows]="pageSize()"
-    [totalRecords]="totalItems()"
-    [rowsPerPageOptions]="sizes()"
-    [pageLinkSize]="3"
-    [locale]="language.language()"
-    (onPageChange)="change($event)"
-    [pt]="{
-      first: { 'aria-label': 'PAGINATION.FIRST' | translate },
-      prev: { 'aria-label': 'PAGINATION.PREVIOUS' | translate },
-      next: { 'aria-label': 'PAGINATION.NEXT' | translate },
-      last: { 'aria-label': 'PAGINATION.LAST' | translate },
-    }"
+  <p-select
+    [options]="sizes()"
+    [ngModel]="pageSize()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="changeSize($event)"
+    [disabled]="loading()"
+    [ariaLabel]="'PAGINATION.ROWS_PER_PAGE' | translate"
+    appendTo="body"
+    styleClass="w-24! min-h-10! text-sm!"
   />
+  @if (hasNextPage() !== null) {
+    <div class="ms-auto flex items-center gap-1.5">
+      <button
+        type="button"
+        (click)="navigate(1)"
+        [disabled]="loading() || page() === 1"
+        [attr.aria-label]="'PAGINATION.FIRST' | translate"
+        class="grid size-10 place-items-center rounded-lg bg-white text-[#636369] transition-colors hover:border-[#801e3e] hover:bg-[#f8f0f3] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        <i aria-hidden="true" class="pi pi-angle-double-left text-sm rtl:rotate-180"></i>
+      </button>
+      <button
+        type="button"
+        (click)="navigate(page() - 1)"
+        [disabled]="loading() || page() === 1"
+        [attr.aria-label]="'PAGINATION.PREVIOUS' | translate"
+        class="grid size-10 place-items-center rounded-lg bg-white text-[#636369] transition-colors hover:border-[#801e3e] hover:bg-[#f8f0f3] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        <i aria-hidden="true" class="pi pi-angle-left text-sm rtl:rotate-180"></i>
+      </button>
+      <span
+        aria-current="page"
+        class="grid min-h-10 min-w-10 place-items-center rounded-lg bg-[#801e3e] px-3 text-sm font-semibold text-white"
+        >{{ language.formatInteger(page()) }}</span
+      >
+      <button
+        type="button"
+        (click)="navigate(page() + 1)"
+        [disabled]="loading() || !hasNextPage()"
+        [attr.aria-label]="'PAGINATION.NEXT' | translate"
+        class="grid size-10 place-items-center rounded-lg bg-white text-[#636369] transition-colors hover:border-[#801e3e] hover:bg-[#f8f0f3] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        <i aria-hidden="true" class="pi pi-angle-right text-sm rtl:rotate-180"></i>
+      </button>
+      <button
+        type="button"
+        disabled
+        [attr.aria-label]="'PAGINATION.LAST' | translate"
+        class="grid size-10 place-items-center rounded-lg bg-white text-[#636369] opacity-35"
+      >
+        <i aria-hidden="true" class="pi pi-angle-double-right text-sm rtl:rotate-180"></i>
+      </button>
+    </div>
+  } @else {
+    <p-paginator
+      class="ms-auto min-w-0"
+      [dt]="{
+        root: { padding: '0', borderRadius: '0', gap: '0.375rem' },
+        navButton: {
+          borderRadius: '0.5rem',
+          selectedBackground: '#801e3e',
+          selectedColor: '#ffffff',
+          hoverBackground: '#f8f0f3',
+          hoverColor: '#801e3e',
+          focusRing: { color: '#801e3e' },
+        },
+      }"
+      [first]="first()"
+      [rows]="pageSize()"
+      [totalRecords]="totalItems()"
+      [pageLinkSize]="3"
+      [locale]="language.language()"
+      (onPageChange)="change($event)"
+      [pt]="{
+        first: { 'aria-label': 'PAGINATION.FIRST' | translate },
+        prev: { 'aria-label': 'PAGINATION.PREVIOUS' | translate },
+        next: { 'aria-label': 'PAGINATION.NEXT' | translate },
+        last: { 'aria-label': 'PAGINATION.LAST' | translate },
+      }"
+    />
+  }
 </nav>

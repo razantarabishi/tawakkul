@@ -1,5 +1,5 @@
 <section
-  class="mx-auto max-w-[1440px] space-y-5 text-[#0e0e0f] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]"
+  class="w-full min-w-0 space-y-5 text-[#0e0e0f] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]"
 >
   @if (orders.error()) {
     <div role="alert" class="rounded-lg border border-[#801e3e] bg-white p-5">
@@ -336,23 +336,16 @@
           </tr></ng-template
         >
       </p-table>
-      <div class="flex items-center justify-end gap-4 border-t border-[#e2e1e6] p-3">
-        <button
-          class="min-h-11 px-3 text-sm disabled:opacity-40"
-          [disabled]="page() === 1"
-          (click)="page.set(page() - 1)"
-        >
-          {{ 'TAILOR.PREVIOUS' | translate }}</button><span class="text-sm text-[#737c8f]">{{
-          page()
-        }}</span
-        ><button
-          class="min-h-11 px-3 text-sm disabled:opacity-40"
-          [disabled]="!orders.hasValue() || orders.value().length < 20"
-          (click)="page.set(page() + 1)"
-        >
-          {{ 'TAILOR.NEXT' | translate }}
-        </button>
-      </div>
+      <app-pagination
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalItems]="orders.hasValue() ? (orders.value().total ?? 0) : 0"
+        [hasNextPage]="
+          orders.hasValue() && orders.value().total === null ? orders.value().hasNext : null
+        "
+        [loading]="orders.isLoading()"
+        (pageChange)="changePage($event)"
+      />
     </div>
   }
 </section>

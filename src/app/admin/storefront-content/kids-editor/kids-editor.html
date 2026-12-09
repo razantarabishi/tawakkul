@@ -5,17 +5,6 @@
         <h1 id="kids-editor-title" class="text-xl font-semibold">
           {{ 'ADMIN.SIDEBAR.KIDS' | translate }}
         </h1>
-        @if (page.hasValue()) {
-          <span
-            class="rounded-full bg-white px-3 py-1 text-xs text-[#777583]"
-            [class.text-emerald-700]="page.value().published"
-          >
-            {{
-              (page.value().published ? 'ADMIN.CATALOG.PUBLISHED' : 'ADMIN.CATALOG.DRAFT')
-                | translate
-            }}
-          </span>
-        }
       </div>
       <p class="mt-2 text-sm text-[#777583]">{{ 'ADMIN.KIDS_EDITOR.DESCRIPTION' | translate }}</p>
     </div>
@@ -31,23 +20,6 @@
   </header>
 
   <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <fieldset
-      class="inline-flex flex-wrap gap-1 rounded-lg border border-[#e4e3e7] p-1"
-      [disabled]="saving() || uploads() > 0"
-    >
-      <legend class="sr-only">{{ 'ADMIN.KIDS_EDITOR.LOCALE' | translate }}</legend>
-      @for (option of locales; track option.code) {
-        <button
-          type="button"
-          [attr.lang]="option.code"
-          [attr.aria-pressed]="locale() === option.code"
-          (click)="selectLocale(option.code)"
-          class="min-h-10 rounded-md px-4 text-sm text-[#666474] aria-pressed:bg-white aria-pressed:font-medium aria-pressed:text-[#811a3d] aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-60"
-        >
-          {{ 'ADMIN.KIDS_EDITOR.' + option.label | translate }}
-        </button>
-      }
-    </fieldset>
     @if (page.hasValue()) {
       <button
         type="button"
@@ -97,9 +69,7 @@
               <h2 class="mb-5 text-sm font-semibold">
                 {{ 'ADMIN.KIDS_EDITOR.' + section.key | translate }}
               </h2>
-              <div [attr.lang]="locale()" [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'">
-                <app-form-fields [fields]="section.fields" [columns]="1" size="sm" />
-              </div>
+              <app-form-fields [fields]="section.fields" size="sm" />
             </article>
           }
         </div>
@@ -122,16 +92,18 @@
             <div class="divide-y divide-[#e4e3e7]">
               @for (image of images; track image.key) {
                 <div class="space-y-4 py-4 first:pt-0 last:pb-0">
-                  <app-admin-image-upload
-                    [control]="image.url"
-                    [fieldId]="'kids-upload-' + image.name"
-                    [labelKey]="'ADMIN.KIDS_EDITOR.' + image.key"
-                    [disabled]="saving()"
-                    (busy)="uploadBusy($event)"
-                  />
-                  @if (image.url.value) {
-                    <div [attr.lang]="locale()" [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'">
-                      <app-form-fields [fields]="image.fields" [columns]="1" size="sm" />
+                  @for (translation of image.translations; track translation.locale) {
+                    <div class="space-y-3">
+                      <app-admin-image-upload
+                        [control]="translation.url"
+                        [fieldId]="'kids-upload-' + translation.name"
+                        [labelKey]="translation.labelKey"
+                        [disabled]="saving()"
+                        (busy)="uploadBusy($event)"
+                      />
+                      @if (translation.url.value) {
+                        <app-form-fields [fields]="translation.fields" [columns]="1" size="sm" />
+                      }
                     </div>
                   }
                 </div>
