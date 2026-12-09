@@ -353,7 +353,7 @@
     <a
       class="inline-flex min-h-11 min-w-11 items-center justify-center gap-3"
       [routerLink]="action.route"
-      [attr.aria-label]="action.label | translate"
+      [attr.aria-label]="action.label | translate: { count: action.count ?? 0 }"
       (click)="close()"
     >
       <ng-container
@@ -366,7 +366,7 @@
       type="button"
       class="inline-flex min-h-11 min-w-11 items-center justify-center gap-3"
       [disabled]="!action.onSelect"
-      [attr.aria-label]="action.label | translate"
+      [attr.aria-label]="action.label | translate: { count: action.count ?? 0 }"
       [attr.aria-haspopup]="action.opensDialog ? 'dialog' : null"
       (click)="close(); action.onSelect?.(actionButton)"
     >
@@ -378,9 +378,18 @@
 </ng-template>
 
 <ng-template #actionContent let-action let-showLabel="showLabel">
-  <ng-container *ngTemplateOutlet="icon; context: { $implicit: action.icon }" />
+  <span class="relative inline-flex">
+    <ng-container *ngTemplateOutlet="icon; context: { $implicit: action.icon }" />
+    @if (action.count) {
+      <span
+        aria-hidden="true"
+        class="absolute -end-2 -top-2 min-w-4 bg-[#801e3e] px-1 text-center text-[10px] leading-4 text-white"
+        >{{ action.count }}</span
+      >
+    }
+  </span>
   @if (showLabel) {
-    <span>{{ action.label | translate }}</span>
+    <span>{{ action.label | translate: { count: action.count ?? 0 } }}</span>
   }
 </ng-template>
 

@@ -1,0 +1,61 @@
+<p-dialog
+  [visible]="true"
+  (visibleChange)="!$event && closed.emit()"
+  [header]="'TAILOR.CUSTOM' | translate"
+  [closeAriaLabel]="'CATALOG.CLOSE' | translate"
+  [modal]="true"
+  [blockScroll]="true"
+  appendTo="body"
+  styleClass="w-[calc(100vw-2rem)]! max-w-2xl!"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <p class="mb-6 text-sm text-[#636369]">{{ 'TAILOR.HELP' | translate }}</p>
+  <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      @for (field of fields; track field.key) {
+        <div>
+          <label class="mb-2 block text-sm" [for]="idPrefix() + '-' + field.key"
+            >{{ 'TAILOR.' + field.key | translate }} ({{ field.unit }})</label
+          >
+          <input
+            class="min-h-11 w-full rounded border border-[#c9c5c7] px-3 focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+            type="number"
+            inputmode="decimal"
+            step="0.1"
+            [min]="field.min"
+            [max]="field.max"
+            [id]="idPrefix() + '-' + field.key"
+            [formControlName]="field.key"
+            [attr.aria-invalid]="
+              form.controls[field.key].touched && form.controls[field.key].invalid
+            "
+            [attr.aria-describedby]="idPrefix() + '-' + field.key + '-error'"
+          />
+          @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
+            <p class="mt-1 text-xs text-[#801e3e]" [id]="idPrefix() + '-' + field.key + '-error'">
+              {{ 'TAILOR.RANGE' | translate: { min: field.min, max: field.max } }}
+            </p>
+          }
+        </div>
+      }
+    </div>
+    <label class="block text-sm" [for]="idPrefix() + '-notes'">{{
+      'TAILOR.NOTES' | translate
+    }}</label>
+    <textarea
+      class="min-h-24 w-full rounded border border-[#c9c5c7] p-3"
+      [id]="idPrefix() + '-notes'"
+      formControlName="notes"
+      maxlength="1000"
+    ></textarea>
+    <div class="flex flex-wrap justify-end gap-3">
+      <button type="button" class="min-h-11 border border-[#c9c5c7] px-5" (click)="closed.emit()">
+        {{ 'TAILOR.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="min-h-11 bg-[#801e3e] px-5 text-white">
+        {{ 'TAILOR.SAVE' | translate }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

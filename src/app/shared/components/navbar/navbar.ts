@@ -30,6 +30,7 @@ export interface NavbarGroup {
 }
 
 export interface NavbarAction extends NavbarLink {
+  count?: number;
   icon: 'search' | 'account' | 'heart' | 'bag';
   inMobileMenu?: boolean;
   opensDialog?: boolean;

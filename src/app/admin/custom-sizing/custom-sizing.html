@@ -1,0 +1,366 @@
+<section
+  class="mx-auto max-w-[1440px] space-y-5 text-[#0e0e0f] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]"
+>
+  @if (orders.error()) {
+    <div role="alert" class="rounded-lg border border-[#801e3e] bg-white p-5">
+      <p>{{ 'TAILOR.LOAD_ERROR' | translate }}</p>
+      <button class="min-h-11 underline" (click)="orders.reload()">
+        {{ 'CATALOG.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (orders.isLoading()) {
+    <p role="status" class="py-8">{{ 'TAILOR.LOADING' | translate }}</p>
+  } @else if (detailId()) {
+    @if (selected(); as row) {
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              routerLink="/admin/custom-sizing"
+              [queryParams]="listQuery()"
+              [attr.aria-label]="'TAILOR.BACK' | translate"
+              class="grid size-11 shrink-0 place-items-center text-[#737c8f] focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+              ><i aria-hidden="true" class="pi pi-arrow-left rtl:rotate-180"></i
+            ></a>
+            <h1 class="text-xl font-semibold sm:text-2xl">
+              {{ 'TAILOR.ADMIN_TITLE' | translate }} {{ requestLabel(row.item) }}
+            </h1>
+            <ng-container
+              [ngTemplateOutlet]="statusBadge"
+              [ngTemplateOutletContext]="{ $implicit: row.item.status }"
+            />
+          </div>
+          <p class="mt-1 text-xs text-[#737c8f] sm:text-sm">
+            {{ 'TAILOR.DATE' | translate }}
+            {{ row.order.created_at | date: 'medium' : undefined : language.language() }} ·
+            {{ 'TAILOR.ORDER' | translate }} #{{ row.order.reference }}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          @if (primaryStatus(row.item); as next) {
+            @if (row.item.status === 'under_review') {
+              <button
+                type="button"
+                [disabled]="busy()"
+                (click)="update(row.item, 'awaiting_customer')"
+                class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e2e1e6] bg-white px-4 text-sm disabled:opacity-50"
+              >
+                <i aria-hidden="true" class="pi pi-comment"></i>{{ 'TAILOR.CLARIFY' | translate }}
+              </button>
+            }
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="update(row.item, 'cancelled')"
+              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e2e1e6] bg-white px-4 text-sm disabled:opacity-50"
+            >
+              <i aria-hidden="true" class="pi pi-times-circle"></i
+              >{{ 'TAILOR.CANCEL_REQUEST' | translate }}
+            </button>
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="update(row.item, next)"
+              class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#801e3e] px-4 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              <i aria-hidden="true" class="pi pi-arrow-right rtl:rotate-180"></i
+              >{{ 'TAILOR.MOVE_TO' | translate: { status: ('TAILOR.STATUS.' + next | translate) } }}
+            </button>
+          }
+        </div>
+      </header>
+      <nav
+        [attr.aria-label]="'TAILOR.WORKFLOW' | translate"
+        class="overflow-x-auto rounded-lg border border-[#e2e1e6] bg-white"
+      >
+        <ol class="flex min-w-max xl:min-w-0">
+          @for (stage of stages; track stage; let index = $index) {
+            <li
+              [attr.aria-current]="row.item.status === stage ? 'step' : null"
+              class="flex min-h-11 flex-1 items-center gap-2 border-e border-[#e2e1e6] px-3 py-2 text-xs whitespace-nowrap last:border-e-0"
+              [class.bg-[#f8f0f3]]="row.item.status === stage"
+              [class.text-[#801e3e]]="row.item.status === stage"
+              [class.font-semibold]="row.item.status === stage"
+              [class.text-[#737c8f]]="row.item.status !== stage"
+            >
+              <span
+                class="grid size-5 shrink-0 place-items-center rounded-full text-[10px]"
+                [class.bg-[#801e3e]]="row.item.status === stage"
+                [class.text-white]="row.item.status === stage"
+                [class.bg-[#f4f4f6]]="row.item.status !== stage"
+              >
+                @if (row.item.status !== stage && visited(row.item, stage)) {
+                  <i aria-hidden="true" class="pi pi-check text-[9px]"></i>
+                } @else {
+                  {{ index + 1 }}
+                }</span
+              >{{ 'TAILOR.STATUS.' + stage | translate }}
+            </li>
+          }
+        </ol>
+      </nav>
+      <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="min-w-0 space-y-4">
+          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+            <div class="border-b border-[#e2e1e6] px-4 py-3">
+              <h2 class="text-sm font-semibold">{{ 'TAILOR.MEASUREMENTS' | translate }}</h2>
+              <p class="mt-1 text-xs text-[#737c8f]">{{ 'TAILOR.UNITS' | translate }}</p>
+            </div>
+            @if (row.item.measurements; as values) {
+              <dl class="grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
+                @for (field of fields; track field.key) {
+                  <div class="min-w-0 rounded-md border border-[#e2e1e6] p-3">
+                    <dt class="text-xs text-[#737c8f]">{{ 'TAILOR.' + field.key | translate }}</dt>
+                    <dd class="mt-1 text-xl font-medium">
+                      {{ values[field.key] }}
+                      <span class="text-xs font-normal text-[#737c8f]">{{ field.unit }}</span>
+                    </dd>
+                  </div>
+                }
+              </dl>
+            }
+          </section>
+          <section class="min-h-36 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+            <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
+              {{ 'TAILOR.NOTES' | translate }}
+            </h2>
+            <p class="p-4 text-sm whitespace-pre-line">{{ row.item.customer_notes || '—' }}</p>
+          </section>
+          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+            <div class="border-b border-[#e2e1e6] px-4 py-3">
+              <h2 class="text-sm font-semibold">{{ 'TAILOR.INTERNAL_TITLE' | translate }}</h2>
+              <p class="mt-1 text-xs text-[#737c8f]">{{ 'TAILOR.STAFF_ONLY' | translate }}</p>
+            </div>
+            <div class="flex flex-wrap items-start gap-2 p-4">
+              <label for="request-note" class="sr-only">{{
+                'TAILOR.INTERNAL' | translate
+              }}</label><textarea
+                id="request-note"
+                [formControl]="note"
+                maxlength="1000"
+                [placeholder]="'TAILOR.NOTE_PLACEHOLDER' | translate"
+                class="min-h-11 min-w-0 flex-1 rounded-md border border-[#e2e1e6] p-3 text-sm focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+              ></textarea>
+              <button
+                type="button"
+                (click)="update(row.item, row.item.status)"
+                [disabled]="busy() || !note.value.trim() || !primaryStatus(row.item)"
+                class="min-h-11 rounded-md border border-[#e2e1e6] px-4 text-sm disabled:opacity-40"
+              >
+                {{ 'TAILOR.ADD_NOTE' | translate }}
+              </button>
+            </div>
+          </section>
+          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+            <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
+              {{ 'TAILOR.HISTORY' | translate }}
+            </h2>
+            <ol class="space-y-4 p-4">
+              @for (event of row.item.history; track $index) {
+                <li class="border-s-2 border-[#801e3e] ps-3 text-sm">
+                  <p>{{ 'TAILOR.STATUS.' + event.status | translate }}</p>
+                  <time class="mt-1 block text-xs text-[#737c8f]" [attr.datetime]="event.at">{{
+                    event.at | date: 'medium' : undefined : language.language()
+                  }}</time>
+                  @if (event.note) {
+                    <p class="mt-2 whitespace-pre-line text-[#636369]">{{ event.note }}</p>
+                  }
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+        <aside class="min-w-0 space-y-4">
+          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+            <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
+              {{ 'TAILOR.CUSTOMER' | translate }}
+            </h2>
+            <div class="space-y-2 p-4">
+              <p class="font-medium">{{ row.order.customer_name }}</p>
+              <p class="text-sm break-words text-[#737c8f]">{{ row.order.phone }}</p>
+              <p class="text-sm whitespace-pre-line text-[#737c8f]">{{ row.order.address }}</p>
+            </div>
+          </section>
+          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+            <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
+              {{ 'TAILOR.GARMENT' | translate }}
+            </h2>
+            <div class="space-y-3 p-4">
+              <p class="font-medium">
+                {{ row.item.product_name[language.language()] || row.item.product_name['en'] }}
+              </p>
+              <p class="text-sm text-[#737c8f]">
+                {{ 'WOMEN.COLOUR' | translate }}:
+                <strong class="font-medium text-[#0e0e0f]">{{ row.item.color_name || '—' }}</strong>
+              </p>
+              <p class="text-sm text-[#737c8f]">
+                {{ 'CATALOG.SIZES' | translate }}: {{ 'TAILOR.CUSTOM' | translate }}
+              </p>
+              <p class="text-sm text-[#737c8f]">
+                {{ 'WOMEN.QUANTITY' | translate }}: {{ row.item.quantity }} · {{ money(row.item) }}
+              </p>
+              <div class="border-t border-[#e2e1e6] pt-3">
+                <p class="text-xs text-[#737c8f]">{{ 'TAILOR.ASSOCIATED_ORDER' | translate }}</p>
+                <p class="mt-1 text-sm text-[#801e3e]">#{{ row.order.reference }}</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    } @else {
+      <a
+        routerLink="/admin/custom-sizing"
+        [queryParams]="listQuery()"
+        class="inline-flex min-h-11 items-center underline"
+        >{{ 'TAILOR.BACK' | translate }}</a
+      >
+      <p role="status">{{ 'TAILOR.NOT_FOUND' | translate }}</p>
+    }
+  } @else {
+    <header>
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold">{{ 'TAILOR.ADMIN_TITLE' | translate }}</h1>
+        <span
+          class="inline-flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] text-[#737c8f]"
+          ><i aria-hidden="true" class="pi pi-lock text-[10px]"></i
+          >{{ 'TAILOR.RESTRICTED' | translate }}</span
+        >
+      </div>
+      <p class="mt-2 text-sm text-[#737c8f]">{{ 'TAILOR.ADMIN_HELP' | translate }}</p>
+    </header>
+    <div class="overflow-x-auto border-b border-[#e2e1e6]">
+      <div
+        role="group"
+        [attr.aria-label]="'TAILOR.STATUS_LABEL' | translate"
+        class="flex min-w-max gap-1"
+      >
+        @for (status of filters; track status) {
+          <button
+            type="button"
+            (click)="filter.set(status)"
+            [attr.aria-pressed]="filter() === status"
+            class="flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm"
+            [class.border-[#801e3e]]="filter() === status"
+            [class.text-[#801e3e]]="filter() === status"
+            [class.border-transparent]="filter() !== status"
+            [class.text-[#737c8f]]="filter() !== status"
+          >
+            {{ (status === 'all' ? 'TAILOR.ALL' : 'TAILOR.STATUS.' + status) | translate
+            }}<span class="rounded-full bg-white px-1.5 text-[11px]">{{ counts()[status] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+    <div class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e1e6] p-3">
+        <label class="relative block w-full max-w-sm"
+          ><i
+            aria-hidden="true"
+            class="pi pi-search absolute start-3 top-3.5 text-sm text-[#737c8f]"
+          ></i
+          ><span class="sr-only">{{ 'TAILOR.SEARCH' | translate }}</span
+          ><input
+            #requestSearch
+            type="search"
+            maxlength="120"
+            [value]="search()"
+            (input)="search.set(requestSearch.value)"
+            [placeholder]="'TAILOR.SEARCH' | translate"
+            class="min-h-11 w-full rounded-md border border-[#e2e1e6] pe-3 ps-9 text-sm focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+        /></label>
+        <p class="text-xs text-[#737c8f]">
+          {{ 'TAILOR.PAGE_FILTERS' | translate }}
+          <button
+            type="button"
+            class="ms-3 min-h-11 rounded border border-[#e2e1e6] px-3 text-[#0e0e0f]"
+            (click)="orders.reload()"
+          >
+            {{ 'TAILOR.REFRESH' | translate }}
+          </button>
+        </p>
+      </div>
+      <p-table [value]="rows()" dataKey="item.id" [scrollable]="true" styleClass="text-sm">
+        <ng-template #header
+          ><tr>
+            <th>{{ 'TAILOR.REQUEST' | translate }}</th>
+            <th>{{ 'TAILOR.ORDER' | translate }}</th>
+            <th>{{ 'TAILOR.CUSTOMER' | translate }}</th>
+            <th>{{ 'TAILOR.GARMENT' | translate }}</th>
+            <th>{{ 'WOMEN.COLOUR' | translate }}</th>
+            <th>{{ 'TAILOR.MEASUREMENTS' | translate }}</th>
+            <th>{{ 'TAILOR.DATE' | translate }}</th>
+            <th>{{ 'TAILOR.STATUS_LABEL' | translate }}</th>
+          </tr></ng-template
+        >
+        <ng-template #body let-row
+          ><tr
+            tabindex="0"
+            (click)="openRequest($event, row.item.id)"
+            (keydown.enter)="openRequest($event, row.item.id)"
+            (keydown.space)="openRequest($event, row.item.id)"
+            class="cursor-pointer hover:bg-[#fcf8fa] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e]"
+            [attr.aria-label]="
+              'TAILOR.OPEN_REQUEST' | translate: { reference: requestLabel(row.item) }
+            "
+          >
+            <td>
+              <a
+                class="inline-flex min-h-11 items-center font-medium focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+                [routerLink]="['/admin/custom-sizing', row.item.id]"
+                [queryParams]="listQuery()"
+                >{{ requestLabel(row.item) }}</a
+              >
+            </td>
+            <td class="text-[#801e3e]">#{{ row.order.reference }}</td>
+            <td>{{ row.order.customer_name }}</td>
+            <td>{{ row.item.product_name[language.language()] || row.item.product_name['en'] }}</td>
+            <td>{{ row.item.color_name || '—' }}</td>
+            <td class="text-xs text-[#737c8f]">
+              {{ 'TAILOR.VALUES' | translate: { count: measurementCount(row.item) } }}
+            </td>
+            <td class="text-xs whitespace-nowrap text-[#737c8f]">
+              {{ row.order.created_at | date: 'mediumDate' : undefined : language.language() }}
+            </td>
+            <td>
+              <ng-container
+                [ngTemplateOutlet]="statusBadge"
+                [ngTemplateOutletContext]="{ $implicit: row.item.status }"
+              />
+            </td></tr
+        ></ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="8" class="p-6 text-center text-[#737c8f]">
+              {{ 'TAILOR.EMPTY_REQUESTS' | translate }}
+            </td>
+          </tr></ng-template
+        >
+      </p-table>
+      <div class="flex items-center justify-end gap-4 border-t border-[#e2e1e6] p-3">
+        <button
+          class="min-h-11 px-3 text-sm disabled:opacity-40"
+          [disabled]="page() === 1"
+          (click)="page.set(page() - 1)"
+        >
+          {{ 'TAILOR.PREVIOUS' | translate }}</button><span class="text-sm text-[#737c8f]">{{
+          page()
+        }}</span
+        ><button
+          class="min-h-11 px-3 text-sm disabled:opacity-40"
+          [disabled]="!orders.hasValue() || orders.value().length < 20"
+          (click)="page.set(page() + 1)"
+        >
+          {{ 'TAILOR.NEXT' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+</section>
+<ng-template #statusBadge let-status
+  ><span
+    class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] leading-4 whitespace-nowrap"
+    [class]="statusClass(status)"
+    ><span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span
+    >{{ 'TAILOR.STATUS.' + status | translate }}</span
+  ></ng-template
+>

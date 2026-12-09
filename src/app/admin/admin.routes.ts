@@ -25,6 +25,19 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./products/products.routes').then((m) => m.PRODUCT_ROUTES),
       },
       {
+        path: 'colors-sizes',
+        redirectTo: 'custom-sizing',
+        pathMatch: 'full',
+      },
+      {
+        path: 'custom-sizing',
+        loadComponent: () => import('./custom-sizing/custom-sizing').then((m) => m.CustomSizing),
+      },
+      {
+        path: 'custom-sizing/:id',
+        loadComponent: () => import('./custom-sizing/custom-sizing').then((m) => m.CustomSizing),
+      },
+      {
         path: 'inventory',
         loadComponent: () => import('./inventory/inventory').then((m) => m.Inventory),
       },

@@ -15,6 +15,7 @@ import {
   NavbarGroup,
   NavbarLink,
 } from '../../../shared/components/navbar/navbar';
+import { CartState } from '../../cart/cart-state';
 import { ShoppingBag } from '../../cart/shopping-bag/shopping-bag';
 import { SearchOverlay } from '../../search/search-overlay';
 import { SUPPORT_PAGES } from '../../support/support-pages';
@@ -35,6 +36,7 @@ const SIZE_GUIDE = SUPPORT_PAGES.size;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerLayout {
+  private readonly bag = inject(CartState);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly catalogService = inject(CatalogService);
@@ -104,7 +106,8 @@ export class CustomerLayout {
       inMobileMenu: true,
     },
     {
-      label: 'CUSTOMER.SHOPPING_BAG.EMPTY_LABEL',
+      label: 'TAILOR.BAG',
+      count: this.bag.count(),
       icon: 'bag',
       opensDialog: true,
       onSelect: (trigger) => this.shoppingBag().open(trigger),

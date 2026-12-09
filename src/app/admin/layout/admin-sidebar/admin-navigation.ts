@@ -12,7 +12,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { key: 'DASHBOARD', icon: 'pi-objects-column', route: '/admin/dashboard' },
   { key: 'PRODUCTS', icon: 'pi-tag', route: '/admin/products' },
   { key: 'CATEGORIES_COLLECTIONS', icon: 'pi-th-large', route: '/admin/categories-collections' },
-  { key: 'COLORS_SIZES', icon: 'pi-palette', route: null },
+  { key: 'CUSTOM_SIZING', icon: 'pi-sliders-h', route: '/admin/custom-sizing' },
   { key: 'INVENTORY', icon: 'pi-box', route: '/admin/inventory' },
   {
     key: 'STOREFRONT_CONTENT',
@@ -46,7 +46,7 @@ export const ADMIN_NAVIGATION_SECTIONS = [
   {
     key: 'COMMERCE',
     items: ADMIN_NAVIGATION.filter((item) =>
-      ['PRODUCTS', 'CATEGORIES_COLLECTIONS', 'COLORS_SIZES', 'INVENTORY'].includes(item.key),
+      ['PRODUCTS', 'CATEGORIES_COLLECTIONS', 'CUSTOM_SIZING', 'INVENTORY'].includes(item.key),
     ),
   },
   {
