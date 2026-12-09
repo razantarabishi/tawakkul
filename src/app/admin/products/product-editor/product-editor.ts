@@ -492,6 +492,10 @@ export class ProductEditor {
     }
     this.galleryUploading.set(true);
     this.errorKey.set('');
+    const firstGalleryUpload = !this.images.controls.some(
+      (image) => image.controls.url.valid && image.controls.url.value,
+    );
+    let coverAssigned = false;
     try {
       for (const file of files) {
         const url = await this.service.upload(file);
@@ -503,7 +507,11 @@ export class ProductEditor {
             enabled: true,
           }),
         );
-        if (!this.form.controls.imageUrl.value) this.form.controls.imageUrl.setValue(url);
+        if (!coverAssigned && (firstGalleryUpload || !this.form.controls.imageUrl.value)) {
+          this.form.controls.imageUrl.setValue(url);
+          this.form.controls.imageUrl.markAsDirty();
+          coverAssigned = true;
+        }
         this.form.markAsDirty();
       }
     } catch (error) {

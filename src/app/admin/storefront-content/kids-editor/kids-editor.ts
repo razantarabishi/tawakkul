@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FormField } from '../../../shared/components/form-fields/form-field';
 import { FormFields } from '../../../shared/components/form-fields/form-fields';
-import { AppLanguage, LanguageService } from '../../../shared/services/language.service';
+import { AppLanguage } from '../../../shared/services/language.service';
 import { ImageUpload } from '../../shared/components/image-upload/image-upload';
 import {
   KIDS_COPY_SECTIONS,
@@ -22,6 +22,7 @@ import {
 } from './kids-editor.service';
 
 const PREFIX = 'ADMIN.KIDS_EDITOR.';
+const LANGUAGES = ['en', 'ar'] as const;
 
 @Component({
   selector: 'app-kids-editor',
@@ -35,94 +36,108 @@ export class KidsEditor {
   private readonly service = inject(KidsEditorService);
   private readonly document = inject(DOCUMENT);
   private readonly translate = inject(TranslateService);
-  protected readonly locale = signal<AppLanguage>(inject(LanguageService).language());
-  protected readonly locales = [
-    { code: 'en', label: 'ENGLISH' },
-    { code: 'ar', label: 'ARABIC' },
-  ] as const;
+  private readonly versions: Partial<Record<AppLanguage, string>> = {};
   protected readonly saving = signal(false);
   protected readonly uploads = signal(0);
   protected readonly message = signal('');
   protected readonly error = signal('');
   protected readonly editingSaved = signal(false);
   protected readonly page = resource({
-    params: () => this.locale(),
-    loader: ({ params, abortSignal }) => this.service.load(params, abortSignal),
+    loader: ({ abortSignal }) =>
+      Promise.all(LANGUAGES.map((locale) => this.service.load(locale, abortSignal))),
   });
   protected readonly form = this.fb.group({
     values: this.fb.record<string>({}),
-    published: this.fb.control(false),
+    published: this.fb.group({ en: false, ar: false }),
   });
   protected readonly sections = KIDS_COPY_SECTIONS.map((section) => ({
     key: section.key,
-    fields: section.fields.map((field): FormField => {
-      const optional = field === 'story_note';
-      const short =
-        field === 'title' ||
-        field === 'inspiration' ||
-        field === 'coordinated' ||
-        field === 'side_by_side';
-      const maxLength = optional ? 2000 : 10000;
-      const control = this.fb.control('', [
-        Validators.maxLength(maxLength),
-        ...(optional ? [] : [Validators.pattern(/\S/)]),
-      ]);
-      this.form.controls.values.addControl(field, control);
-      const label = PREFIX + field.toUpperCase();
+    fields: section.fields.flatMap((field) =>
+      LANGUAGES.map((locale): FormField => {
+        const optional = field === 'story_note';
+        const short = ['title', 'inspiration', 'coordinated', 'side_by_side'].includes(field);
+        const maxLength = optional ? 2000 : 10000;
+        const control = this.fb.control('', [
+          Validators.maxLength(maxLength),
+          ...(optional ? [] : [Validators.pattern(/\S/)]),
+        ]);
+        this.form.controls.values.addControl(locale + '_' + field, control);
+        return {
+          kind: short ? 'input' : 'textarea',
+          id: 'kids-' + locale + '-' + field,
+          labelKey: PREFIX + field.toUpperCase() + '_' + locale.toUpperCase(),
+          placeholderKey: PREFIX + field.toUpperCase() + '_PLACEHOLDER',
+          direction: locale === 'ar' ? 'rtl' : 'ltr',
+          control,
+          optional,
+          maxLength,
+          rows: field === 'story' || field === 'story_detail' ? 4 : 2,
+        };
+      }),
+    ),
+  }));
+  protected readonly images = KIDS_IMAGES.map((image) => ({
+    key: image.key,
+    translations: LANGUAGES.map((locale) => {
+      const url = this.fb.control('');
+      const alt = this.fb.control('');
+      this.form.controls.values.addControl(locale + '_' + image.url, url);
+      this.form.controls.values.addControl(locale + '_' + image.alt, alt);
+      const fields: readonly FormField[] = [
+        {
+          kind: 'input',
+          id: 'kids-' + locale + '-' + image.alt,
+          labelKey: PREFIX + 'IMAGE_ALT_' + locale.toUpperCase(),
+          placeholderKey: PREFIX + 'IMAGE_ALT_PLACEHOLDER',
+          direction: locale === 'ar' ? 'rtl' : 'ltr',
+          control: alt,
+          optional: true,
+        },
+      ];
       return {
-        kind: short ? 'input' : 'textarea',
-        id: 'kids-' + field,
-        labelKey: label,
-        placeholderKey: label + '_PLACEHOLDER',
-        control,
-        optional,
-        maxLength,
-        rows: field === 'story' || field === 'story_detail' ? 4 : 2,
+        locale,
+        name: locale + '-' + image.url,
+        url,
+        fields,
+        labelKey: PREFIX + image.key + '_' + locale.toUpperCase(),
       };
     }),
   }));
-  protected readonly images = KIDS_IMAGES.map((image) => {
-    const url = this.fb.control('');
-    const alt = this.fb.control('');
-    this.form.controls.values.addControl(image.url, url);
-    this.form.controls.values.addControl(image.alt, alt);
-    const fields: readonly FormField[] = [
-      {
-        kind: 'input',
-        id: 'kids-' + image.alt,
-        labelKey: PREFIX + 'IMAGE_ALT',
-        placeholderKey: PREFIX + 'IMAGE_ALT_PLACEHOLDER',
-        control: alt,
-        optional: true,
-      },
-    ];
-    return { key: image.key, name: image.url, url, fields };
-  });
-  protected readonly status: readonly FormField[] = [
-    {
-      kind: 'checkbox',
-      id: 'kids-published',
-      labelKey: PREFIX + 'PUBLISHED',
-      control: this.form.controls.published,
-    },
-  ];
+  protected readonly status: readonly FormField[] = LANGUAGES.map((locale) => ({
+    kind: 'checkbox',
+    id: 'kids-published-' + locale,
+    labelKey: PREFIX + 'PUBLISHED_' + locale.toUpperCase(),
+    control: this.form.controls.published.controls[locale],
+  }));
 
   constructor() {
     effect(() => {
       if (!this.page.hasValue()) return;
-      const page = this.page.value();
-      const images = Object.fromEntries(KIDS_IMAGES.map(({ url }) => [url, page.values[url]]));
+      const pages = this.page.value();
+      const images: Record<string, string> = {};
+      for (const page of pages) {
+        this.versions[page.locale] = page.version;
+        for (const image of KIDS_IMAGES)
+          images[page.locale + '_' + image.url] = page.values[image.url];
+      }
       this.editingSaved.set(false);
-      this.form.reset({ values: images, published: page.published });
+      this.form.reset({
+        values: images,
+        published: {
+          en: pages.find((page) => page.locale === 'en')?.published ?? false,
+          ar: pages.find((page) => page.locale === 'ar')?.published ?? false,
+        },
+      });
     });
   }
 
   protected loadSavedText(): void {
     if (!this.page.hasValue() || this.editingSaved()) return;
-    const { values } = this.page.value();
-    const controls = this.form.controls.values.controls;
-    for (const field of KIDS_TEXT_FIELDS) {
-      if (!controls[field].dirty) controls[field].setValue(values[field]);
+    for (const page of this.page.value()) {
+      for (const field of KIDS_TEXT_FIELDS) {
+        const control = this.form.controls.values.controls[page.locale + '_' + field];
+        if (!control.dirty) control.setValue(page.values[field]);
+      }
     }
     this.editingSaved.set(true);
   }
@@ -135,14 +150,6 @@ export class KidsEditor {
     );
   }
 
-  protected selectLocale(locale: AppLanguage): void {
-    if (locale === this.locale() || !this.canLeave()) return;
-    this.form.markAsPristine();
-    this.error.set('');
-    this.message.set('');
-    this.locale.set(locale);
-  }
-
   protected uploadBusy(busy: boolean): void {
     this.uploads.update((count) => count + (busy ? 1 : -1));
   }
@@ -153,11 +160,12 @@ export class KidsEditor {
     this.message.set('');
     const controls = this.form.controls.values.controls;
     if (this.editingSaved()) {
-      for (const section of KIDS_COPY_SECTIONS) {
-        for (const field of section.fields) {
-          const control = controls[field];
-          if (field !== 'story_note' && control.dirty && !control.value.trim()) {
-            control.setErrors({ required: true });
+      for (const locale of LANGUAGES) {
+        for (const section of KIDS_COPY_SECTIONS) {
+          for (const field of section.fields) {
+            const control = controls[locale + '_' + field];
+            if (field !== 'story_note' && control.dirty && !control.value.trim())
+              control.setErrors({ required: true });
           }
         }
       }
@@ -168,36 +176,42 @@ export class KidsEditor {
       return;
     }
     if (!this.form.dirty) return;
-    const latest = this.page.value();
-    const published = this.form.controls.published.value;
-    const changes = Object.fromEntries(
-      Object.entries(controls)
-        .filter(
-          ([field, control]) =>
-            control.dirty &&
-            (control.value.trim() ||
-              this.editingSaved() ||
-              KIDS_IMAGES.some(({ url }) => url === field)),
-        )
-        .map(([field, control]) => [field, control.value.trim()]),
-    );
-    if (Object.keys(changes).length === 0 && published === latest.published) return;
     this.saving.set(true);
     this.form.disable();
     try {
-      const updated = await this.service.save(latest.locale, latest.version, changes, published);
-      if (!updated) {
-        this.error.set('CONFLICT');
-        return;
+      for (const page of this.page.value()) {
+        const locale = page.locale;
+        const publishedControl = this.form.controls.published.controls[locale];
+        const entries = Object.entries(controls).filter(([key]) => key.startsWith(locale + '_'));
+        const changes = Object.fromEntries(
+          entries
+            .filter(
+              ([key, control]) =>
+                control.dirty &&
+                (control.value.trim() ||
+                  this.editingSaved() ||
+                  KIDS_IMAGES.some(({ url }) => key === locale + '_' + url)),
+            )
+            .map(([key, control]) => [key.slice(3), control.value.trim()]),
+        );
+        if (!Object.keys(changes).length && !publishedControl.dirty) continue;
+        const updated = await this.service.save(
+          locale,
+          this.versions[locale] ?? page.version,
+          changes,
+          publishedControl.value,
+        );
+        if (!updated) {
+          this.error.set('CONFLICT');
+          return;
+        }
+        this.versions[locale] = updated;
+        for (const [, control] of entries) control.markAsPristine();
+        publishedControl.markAsPristine();
       }
-      this.page.set({
-        ...latest,
-        values: { ...latest.values, ...changes },
-        published,
-        version: updated,
-      });
       this.form.markAsPristine();
       this.message.set('SAVED');
+      this.page.reload();
     } catch {
       this.error.set('SAVE_ERROR');
     } finally {
