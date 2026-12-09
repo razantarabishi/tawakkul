@@ -3,6 +3,7 @@ import { managerCanActivateChild } from '../core/guards/manager-guard';
 import { AdminMedia } from './shared/services/admin-media';
 import { collectionEditorCanDeactivate } from './catalog-management/collection-editor/collection-editor-guard';
 import { kidsEditorCanDeactivate } from './storefront-content/kids-editor/kids-editor-guard';
+import { careEditorCanDeactivate } from './customer-care/care-editor-guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -11,6 +12,11 @@ export const ADMIN_ROUTES: Routes = [
     canActivateChild: [managerCanActivateChild],
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
+      {
+        path: 'customer-care/:page',
+        canDeactivate: [careEditorCanDeactivate],
+        loadComponent: () => import('./customer-care/care-editor').then((m) => m.CareEditor),
+      },
       {
         path: '',
         redirectTo: 'dashboard',

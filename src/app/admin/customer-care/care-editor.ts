@@ -1,0 +1,242 @@
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  resource,
+  signal,
+  untracked,
+} from '@angular/core';
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { DialogModule } from 'primeng/dialog';
+import { NotificationService } from '../../shared/services/notification.service';
+import { FormFields } from '../../shared/components/form-fields/form-fields';
+import { FormField } from '../../shared/components/form-fields/form-field';
+import { CARE_PAGES, CareContent, CareEntry, CareText } from '../../shared/models/customer-care';
+import { CustomerCareService } from '../../shared/services/customer-care.service';
+
+const LANGUAGES = ['en', 'ar'] as const;
+const PREFIX = 'ADMIN.CARE.';
+function copyGroup(value?: CareText, limit = 300) {
+  const fb = new FormBuilder().nonNullable;
+  return fb.group({
+    en: [value?.en ?? '', Validators.maxLength(limit)],
+    ar: [value?.ar ?? '', Validators.maxLength(limit)],
+  });
+}
+function entryGroup(value?: CareEntry) {
+  const fb = new FormBuilder().nonNullable;
+  return fb.group({
+    id: value?.id ?? crypto.randomUUID(),
+    group: copyGroup(value?.group),
+    title: copyGroup(value?.title),
+    body: copyGroup(value?.body, 10000),
+  });
+}
+@Component({
+  selector: 'app-care-editor',
+  imports: [FormFields, ReactiveFormsModule, RouterLink, TranslatePipe, DialogModule],
+  providers: [CustomerCareService],
+  templateUrl: './care-editor.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CareEditor {
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap, {
+    initialValue: this.route.snapshot.paramMap,
+  });
+  protected readonly config = computed(() =>
+    CARE_PAGES.find((page) => page.key === this.params().get('page')),
+  );
+  private readonly service = inject(CustomerCareService);
+  private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly document = inject(DOCUMENT);
+  private readonly translate = inject(TranslateService);
+  private readonly notifications = inject(NotificationService);
+  protected readonly pendingRemoval = signal<ReturnType<typeof entryGroup> | null>(null);
+  private removalTrigger: HTMLElement | null = null;
+  protected readonly state = resource({
+    params: () => this.config()?.key,
+    loader: ({ params, abortSignal }) => this.service.load(params, abortSignal, true),
+  });
+  protected readonly entries = new FormArray<ReturnType<typeof entryGroup>>([]);
+  protected readonly form = this.fb.group({
+    eyebrow: copyGroup(undefined, 3000),
+    intro: copyGroup(undefined, 3000),
+    entries: this.entries,
+  });
+  protected readonly saving = signal(false);
+  protected readonly error = signal('');
+  protected readonly success = signal('');
+  protected readonly headerFields: readonly FormField[] = [
+    ...this.fields('eyebrow', this.form.controls.eyebrow, 'EYEBROW', false, 3000),
+    ...this.fields('intro', this.form.controls.intro, 'INTRO', true, 3000),
+  ];
+  private readonly fieldCache = new WeakMap<ReturnType<typeof entryGroup>, readonly FormField[]>();
+  constructor() {
+    effect(() => {
+      if (!this.state.hasValue()) return;
+      const document = this.state.value();
+      untracked(() => {
+        this.pendingRemoval.set(null);
+        this.entries.clear();
+        this.form.reset({ eyebrow: document?.content.eyebrow, intro: document?.content.intro });
+        for (const entry of document?.content.entries ?? []) this.entries.push(entryGroup(entry));
+        this.form.markAsPristine();
+        this.error.set('');
+      });
+    });
+  }
+  private fields(
+    id: string,
+    group: ReturnType<typeof copyGroup>,
+    label: string,
+    multiline = false,
+    maxLength = 300,
+  ): readonly FormField[] {
+    return LANGUAGES.map((locale) => ({
+      kind: multiline ? 'textarea' : 'input',
+      id: 'care-' + id + '-' + locale,
+      labelKey: PREFIX + label + '_' + locale.toUpperCase(),
+      placeholderKey: PREFIX + label + '_PLACEHOLDER',
+      direction: locale === 'ar' ? 'rtl' : 'ltr',
+      control: group.controls[locale],
+      maxLength,
+      rows: multiline ? 4 : undefined,
+      optional: true,
+    }));
+  }
+  protected entryFields(entry: ReturnType<typeof entryGroup>): readonly FormField[] {
+    let fields = this.fieldCache.get(entry);
+    if (!fields) {
+      const id = entry.controls.id.value;
+      fields = [
+        ...(this.config()?.key === 'faq'
+          ? this.fields(id + '-group', entry.controls.group, 'GROUP')
+          : []),
+        ...this.fields(
+          id + '-title',
+          entry.controls.title,
+          this.config()?.key === 'faq' ? 'QUESTION' : 'HEADING',
+        ),
+        ...this.fields(
+          id + '-body',
+          entry.controls.body,
+          this.config()?.key === 'faq' ? 'ANSWER' : 'BODY',
+          true,
+          10000,
+        ),
+      ];
+      this.fieldCache.set(entry, fields);
+    }
+    return fields;
+  }
+  protected add(): void {
+    if (this.saving() || this.entries.length >= 100) return;
+    this.entries.push(entryGroup());
+    this.form.markAsDirty();
+  }
+  protected remove(index: number): void {
+    if (this.saving()) return;
+    const active = this.document.activeElement;
+    this.removalTrigger = active instanceof HTMLElement ? active : null;
+    this.pendingRemoval.set(this.entries.at(index));
+  }
+  protected confirmRemoval(): void {
+    const entry = this.pendingRemoval();
+    if (this.saving() || !entry) return;
+    const index = this.entries.controls.indexOf(entry);
+    if (index < 0) {
+      this.pendingRemoval.set(null);
+      return;
+    }
+    this.entries.removeAt(index);
+    this.form.markAsDirty();
+    this.success.set('');
+    this.pendingRemoval.set(null);
+  }
+  protected restoreRemovalFocus(): void {
+    const target = this.removalTrigger?.isConnected
+      ? this.removalTrigger
+      : this.document.getElementById('care-add-entry');
+    target?.focus({ preventScroll: true });
+    this.removalTrigger = null;
+  }
+  protected move(index: number, delta: number): void {
+    const next = index + delta;
+    if (this.saving() || next < 0 || next >= this.entries.length) return;
+    const entry = this.entries.at(index);
+    this.entries.removeAt(index);
+    this.entries.insert(next, entry);
+    this.form.markAsDirty();
+    this.document.getElementById('care-move-' + delta + '-' + entry.controls.id.value)?.focus();
+  }
+  canLeave(): boolean {
+    return (
+      !this.saving() &&
+      (!this.form.dirty ||
+        !!this.document.defaultView?.confirm(this.translate.instant(PREFIX + 'DISCARD')))
+    );
+  }
+  protected async save(published: boolean): Promise<void> {
+    const config = this.config();
+    if (this.saving() || !config || !this.state.hasValue() || !this.state.value()) return;
+    this.error.set('');
+    this.success.set('');
+    for (const entry of this.entries.controls) {
+      let hasContent = false;
+      for (const locale of LANGUAGES) {
+        const title = entry.controls.title.controls[locale];
+        const body = entry.controls.body.controls[locale];
+        if (title.value.trim() || body.value.trim()) hasContent = true;
+        if (!!title.value.trim() !== !!body.value.trim()) {
+          (!title.value.trim() ? title : body).setErrors({ required: true });
+        }
+      }
+      if (!hasContent) entry.controls.title.controls.en.setErrors({ required: true });
+    }
+    if (this.form.invalid || (published && !this.entries.length)) {
+      this.form.markAllAsTouched();
+      this.error.set('INVALID');
+      return;
+    }
+    const value = this.form.getRawValue();
+    const trim = (text: CareText): CareText => ({ en: text.en.trim(), ar: text.ar.trim() });
+    const content: CareContent = {
+      eyebrow: trim(value.eyebrow),
+      intro: trim(value.intro),
+      entries: value.entries.map((entry) => ({
+        ...entry,
+        group: trim(entry.group),
+        title: trim(entry.title),
+        body: trim(entry.body),
+      })),
+    };
+    this.saving.set(true);
+    this.form.disable();
+    try {
+      const saved = await this.service.save(
+        config.key,
+        this.state.value()!.version,
+        content,
+        published,
+      );
+      this.state.set(saved);
+      this.form.markAsPristine();
+      this.success.set(published ? 'PUBLISHED_SUCCESS' : 'DRAFT_SUCCESS');
+      this.notifications.success(PREFIX + (published ? 'PUBLISHED_SUCCESS' : 'DRAFT_SUCCESS'));
+    } catch (error) {
+      this.error.set(
+        error instanceof Error && error.message === 'CONFLICT' ? 'CONFLICT' : 'SAVE_ERROR',
+      );
+    } finally {
+      this.form.enable();
+      this.saving.set(false);
+    }
+  }
+}

@@ -1,0 +1,188 @@
+<section class="min-w-0 pb-6">
+  <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold">
+          {{ config()?.label ?? 'FOOTER.CUSTOMER_CARE' | translate }}
+        </h1>
+        @if (state.hasValue() && state.value(); as saved) {
+          <span
+            class="rounded-full bg-white px-3 py-1 text-xs"
+            [class.text-emerald-700]="saved.published"
+          >
+            {{ (saved.published ? 'ADMIN.CATALOG.PUBLISHED' : 'ADMIN.CATALOG.DRAFT') | translate }}
+          </span>
+        }
+      </div>
+      <p class="mt-2 max-w-2xl text-sm text-[#777583]">{{ 'ADMIN.CARE.HINT' | translate }}</p>
+    </div>
+    <a
+      [routerLink]="config()?.route"
+      target="_blank"
+      rel="noopener"
+      class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+    >
+      {{ 'ADMIN.CARE.VIEW' | translate }}<i aria-hidden="true" class="pi pi-external-link"></i>
+    </a>
+  </header>
+  @if (state.isLoading()) {
+    <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-6 text-sm">
+      {{ 'ADMIN.CARE.LOADING' | translate }}
+    </p>
+  } @else if (state.error() || !state.value()) {
+    <div class="rounded-lg bg-red-50 p-6 text-sm text-red-800">
+      <p role="alert">{{ 'ADMIN.CARE.LOAD_ERROR' | translate }}</p>
+      <button type="button" (click)="state.reload()" class="mt-3 min-h-11 underline">
+        {{ 'KIDS.RETRY' | translate }}
+      </button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save(true)" [attr.aria-busy]="saving()" novalidate>
+      <article class="mb-5 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+        <h2 class="mb-5 text-sm font-semibold">{{ 'ADMIN.CARE.PAGE_HEADER' | translate }}</h2>
+        <app-form-fields [fields]="headerFields" size="sm" />
+      </article>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-sm font-semibold">
+          {{
+            (config()?.key === 'faq' ? 'ADMIN.CARE.QUESTIONS' : 'ADMIN.CARE.SECTIONS') | translate
+          }}
+        </h2>
+        <button
+          type="button"
+          (click)="add()"
+          id="care-add-entry"
+          [disabled]="saving() || entries.length >= 100"
+          class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm disabled:opacity-50"
+        >
+          <i aria-hidden="true" class="pi pi-plus"></i
+          >{{
+            (config()?.key === 'faq' ? 'ADMIN.CARE.ADD_QUESTION' : 'ADMIN.CARE.ADD_SECTION')
+              | translate
+          }}
+        </button>
+      </div>
+      <div class="space-y-5">
+        @for (entry of entries.controls; track entry.controls.id.value; let index = $index) {
+          <article class="rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-sm font-semibold">
+                {{
+                  (config()?.key === 'faq' ? 'ADMIN.CARE.QUESTION_ITEM' : 'ADMIN.CARE.SECTION_ITEM')
+                    | translate: { number: index + 1 }
+                }}
+              </h3>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  [id]="'care-move--1-' + entry.controls.id.value"
+                  (click)="move(index, -1)"
+                  [disabled]="saving() || index === 0"
+                  [attr.aria-label]="'ADMIN.CARE.MOVE_UP' | translate"
+                  class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] disabled:opacity-40"
+                >
+                  <i aria-hidden="true" class="pi pi-arrow-up"></i>
+                </button>
+                <button
+                  type="button"
+                  [id]="'care-move-1-' + entry.controls.id.value"
+                  (click)="move(index, 1)"
+                  [disabled]="saving() || index === entries.length - 1"
+                  [attr.aria-label]="'ADMIN.CARE.MOVE_DOWN' | translate"
+                  class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] disabled:opacity-40"
+                >
+                  <i aria-hidden="true" class="pi pi-arrow-down"></i>
+                </button>
+                <button
+                  type="button"
+                  (click)="remove(index)"
+                  [disabled]="saving()"
+                  [attr.aria-label]="'ADMIN.CARE.REMOVE' | translate"
+                  class="grid size-11 place-items-center rounded-md text-red-800 hover:bg-red-50 disabled:opacity-40"
+                >
+                  <i aria-hidden="true" class="pi pi-trash"></i>
+                </button>
+              </div>
+            </div>
+            <app-form-fields [fields]="entryFields(entry)" size="sm" />
+          </article>
+        } @empty {
+          <p
+            class="rounded-lg border border-dashed border-[#e4e3e7] bg-white p-8 text-center text-sm text-[#777583]"
+          >
+            {{ 'ADMIN.CARE.EMPTY' | translate }}
+          </p>
+        }
+      </div>
+      <footer
+        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <div class="min-w-0 flex-1" aria-live="polite">
+          @if (error()) {
+            <p role="alert" class="text-sm text-red-800">
+              {{ 'ADMIN.CARE.' + error() | translate }}
+            </p>
+          } @else if (success()) {
+            <p role="status" class="text-sm text-emerald-800">
+              {{ 'ADMIN.CARE.' + success() | translate }}
+            </p>
+          } @else {
+            <p class="text-xs text-[#777583]">{{ 'ADMIN.CARE.SAVE_HINT' | translate }}</p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            (click)="save(false)"
+            [disabled]="saving()"
+            class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm disabled:opacity-50"
+          >
+            {{ 'ADMIN.PRODUCT_EDITOR.SAVE_DRAFT' | translate }}
+          </button>
+          <button
+            type="submit"
+            [disabled]="saving()"
+            class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+          >
+            {{ (saving() ? 'ADMIN.CARE.SAVING' : 'ADMIN.PRODUCT_EDITOR.PUBLISH') | translate }}
+          </button>
+        </div>
+      </footer>
+    </form>
+  }
+</section>
+<p-dialog
+  [visible]="pendingRemoval() !== null"
+  (visibleChange)="!$event && pendingRemoval.set(null)"
+  (onHide)="restoreRemovalFocus()"
+  [header]="
+    (config()?.key === 'faq' ? 'ADMIN.CARE.DELETE_QUESTION' : 'ADMIN.CARE.DELETE_SECTION')
+      | translate
+  "
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closeAriaLabel]="'CATALOG.CLOSE' | translate"
+  styleClass="!w-md !max-w-[calc(100vw-2rem)] !rounded-lg"
+>
+  <p class="text-sm leading-relaxed text-[#666474]">
+    {{ 'ADMIN.CARE.DELETE_CONFIRM' | translate }}
+  </p>
+  <ng-template #footer>
+    <button
+      type="button"
+      (click)="pendingRemoval.set(null)"
+      class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+    >
+      {{ 'ADMIN.PRODUCT_EDITOR.CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      (click)="confirmRemoval()"
+      class="min-h-11 rounded-md bg-red-700 px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+    >
+      {{ 'ADMIN.CARE.DELETE_ACTION' | translate }}
+    </button>
+  </ng-template>
+</p-dialog>
