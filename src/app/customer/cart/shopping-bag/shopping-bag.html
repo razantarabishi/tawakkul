@@ -31,35 +31,164 @@
       </div>
 
       <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div
-          class="flex min-h-full flex-col items-center justify-center px-4 py-10 text-center sm:px-8 sm:py-16"
-        >
-          <svg
-            class="size-9 shrink-0 text-[#801e3e]"
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.4"
-          >
-            <path d="M5 8h14l-1 13H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2" />
-          </svg>
-          <p class="mt-6 text-lg leading-tight font-semibold uppercase sm:text-2xl">
-            {{ 'CUSTOMER.SHOPPING_BAG.EMPTY_TITLE' | translate }}
+        @if (reference(); as ref) {
+          <p role="status" class="m-5 bg-[#f6edf0] p-4 text-sm">
+            {{ 'TAILOR.RECEIVED' | translate: { reference: ref } }}
           </p>
-          <p class="mt-2 text-sm text-[#5c5759]">
-            {{ 'CUSTOMER.SHOPPING_BAG.EMPTY_DESCRIPTION' | translate }}
-          </p>
-          <a
-            class="mt-8 inline-flex min-h-12 w-full max-w-full items-center justify-center bg-[#0e0e0f] px-4 py-3 text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#801e3e] sm:w-auto sm:px-7 sm:tracking-[0.16em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] aria-disabled:pointer-events-none"
-            [routerLink]="collectionRoute()"
-            role="link"
-            [attr.aria-disabled]="collectionRoute() ? null : 'true'"
-            (click)="collectionRoute() && setVisible(false)"
+        }
+        @if (bag.lines().length) {
+          <div class="space-y-5 p-4 sm:p-6">
+            <p role="status" class="border-s-2 border-[#801e3e] bg-[#f6edf0] p-3 text-sm">
+              {{ 'TAILOR.NOT_SUBMITTED' | translate }}
+            </p>
+            @for (line of bag.lines(); track line.id) {
+              <article class="border-b border-[#e9e6e7] pb-5">
+                <a
+                  [routerLink]="['/product', line.product.slug]"
+                  (click)="setVisible(false)"
+                  class="font-semibold"
+                  >{{ line.product.name }}</a
+                >
+                <p class="mt-2 text-sm">
+                  {{ 'WOMEN.COLOUR' | translate }}: {{ line.variant.color?.label || '—' }}
+                </p>
+                <p class="text-sm">
+                  {{ 'CATALOG.SIZES' | translate }}:
+                  {{
+                    line.tailoring ? ('TAILOR.CUSTOM' | translate) : line.variant.size?.label || '—'
+                  }}
+                </p>
+                <p class="text-sm">
+                  {{ 'WOMEN.QUANTITY' | translate }}: {{ line.quantity }} ·
+                  {{ money(line.variant.price * line.quantity, line.product.currency) }}
+                </p>
+                @if (line.tailoring; as tailoring) {
+                  <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    @for (field of fields; track field.key) {
+                      <div>
+                        <dt class="text-[#636369]">{{ 'TAILOR.' + field.key | translate }}</dt>
+                        <dd>{{ tailoring.values[field.key] }} {{ field.unit }}</dd>
+                      </div>
+                    }
+                  </dl>
+                  <p class="mt-3 text-xs whitespace-pre-line">{{ tailoring.notes }}</p>
+                }
+                <button
+                  class="mt-2 min-h-11 text-sm underline disabled:opacity-50"
+                  [disabled]="busy()"
+                  (click)="bag.remove(line.id)"
+                >
+                  {{ 'TAILOR.REMOVE' | translate }}
+                </button>
+              </article>
+            }
+            <p class="text-xs text-[#636369]">{{ 'TAILOR.REQUEST_HELP' | translate }}</p>
+            @if (auth.user()) {
+              <form [formGroup]="contact" (ngSubmit)="submit()" class="space-y-4">
+                <div>
+                  <label for="bag-name" class="mb-2 block text-sm">{{
+                    'TAILOR.NAME' | translate
+                  }}</label>
+                  <input
+                    id="bag-name"
+                    formControlName="name"
+                    autocomplete="name"
+                    maxlength="120"
+                    class="min-h-11 w-full border border-[#c9c5c7] px-3"
+                    [attr.aria-invalid]="
+                      contact.controls.name.touched && contact.controls.name.invalid
+                    "
+                  />
+                </div>
+                <div>
+                  <label for="bag-phone" class="mb-2 block text-sm">{{
+                    'TAILOR.PHONE' | translate
+                  }}</label>
+                  <input
+                    id="bag-phone"
+                    formControlName="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    maxlength="40"
+                    class="min-h-11 w-full border border-[#c9c5c7] px-3"
+                    [attr.aria-invalid]="
+                      contact.controls.phone.touched && contact.controls.phone.invalid
+                    "
+                  />
+                </div>
+                <div>
+                  <label for="bag-address" class="mb-2 block text-sm">{{
+                    'TAILOR.ADDRESS' | translate
+                  }}</label>
+                  <textarea
+                    id="bag-address"
+                    formControlName="address"
+                    autocomplete="street-address"
+                    maxlength="500"
+                    class="min-h-24 w-full border border-[#c9c5c7] p-3"
+                    [attr.aria-invalid]="
+                      contact.controls.address.touched && contact.controls.address.invalid
+                    "
+                  ></textarea>
+                </div>
+                @if (contact.touched && contact.invalid) {
+                  <p role="alert" class="text-sm text-[#801e3e]">
+                    {{ 'TAILOR.CONTACT_REQUIRED' | translate }}
+                  </p>
+                }
+                @if (error(); as errorKey) {
+                  <p role="alert" class="text-sm text-[#801e3e]">
+                    {{ errorKey | translate }}
+                  </p>
+                }
+                <button
+                  class="min-h-12 w-full bg-[#801e3e] px-4 text-white disabled:opacity-50"
+                  [disabled]="busy()"
+                  type="submit"
+                >
+                  {{ (busy() ? 'TAILOR.SENDING' : 'TAILOR.SUBMIT') | translate }}
+                </button>
+              </form>
+            } @else {
+              <a
+                routerLink="/login"
+                (click)="setVisible(false)"
+                class="inline-flex min-h-11 items-center underline"
+                >{{ 'TAILOR.LOGIN' | translate }}</a
+              >
+            }
+          </div>
+        } @else if (!reference()) {
+          <div
+            class="flex min-h-full flex-col items-center justify-center px-4 py-10 text-center sm:px-8 sm:py-16"
           >
-            {{ 'CUSTOMER.SHOPPING_BAG.SHOP_COLLECTION' | translate }}
-          </a>
-        </div>
+            <svg
+              class="size-9 shrink-0 text-[#801e3e]"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            >
+              <path d="M5 8h14l-1 13H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+            <p class="mt-6 text-lg leading-tight font-semibold uppercase sm:text-2xl">
+              {{ 'CUSTOMER.SHOPPING_BAG.EMPTY_TITLE' | translate }}
+            </p>
+            <p class="mt-2 text-sm text-[#5c5759]">
+              {{ 'CUSTOMER.SHOPPING_BAG.EMPTY_DESCRIPTION' | translate }}
+            </p>
+            <a
+              class="mt-8 inline-flex min-h-12 w-full max-w-full items-center justify-center bg-[#0e0e0f] px-4 py-3 text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#801e3e] sm:w-auto sm:px-7 sm:tracking-[0.16em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] aria-disabled:pointer-events-none"
+              [routerLink]="collectionRoute()"
+              role="link"
+              [attr.aria-disabled]="collectionRoute() ? null : 'true'"
+              (click)="collectionRoute() && setVisible(false)"
+            >
+              {{ 'CUSTOMER.SHOPPING_BAG.SHOP_COLLECTION' | translate }}
+            </a>
+          </div>
+        }
       </div>
     </ng-template>
   </p-drawer>
