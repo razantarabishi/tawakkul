@@ -40,12 +40,14 @@
       }
     } @else if (page.kind === 'contact') {
       <p class="mt-6 leading-relaxed">{{ page.description | translate }}</p>
+    } @else if (page.kind === 'size') {
+      <p class="mt-6 leading-relaxed">{{ 'SIZE_GUIDES.CUSTOMER_HINT' | translate }}</p>
     }
   </header>
   <div
     class="grid items-start gap-12 border-t border-[#e9e6e7] pt-10 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,46rem)] lg:gap-16"
   >
-    <div class="min-w-0 lg:col-start-2 lg:row-start-1" [hidden]="page.kind === 'size'">
+    <div class="min-w-0 lg:col-start-2 lg:row-start-1">
       @if (managed) {
         @if (content.isLoading()) {
           <p role="status" class="text-sm text-[#5c5759]">{{ 'ADMIN.CARE.LOADING' | translate }}</p>
@@ -125,6 +127,14 @@
             >{{ 'COMMON.CONTACT_US' | translate }}</a
           >
         </div>
+      } @else if (page.kind === 'size') {
+        @defer (on immediate) {
+          <app-size-guide />
+        } @placeholder {
+          <p role="status" class="text-sm text-[#5c5759]">
+            {{ 'SIZE_GUIDES.LOADING' | translate }}
+          </p>
+        }
       } @else if (page.kind === 'contact') {
         @defer (on immediate) {
           <app-contact-form />

@@ -1,0 +1,424 @@
+<section class="min-w-0 pb-4">
+  <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ 'SIZE_GUIDES.TITLE' | translate }}</h1>
+      <p class="mt-2 text-sm text-[#777583]">{{ 'SIZE_GUIDES.HINT' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      (click)="choose(null)"
+      [disabled]="busy()"
+      class="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white disabled:opacity-50"
+    >
+      <i aria-hidden="true" class="pi pi-plus text-xs"></i>{{ 'SIZE_GUIDES.NEW' | translate }}
+    </button>
+  </header>
+  @if (state.isLoading()) {
+    <p role="status" class="p-6">{{ 'SIZE_GUIDES.LOADING' | translate }}</p>
+  } @else if (state.error()) {
+    <div role="alert" class="rounded-lg bg-red-50 p-6 text-red-800">
+      <p>{{ 'SIZE_GUIDES.REQUEST_ERROR' | translate }}</p>
+      <button type="button" (click)="state.reload()" class="mt-3 min-h-11 underline">
+        {{ 'SIZE_GUIDES.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (state.hasValue()) {
+    <p
+      class="mb-4 flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50/50 px-3 py-2 text-xs leading-5 text-blue-700"
+    >
+      <i aria-hidden="true" class="pi pi-info-circle mt-1 text-xs"></i
+      >{{ 'SIZE_GUIDES.PLACEHOLDER_NOTE' | translate }}
+    </p>
+    <div class="grid min-w-0 gap-4 lg:grid-cols-[16.25rem_minmax(0,1fr)]">
+      <nav
+        [attr.aria-label]="'SIZE_GUIDES.TITLE' | translate"
+        class="overflow-hidden rounded-lg border border-[#e4e3e7] bg-white"
+      >
+        @for (guide of guides(); track guide.id) {
+          <button
+            type="button"
+            (click)="choose(guide)"
+            [disabled]="busy()"
+            [attr.aria-pressed]="selected()?.id === guide.id"
+            class="flex min-h-16 w-full items-center gap-3 border-b border-[#e4e3e7] px-4 py-3 text-start text-sm hover:bg-[#faf5f7] aria-pressed:bg-[#faf5f7] disabled:opacity-50"
+          >
+            <i aria-hidden="true" class="pi pi-pencil shrink-0 text-[#811a3d]"></i
+            ><span class="min-w-0"
+              ><span class="block font-medium wrap-anywhere">{{ label(guide.content.title) }}</span
+              ><span class="mt-1 block text-xs text-[#777583]"
+                >{{ guide.content.rows.length }} {{ 'SIZE_GUIDES.SIZES_COUNT' | translate }} ·
+                {{ guide.content.unit }}</span
+              ></span
+            >
+          </button>
+        } @empty {
+          <p class="p-4 text-sm text-[#777583]">{{ 'SIZE_GUIDES.EMPTY_ADMIN' | translate }}</p>
+        }
+      </nav>
+      <form [formGroup]="form" (ngSubmit)="save()" class="min-w-0">
+        @if (error()) {
+          <p role="alert" class="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-800">
+            {{ 'SIZE_GUIDES.' + error() | translate }}
+          </p>
+        }
+        @if (success()) {
+          <p role="status" class="sr-only">{{ 'SIZE_GUIDES.SAVED' | translate }}</p>
+        }
+        <fieldset [disabled]="busy()" class="min-w-0 space-y-4 disabled:opacity-70">
+          <section class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-sm font-semibold">{{ 'SIZE_GUIDES.DETAILS' | translate }}</h2>
+              <div
+                role="group"
+                [attr.aria-label]="'COMMON.LANGUAGE' | translate"
+                class="flex gap-1"
+              >
+                @for (lang of languages; track lang) {
+                  <button
+                    type="button"
+                    (click)="editingLanguage.set(lang)"
+                    [attr.aria-pressed]="editingLanguage() === lang"
+                    class="min-h-9 rounded px-3 text-xs text-[#777583] aria-pressed:bg-[#faf0f4] aria-pressed:text-[#811a3d]"
+                  >
+                    {{ 'SIZE_GUIDES.' + lang | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+              <label class="grid gap-2 text-sm"
+                ><span
+                  >{{ 'SIZE_GUIDES.NAME' | translate
+                  }}<span class="text-red-700" aria-hidden="true">*</span></span
+                ><input
+                  [formControl]="form.controls.title.controls[editingLanguage()]"
+                  [dir]="editingLanguage() === 'ar' ? 'rtl' : 'ltr'"
+                  maxlength="200"
+                  class="min-h-10 w-full rounded-md border border-[#dcd9de] px-3"
+              /></label>
+              <label class="grid gap-2 text-sm"
+                ><span>{{ 'SIZE_GUIDES.UNIT' | translate }}</span
+                ><select
+                  formControlName="unit"
+                  class="min-h-10 rounded-md border border-[#dcd9de] bg-white px-3 text-sm"
+                >
+                  <option value="cm">{{ 'SIZE_GUIDES.CM' | translate }}</option>
+                  <option value="in">{{ 'SIZE_GUIDES.IN' | translate }}</option>
+                </select></label
+              >
+            </div>
+            <div class="mt-4 grid gap-2 text-sm">
+              <label for="guide-categories">{{
+                'SIZE_GUIDES.CATEGORIES' | translate
+              }}</label><p-multiselect
+                inputId="guide-categories"
+                formControlName="categories"
+                [options]="state.value().categories"
+                optionLabel="label"
+                optionValue="id"
+                [filter]="true"
+                [showClear]="true"
+                display="chip"
+                [placeholder]="'SIZE_GUIDES.SELECT' | translate"
+                styleClass="w-full"
+              />
+            </div>
+            <details class="group mt-2 text-xs text-[#777583]">
+              <summary
+                class="min-h-8 cursor-pointer list-none py-1 underline-offset-4 hover:underline"
+              >
+                {{
+                  'SIZE_GUIDES.ASSIGNED_COUNT'
+                    | translate: { count: form.controls.products.value.length }
+                }}<i aria-hidden="true" class="pi pi-angle-down ms-2 text-xs"></i>
+              </summary>
+              <div class="mt-2 grid gap-4 border-t border-[#e4e3e7] pt-4">
+                <div class="grid gap-2 text-sm">
+                  <label for="guide-products">{{
+                    'SIZE_GUIDES.PRODUCTS' | translate
+                  }}</label><p-multiselect
+                    inputId="guide-products"
+                    formControlName="products"
+                    [options]="state.value().products"
+                    optionLabel="label"
+                    optionValue="id"
+                    [filter]="true"
+                    [showClear]="true"
+                    display="chip"
+                    styleClass="w-full"
+                  />
+                </div>
+                <label class="grid gap-2 text-sm"
+                  ><span>{{ 'SIZE_GUIDES.BASIS' | translate }}</span
+                  ><select
+                    formControlName="basis"
+                    class="min-h-10 rounded-md border border-[#dcd9de] bg-white px-3"
+                  >
+                    <option value="body">{{ 'SIZE_GUIDES.BODY' | translate }}</option>
+                    <option value="garment">{{ 'SIZE_GUIDES.GARMENT' | translate }}</option>
+                  </select></label
+                >
+                <p>{{ 'SIZE_GUIDES.UNIT_HINT' | translate }}</p>
+                <p>{{ 'SIZE_GUIDES.ASSIGN_HINT' | translate }}</p>
+              </div>
+            </details>
+          </section>
+          <section class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white p-5">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-sm font-semibold">{{ 'SIZE_GUIDES.TABLE' | translate }}</h2>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  (click)="addColumn()"
+                  [disabled]="columns.length >= 12"
+                  class="min-h-9 rounded-md border border-[#e4e3e7] px-3 text-sm disabled:opacity-50"
+                >
+                  + {{ 'SIZE_GUIDES.COLUMN' | translate }}</button
+                ><button
+                  type="button"
+                  (click)="addRow()"
+                  [disabled]="rows.length >= 100"
+                  class="min-h-9 rounded-md border border-[#e4e3e7] px-3 text-sm disabled:opacity-50"
+                >
+                  + {{ 'SIZE_GUIDES.SIZE' | translate }}
+                </button>
+              </div>
+            </div>
+            <div
+              class="overflow-x-auto rounded-md border border-[#e4e3e7]"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="'SIZE_GUIDES.TABLE' | translate"
+            >
+              <table class="w-full border-collapse text-xs">
+                <caption class="sr-only">
+                  {{
+                    'SIZE_GUIDES.TABLE' | translate
+                  }}
+                </caption>
+                <thead>
+                  <tr class="bg-[#f7f7f9]">
+                    <th scope="col" class="w-36 px-2 py-2 text-start font-normal text-[#777583]">
+                      {{ 'SIZE_GUIDES.SIZE' | translate }}
+                    </th>
+                    @for (c of columns.controls; track c.controls.id.value; let i = $index) {
+                      <th scope="col" class="min-w-40 px-2 py-1 text-start">
+                        <div class="flex items-center gap-1">
+                          <input
+                            [formControl]="c.controls.title.controls[editingLanguage()]"
+                            [dir]="editingLanguage() === 'ar' ? 'rtl' : 'ltr'"
+                            [attr.aria-label]="('SIZE_GUIDES.COLUMN' | translate) + ' ' + (i + 1)"
+                            [placeholder]="'SIZE_GUIDES.COLUMN' | translate"
+                            maxlength="200"
+                            class="min-h-10 w-full min-w-24 bg-transparent px-1 font-normal focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+                          /><button
+                            type="button"
+                            (click)="removeColumn(i)"
+                            [attr.aria-label]="
+                              ('SIZE_GUIDES.REMOVE_COLUMN' | translate) + ' ' + (i + 1)
+                            "
+                            class="min-h-10 min-w-9"
+                          >
+                            <i aria-hidden="true" class="pi pi-times text-xs"></i>
+                          </button>
+                        </div>
+                      </th>
+                    }
+                    <th scope="col" class="w-9">
+                      <span class="sr-only">{{ 'SIZE_GUIDES.REMOVE' | translate }}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of rows.controls; track r.controls.id.value; let i = $index) {
+                    <tr class="border-t border-[#e4e3e7]">
+                      <th scope="row" class="px-1 py-1 text-start">
+                        <input
+                          [formControl]="r.controls.label"
+                          [attr.aria-label]="('SIZE_GUIDES.SIZE' | translate) + ' ' + (i + 1)"
+                          maxlength="50"
+                          class="min-h-9 w-24 rounded border border-[#e4e3e7] px-2 font-normal"
+                        />
+                      </th>
+                      @for (v of r.controls.values.controls; track v; let j = $index) {
+                        <td class="px-1 py-1">
+                          <div class="relative">
+                            <input
+                              type="number"
+                              [formControl]="v"
+                              min="0.001"
+                              max="10000"
+                              step="any"
+                              placeholder="—"
+                              [attr.aria-label]="
+                                r.controls.label.value +
+                                ' ' +
+                                label(columns.at(j).controls.title.getRawValue())
+                              "
+                              class="min-h-9 w-full min-w-32 rounded border border-[#e4e3e7] ps-2 pe-9"
+                            /><span
+                              class="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 text-[10px] text-[#777583]"
+                              >{{ form.controls.unit.value }}</span
+                            >
+                          </div>
+                        </td>
+                      }
+                      <td>
+                        <button
+                          type="button"
+                          (click)="removeRow(i)"
+                          [attr.aria-label]="
+                            ('SIZE_GUIDES.REMOVE_SIZE' | translate) + ' ' + r.controls.label.value
+                          "
+                          class="min-h-10 min-w-9"
+                        >
+                          <i aria-hidden="true" class="pi pi-trash text-sm"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+            <h2 class="mb-5 text-sm font-semibold">{{ 'SIZE_GUIDES.GUIDANCE' | translate }}</h2>
+            <div class="grid items-start gap-4 sm:grid-cols-[11.25rem_minmax(0,1fr)]">
+              <div>
+                <span class="mb-2 block text-sm">{{ 'SIZE_GUIDES.IMAGE' | translate }}</span><label
+                  class="relative flex min-h-[18.75rem] cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-3 focus-within:outline-2 focus-within:outline-[#811a3d]"
+                >
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    (change)="upload($event)"
+                    [attr.aria-label]="'SIZE_GUIDES.UPLOAD_IMAGE' | translate"
+                    class="sr-only"
+                  />
+                  @if (form.controls.image.value) {
+                    <img
+                      [src]="form.controls.image.value"
+                      [alt]="'SIZE_GUIDES.IMAGE' | translate"
+                      class="max-h-72 w-full object-contain"
+                    />
+                  } @else {
+                    <svg
+                      viewBox="0 0 150 270"
+                      class="w-full"
+                      role="img"
+                      [attr.aria-label]="'SIZE_GUIDES.IMAGE' | translate"
+                    >
+                      <path
+                        d="M31 32 58 14Q75 4 92 14L119 32 130 112 113 115 106 69 114 258H36L44 69 37 115 20 112Z"
+                        fill="white"
+                        stroke="#a5a1ad"
+                        stroke-width="1.5"
+                      />
+                      @for (
+                        c of columns.controls.slice(0, 3);
+                        track c.controls.id.value;
+                        let i = $index
+                      ) {
+                        <line
+                          x1="43"
+                          x2="107"
+                          [attr.y1]="32 + i * 21"
+                          [attr.y2]="32 + i * 21"
+                          stroke="#811a3d"
+                          stroke-dasharray="3 3"
+                        />
+                        <text
+                          x="75"
+                          [attr.y]="29 + i * 21"
+                          text-anchor="middle"
+                          fill="#811a3d"
+                          class="text-[8px]"
+                        >
+                          {{ label(c.controls.title.getRawValue()) }}
+                        </text>
+                      }
+                    </svg>
+                  }
+                </label>
+                <p class="mt-2 text-[11px] text-[#777583]">
+                  {{ 'SIZE_GUIDES.UPLOAD_IMAGE' | translate }}
+                </p>
+                @if (form.controls.image.value) {
+                  <button
+                    type="button"
+                    (click)="form.controls.image.setValue(''); form.markAsDirty()"
+                    class="min-h-9 text-xs text-red-700 underline"
+                  >
+                    {{ 'SIZE_GUIDES.REMOVE' | translate }}
+                  </button>
+                }
+              </div>
+              <label class="grid gap-2 text-sm"
+                ><span>{{ 'SIZE_GUIDES.INSTRUCTIONS' | translate }}</span
+                ><textarea
+                  [formControl]="form.controls.instructions.controls[editingLanguage()]"
+                  [dir]="editingLanguage() === 'ar' ? 'rtl' : 'ltr'"
+                  rows="7"
+                  maxlength="10000"
+                  class="min-h-40 w-full rounded-md border border-[#e4e3e7] p-3"
+                ></textarea>
+              </label>
+            </div>
+            <details class="mt-4 text-xs text-[#777583]">
+              <summary class="min-h-9 cursor-pointer py-2">
+                {{ 'SIZE_GUIDES.PUBLISH' | translate }}
+              </summary>
+              <label class="flex min-h-11 items-center gap-3"
+                ><input
+                  type="checkbox"
+                  formControlName="published"
+                  class="size-4 accent-[#811a3d]"
+                /><span>{{ 'SIZE_GUIDES.PUBLISH' | translate }}</span></label
+              >
+              <p>{{ 'SIZE_GUIDES.PUBLISH_HINT' | translate }}</p>
+              <p class="mt-2">{{ 'SIZE_GUIDES.IMAGE_HINT' | translate }}</p>
+            </details>
+          </section>
+          <footer
+            class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#e4e3e7] bg-white px-5 py-3"
+          >
+            <p role="status" class="flex items-center gap-2 text-xs text-[#777583]">
+              <span
+                class="size-2 rounded-full"
+                [class]="selected()?.version && !form.dirty ? 'bg-emerald-700' : 'bg-amber-500'"
+              ></span
+              >{{
+                'SIZE_GUIDES.' +
+                  (form.dirty ? 'UNSAVED' : selected()?.version ? 'ALL_SAVED' : 'STARTER_DRAFT')
+                  | translate
+              }}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              @if (selected()) {
+                <button
+                  type="button"
+                  (click)="remove()"
+                  class="min-h-10 rounded-md bg-red-700 px-4 text-xs font-semibold text-white"
+                >
+                  {{ 'SIZE_GUIDES.DELETE' | translate }}
+                </button>
+              }
+              <button
+                type="button"
+                (click)="discard()"
+                [disabled]="!form.dirty"
+                class="min-h-10 rounded-md border border-[#e4e3e7] px-4 text-xs disabled:text-[#aaa4a7]"
+              >
+                {{ 'SIZE_GUIDES.RESET_SHORT' | translate }}</button><button
+                type="submit"
+                class="min-h-10 rounded-md bg-[#811a3d] px-4 text-xs font-semibold text-white"
+              >
+                {{ 'SIZE_GUIDES.' + (busy() ? 'SAVING' : 'SAVE') | translate }}
+              </button>
+            </div>
+          </footer>
+        </fieldset>
+      </form>
+    </div>
+  }
+</section>

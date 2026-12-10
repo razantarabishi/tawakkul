@@ -30,7 +30,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     route: null,
     children: [
       { key: 'FAQ', icon: 'pi-question-circle', route: '/admin/customer-care/faq' },
-      { key: 'SIZE_GUIDE', icon: 'pi-arrows-h', route: null },
+      { key: 'SIZE_GUIDE', icon: 'pi-arrows-h', route: '/admin/customer-care/size-guide' },
       { key: 'SHIPPING', icon: 'pi-truck', route: '/admin/customer-care/shipping' },
       { key: 'PRIVACY', icon: 'pi-shield', route: '/admin/customer-care/privacy' },
       { key: 'TERMS', icon: 'pi-file', route: '/admin/customer-care/terms' },

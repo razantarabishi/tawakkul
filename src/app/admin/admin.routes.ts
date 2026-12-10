@@ -5,6 +5,7 @@ import { collectionEditorCanDeactivate } from './catalog-management/collection-e
 import { kidsEditorCanDeactivate } from './storefront-content/kids-editor/kids-editor-guard';
 import { careEditorCanDeactivate } from './customer-care/care-editor-guard';
 import { storyEditorCanDeactivate } from './storefront-content/story-editor/story-editor-guard';
+import { sizeGuidesCanDeactivate } from './size-guides/size-guides-guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -13,6 +14,11 @@ export const ADMIN_ROUTES: Routes = [
     canActivateChild: [managerCanActivateChild],
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
+      {
+        path: 'customer-care/size-guide',
+        canDeactivate: [sizeGuidesCanDeactivate],
+        loadComponent: () => import('./size-guides/size-guides').then((m) => m.SizeGuides),
+      },
       {
         path: 'storefront-content/story',
         canDeactivate: [storyEditorCanDeactivate],

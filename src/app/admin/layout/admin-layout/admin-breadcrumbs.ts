@@ -14,6 +14,7 @@ export function adminBreadcrumbs(
   if (section === 'customer-care') {
     const labels: Readonly<Record<string, string>> = {
       faq: 'FAQ',
+      'size-guide': 'SIZE_GUIDE',
       shipping: 'SHIPPING',
       privacy: 'PRIVACY',
       terms: 'TERMS',

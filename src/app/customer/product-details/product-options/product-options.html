@@ -52,6 +52,7 @@
             class="text-[11px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
             >{{ 'CATALOG.SIZES' | translate }}</span><a
             routerLink="/size-guide"
+            [queryParams]="{ product: detail().product.id }"
             class="text-xs text-[#636369] underline underline-offset-4"
             >{{ 'COMMON.SIZE_GUIDE' | translate }}</a
           >
