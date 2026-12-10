@@ -7,36 +7,48 @@
         </h1>
       </div>
       <p class="mt-2 text-sm text-[#777583]">{{ 'ADMIN.KIDS_EDITOR.DESCRIPTION' | translate }}</p>
+      <p class="mt-2 max-w-3xl text-xs leading-relaxed text-[#777583]">
+        {{ 'ADMIN.CONTENT_EDITOR.LOAD_HINT' | translate }}
+      </p>
     </div>
-    <a
-      routerLink="/kids"
-      target="_blank"
-      rel="noopener"
-      class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-    >
-      <i class="pi pi-external-link" aria-hidden="true"></i>
-      {{ 'ADMIN.KIDS_EDITOR.VIEW_PAGE' | translate }}
-    </a>
-  </header>
-
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    @if (page.hasValue()) {
-      <button
-        type="button"
-        (click)="loadSavedText()"
-        [disabled]="editingSaved() || saving()"
-        class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-60"
+    <div class="flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto">
+      <a
+        routerLink="/kids"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
       >
-        <i class="pi pi-file-edit" aria-hidden="true"></i>
-        {{
-          (editingSaved()
-            ? 'ADMIN.KIDS_EDITOR.SAVED_TEXT_LOADED'
-            : 'ADMIN.KIDS_EDITOR.LOAD_SAVED_TEXT'
-          ) | translate
-        }}
-      </button>
-    }
-  </div>
+        <i class="pi pi-external-link" aria-hidden="true"></i>
+        {{ 'ADMIN.KIDS_EDITOR.VIEW_PAGE' | translate }}
+      </a>
+      @if (page.hasValue()) {
+        <button
+          type="button"
+          (click)="loadSavedText()"
+          [disabled]="editingSaved() || saving() || uploads() > 0"
+          class="group inline-flex min-h-12 w-full shrink-0 items-center gap-3 rounded-lg border border-[#811a3d]/20 bg-white py-1.5 ps-1.5 pe-4 text-start text-sm font-medium text-[#811a3d] shadow-sm transition hover:border-[#811a3d]/50 hover:bg-[#faf5f7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:cursor-default disabled:shadow-none sm:w-auto"
+        >
+          <span
+            class="grid size-9 shrink-0 place-items-center rounded-md bg-[#811a3d]/10 text-[#811a3d]"
+          >
+            <i [class]="editingSaved() ? 'pi pi-check' : 'pi pi-file-edit'" aria-hidden="true"></i>
+          </span>
+          {{
+            (editingSaved()
+              ? 'ADMIN.CONTENT_EDITOR.SAVED_TEXT_LOADED'
+              : 'ADMIN.CONTENT_EDITOR.LOAD_SAVED_TEXT'
+            ) | translate
+          }}
+          @if (!editingSaved()) {
+            <i
+              class="pi pi-arrow-right ms-auto text-xs opacity-60 rtl:rotate-180"
+              aria-hidden="true"
+            ></i>
+          }
+        </button>
+      }
+    </div>
+  </header>
 
   @if (page.isLoading()) {
     <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-8 text-sm">
@@ -69,7 +81,16 @@
               <h2 class="mb-5 text-sm font-semibold">
                 {{ 'ADMIN.KIDS_EDITOR.' + section.key | translate }}
               </h2>
-              <app-form-fields [fields]="section.fields" size="sm" />
+              <div class="grid gap-8 xl:grid-cols-2">
+                @for (translation of section.translations; track translation.locale) {
+                  <div class="min-w-0 space-y-5">
+                    <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+                      {{ 'ADMIN.CONTENT_EDITOR.' + translation.locale | translate }}
+                    </h3>
+                    <app-form-fields [fields]="translation.fields" [columns]="1" size="sm" />
+                  </div>
+                }
+              </div>
             </article>
           }
         </div>

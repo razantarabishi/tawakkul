@@ -50,9 +50,8 @@ export class KidsEditor {
     values: this.fb.record<string>({}),
     published: this.fb.group({ en: false, ar: false }),
   });
-  protected readonly sections = KIDS_COPY_SECTIONS.map((section) => ({
-    key: section.key,
-    fields: section.fields.flatMap((field) =>
+  protected readonly sections = KIDS_COPY_SECTIONS.map((section) => {
+    const fields = section.fields.flatMap((field) =>
       LANGUAGES.map((locale): FormField => {
         const optional = field === 'story_note';
         const short = ['title', 'inspiration', 'coordinated', 'side_by_side'].includes(field);
@@ -74,8 +73,15 @@ export class KidsEditor {
           rows: field === 'story' || field === 'story_detail' ? 4 : 2,
         };
       }),
-    ),
-  }));
+    );
+    return {
+      key: section.key,
+      translations: LANGUAGES.map((locale) => ({
+        locale,
+        fields: fields.filter((field) => field.direction === (locale === 'ar' ? 'rtl' : 'ltr')),
+      })),
+    };
+  });
   protected readonly images = KIDS_IMAGES.map((image) => ({
     key: image.key,
     translations: LANGUAGES.map((locale) => {
