@@ -3,7 +3,7 @@
   class="w-full min-w-0 text-[#0e0e0f] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-[#801e3e]"
   [class]="
     withinAccount()
-      ? 'bg-white sm:border sm:border-[#e5e0e2]'
+      ? 'overflow-hidden rounded-xl border border-[#e5e0e2] bg-white'
       : 'mx-auto max-w-[88rem] px-5 pt-6 pb-14 sm:px-8 sm:pb-20 lg:px-12'
   "
 >
@@ -20,7 +20,7 @@
       </ol>
     </nav>
   }
-  <header class="border-b border-[#e5e0e2]" [class]="withinAccount() ? 'pb-4 sm:p-7' : 'pt-9 pb-8'">
+  <header class="border-b border-[#e5e0e2]" [class]="withinAccount() ? 'p-4 sm:p-7' : 'pt-9 pb-8'">
     @if (withinAccount()) {
       <h2 id="wishlist-title" class="text-lg font-semibold tracking-[-0.02em] sm:text-2xl">
         {{ 'COMMON.WISHLIST' | translate }}
@@ -45,27 +45,82 @@
     </p>
   </header>
 
-  <div
-    class="text-center"
-    [class]="withinAccount() ? 'px-0 py-10 sm:px-8 sm:py-16' : 'px-5 py-14 sm:px-8 sm:py-20'"
-  >
-    <div
-      aria-hidden="true"
-      class="mx-auto grid size-16 place-items-center rounded-full bg-[#f6edf0] text-[#801e3e]"
-    >
-      <i class="pi pi-heart text-xl"></i>
-    </div>
-    <h3 class="mt-6 text-xl leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">
-      {{ 'CUSTOMER.WISHLIST.EMPTY_TITLE' | translate }}
-    </h3>
-    <p class="mx-auto mt-3 max-w-sm text-sm leading-[1.8] text-[#5c5759]">
-      {{ 'CUSTOMER.WISHLIST.EMPTY_DESCRIPTION' | translate }}
+  @if (saved.isLoading()) {
+    <p role="status" class="p-6 text-sm text-[#5c5759]">
+      {{ 'CUSTOMER.WISHLIST.LOADING' | translate }}
     </p>
-    <a
-      routerLink="/shop"
-      class="mt-7 inline-flex min-h-12 max-w-full items-center justify-center bg-[#0e0e0f] px-7 py-3 text-xs font-medium tracking-[0.1em] text-white uppercase transition-colors hover:bg-[#801e3e]"
+  } @else if (saved.error()) {
+    <div class="p-6">
+      <p role="alert" class="text-sm text-[#801e3e]">{{ 'CUSTOMER.WISHLIST.ERROR' | translate }}</p>
+      <button type="button" (click)="saved.reload()" class="mt-3 min-h-11 underline">
+        {{ 'KIDS.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (saved.hasValue() && saved.value().total > 0) {
+    <div class="grid grid-cols-2 gap-x-4 gap-y-8 p-4 sm:gap-6 sm:p-7 xl:grid-cols-3">
+      @for (item of saved.value().items; track item.id) {
+        @if (item.product; as product) {
+          <app-product-card [product]="product" (opened)="selected.set($event)" />
+        } @else {
+          <article
+            class="flex min-w-0 flex-col items-center justify-center gap-4 rounded-lg border border-[#e5e0e2] bg-[#faf9f8] p-4 text-center"
+          >
+            <i class="pi pi-box text-2xl text-[#82787d]" aria-hidden="true"></i>
+            <p class="text-sm">{{ 'CUSTOMER.WISHLIST.UNAVAILABLE' | translate }}</p>
+            <button
+              type="button"
+              (click)="wishlist.toggle(item.id)"
+              [disabled]="wishlist.busy(item.id)"
+              class="min-h-11 text-sm text-[#801e3e] underline disabled:opacity-50"
+            >
+              {{ 'CUSTOMER.WISHLIST.REMOVE' | translate }}
+            </button>
+          </article>
+        }
+      }
+    </div>
+    <nav
+      class="flex items-center justify-between gap-3 border-t border-[#e5e0e2] p-4 sm:p-7"
+      [attr.aria-label]="'CUSTOMER.WISHLIST.PAGINATION' | translate"
     >
-      {{ 'CUSTOMER.WISHLIST.CONTINUE_SHOPPING' | translate }}
-    </a>
-  </div>
+      <button
+        type="button"
+        (click)="page.update(previousPage)"
+        [disabled]="page() <= 1"
+        class="min-h-11 px-3 text-sm disabled:opacity-40"
+      >
+        {{ 'CUSTOMER.WISHLIST.PREVIOUS' | translate }}
+      </button>
+      <span class="text-xs">{{
+        'CUSTOMER.WISHLIST.PAGE' | translate: { current: page(), total: totalPages() }
+      }}</span>
+      <button
+        type="button"
+        (click)="page.update(nextPage)"
+        [disabled]="page() >= totalPages()"
+        class="min-h-11 px-3 text-sm disabled:opacity-40"
+      >
+        {{ 'CUSTOMER.WISHLIST.NEXT' | translate }}
+      </button>
+    </nav>
+  } @else {
+    <div class="px-5 py-12 text-center sm:py-16">
+      <div
+        aria-hidden="true"
+        class="mx-auto grid size-16 place-items-center rounded-full bg-[#f6edf0] text-[#801e3e]"
+      >
+        <i class="pi pi-heart text-xl"></i>
+      </div>
+      <h3 class="mt-6 text-xl font-semibold">{{ 'CUSTOMER.WISHLIST.EMPTY_TITLE' | translate }}</h3>
+      <p class="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#5c5759]">
+        {{ 'CUSTOMER.WISHLIST.EMPTY_DESCRIPTION' | translate }}
+      </p>
+      <a
+        routerLink="/shop"
+        class="mt-7 inline-flex min-h-12 items-center justify-center bg-[#0e0e0f] px-7 py-3 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#801e3e]"
+        >{{ 'CUSTOMER.WISHLIST.CONTINUE_SHOPPING' | translate }}</a
+      >
+    </div>
+  }
 </section>
+<app-product-quick-view [product]="selected()" (closed)="selected.set(null)" />

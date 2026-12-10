@@ -33,7 +33,9 @@
           <p class="mt-1 text-xs text-[#737c8f] sm:text-sm">
             {{ 'TAILOR.DATE' | translate }}
             {{ row.order.created_at | date: 'medium' : undefined : language.language() }} ·
-            {{ 'TAILOR.ORDER' | translate }} #{{ row.order.reference }}
+            <a [routerLink]="['/admin/orders', row.order.id]" class="text-[#801e3e] underline"
+              >{{ 'TAILOR.ORDER' | translate }} #{{ row.order.reference }}</a
+            >
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -201,7 +203,11 @@
               </p>
               <div class="border-t border-[#e2e1e6] pt-3">
                 <p class="text-xs text-[#737c8f]">{{ 'TAILOR.ASSOCIATED_ORDER' | translate }}</p>
-                <p class="mt-1 text-sm text-[#801e3e]">#{{ row.order.reference }}</p>
+                <a
+                  [routerLink]="['/admin/orders', row.order.id]"
+                  class="mt-1 inline-flex min-h-11 items-center text-sm text-[#801e3e] underline"
+                  >#{{ row.order.reference }}</a
+                >
               </div>
             </div>
           </section>
@@ -311,7 +317,13 @@
                 >{{ requestLabel(row.item) }}</a
               >
             </td>
-            <td class="text-[#801e3e]">#{{ row.order.reference }}</td>
+            <td class="text-[#801e3e]">
+              <a
+                [routerLink]="['/admin/orders', row.order.id]"
+                class="inline-flex min-h-11 items-center underline"
+                >#{{ row.order.reference }}</a
+              >
+            </td>
             <td>{{ row.order.customer_name }}</td>
             <td>{{ row.item.product_name[language.language()] || row.item.product_name['en'] }}</td>
             <td>{{ row.item.color_name || '—' }}</td>

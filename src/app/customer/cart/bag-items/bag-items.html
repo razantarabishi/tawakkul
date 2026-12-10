@@ -1,0 +1,100 @@
+<div class="divide-y divide-[#e9e6e7]">
+  @for (line of bag.lines(); track line.id) {
+    <article class="flex min-w-0 gap-4 py-5" [class.sm:gap-5]="mode() === 'bag'">
+      <a
+        [routerLink]="['/product', line.product.slug || line.product.id]"
+        (click)="followed.emit()"
+        class="block shrink-0 bg-[#f7f5f6]"
+        [class]="mode() === 'summary' ? 'w-16' : mode() === 'drawer' ? 'w-24' : 'w-24 sm:w-36'"
+      >
+        @if (line.product.imageUrl) {
+          <img
+            [src]="line.product.imageUrl"
+            [alt]="line.product.name"
+            class="aspect-[3/4] w-full object-cover"
+          />
+        } @else {
+          <span class="flex aspect-[3/4] items-center justify-center p-2 text-center text-xs">{{
+            'CHECKOUT.IMAGE_UNAVAILABLE' | translate
+          }}</span>
+        }
+      </a>
+      <div class="flex min-w-0 flex-1 flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <a
+            [routerLink]="['/product', line.product.slug || line.product.id]"
+            (click)="followed.emit()"
+            class="min-w-0 text-sm font-semibold wrap-anywhere uppercase"
+            >{{ line.product.name }}</a
+          >
+          <p class="text-sm">
+            {{ bag.money(line.variant.price * line.quantity, line.product.currency) }}
+          </p>
+        </div>
+        <p class="mt-2 text-xs text-[#636369]">
+          {{ 'WOMEN.COLOUR' | translate }}: {{ line.variant.color?.label || '—' }}
+        </p>
+        <p class="mt-1 text-xs text-[#636369]">
+          {{ 'CATALOG.SIZES' | translate }}:
+          {{ line.tailoring ? ('TAILOR.CUSTOM' | translate) : line.variant.size?.label || '—' }}
+        </p>
+        @if (line.tailoring) {
+          <p class="mt-1 text-xs text-[#801e3e]">
+            <i aria-hidden="true" class="pi pi-pencil me-1 text-[10px]"></i
+            >{{ 'CHECKOUT.MEASUREMENTS' | translate }}
+          </p>
+        }
+        @if (mode() === 'summary') {
+          <p class="mt-2 text-xs">{{ 'WOMEN.QUANTITY' | translate }}: {{ line.quantity }}</p>
+        } @else {
+          <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <div
+              class="inline-flex items-center border border-[#c9c5c7]"
+              role="group"
+              [attr.aria-label]="('WOMEN.QUANTITY' | translate) + ' ' + line.product.name"
+            >
+              <button
+                type="button"
+                (click)="quantity(line, -1)"
+                [disabled]="bag.pending() || line.quantity <= 1"
+                [attr.aria-label]="'CHECKOUT.DECREASE' | translate"
+                class="min-h-10 min-w-9 disabled:opacity-30"
+              >
+                −</button
+              ><span class="min-w-8 text-center text-xs">{{ line.quantity }}</span
+              ><button
+                type="button"
+                (click)="quantity(line, 1)"
+                [disabled]="bag.pending() || line.quantity >= 99"
+                [attr.aria-label]="'CHECKOUT.INCREASE' | translate"
+                class="min-h-10 min-w-9 disabled:opacity-30"
+              >
+                +
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-4">
+              @if (mode() === 'bag') {
+                <button
+                  type="button"
+                  (click)="save(line)"
+                  [disabled]="bag.pending() || wishlist.busy(line.product.id)"
+                  class="min-h-10 text-xs underline underline-offset-4 disabled:opacity-50"
+                >
+                  {{ 'CHECKOUT.SAVE_WISHLIST' | translate }}
+                </button>
+              }
+              <button
+                type="button"
+                (click)="remove(line.id)"
+                [disabled]="bag.pending()"
+                class="min-h-10 text-xs underline underline-offset-4 disabled:opacity-50"
+              >
+                {{ 'TAILOR.REMOVE' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+  }
+</div>

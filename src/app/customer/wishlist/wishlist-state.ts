@@ -1,0 +1,102 @@
+import { computed, inject, Injectable, resource, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../../core/services/auth';
+import { SupabaseService } from '../../core/services/supabase';
+import { NotificationService } from '../../shared/services/notification.service';
+import { array, record, text } from '../catalog/catalog';
+
+@Injectable({ providedIn: 'root' })
+export class WishlistState {
+  private readonly auth = inject(AuthService);
+  private readonly client = inject(SupabaseService).client;
+  private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationService);
+  private readonly userId = computed(() => this.auth.user()?.id);
+  readonly revision = signal(0);
+  private readonly pending = signal<ReadonlySet<string>>(new Set());
+  private readonly membership = resource({
+    params: () => this.userId(),
+    loader: async ({ params: userId, abortSignal }) => {
+      const ids: string[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await this.client
+          .from('wishlist_items')
+          .select('product_id')
+          .eq('user_id', userId)
+          .order('product_id')
+          .range(offset, offset + 999)
+          .abortSignal(abortSignal);
+        if (error) throw new Error('Wishlist unavailable');
+        const rows = array(data);
+        ids.push(...rows.map((row) => text(record(row)['product_id'])));
+        if (rows.length < 1000) break;
+      }
+      return { userId, ids };
+    },
+  });
+  readonly count = computed(() => this.ids().length);
+  private ids(): readonly string[] {
+    const value = this.membership.hasValue() ? this.membership.value() : undefined;
+    return value?.userId === this.userId() ? (value?.ids ?? []) : [];
+  }
+  has(id: string): boolean {
+    return this.ids().includes(id);
+  }
+  busy(id: string): boolean {
+    return (
+      this.pending().has(this.userId() + ':' + id) ||
+      (!!this.userId() && this.membership.isLoading())
+    );
+  }
+  async toggle(id: string): Promise<void> {
+    try {
+      await this.auth.initialize();
+    } catch {
+      this.notifications.error('CUSTOMER.WISHLIST.ERROR');
+      return;
+    }
+    const userId = this.userId();
+    if (!userId) {
+      await this.router.navigate(['/login'], { queryParams: { returnUrl: '/account/wishlist' } });
+      return;
+    }
+    if (this.busy(id)) return;
+    if (!this.membership.hasValue() || this.membership.value().userId !== userId) {
+      this.membership.reload();
+      this.notifications.error('CUSTOMER.WISHLIST.ERROR');
+      return;
+    }
+    const key = userId + ':' + id,
+      saved = this.has(id);
+    this.pending.update((values) => new Set([...values, key]));
+    try {
+      const result = saved
+        ? await this.client
+            .from('wishlist_items')
+            .delete()
+            .eq('user_id', userId)
+            .eq('product_id', id)
+        : await this.client.from('wishlist_items').insert({ user_id: userId, product_id: id });
+      if (result.error && !(result.error.code === '23505' && !saved))
+        throw new Error('Wishlist save failed');
+      if (this.userId() !== userId) return;
+      this.membership.update((current) => {
+        if (!current || current.userId !== userId) return current;
+        const ids = new Set(current.ids);
+        if (saved) ids.delete(id);
+        else ids.add(id);
+        return { userId, ids: [...ids] };
+      });
+      this.revision.update((value) => value + 1);
+      this.notifications.success('CUSTOMER.WISHLIST.' + (saved ? 'REMOVED' : 'ADDED'));
+    } catch {
+      if (this.userId() === userId) this.notifications.error('CUSTOMER.WISHLIST.ERROR');
+    } finally {
+      this.pending.update((values) => {
+        const next = new Set(values);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
+}

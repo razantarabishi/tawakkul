@@ -1,0 +1,97 @@
+<aside class="min-w-0 bg-[#f7f5f5] p-5 sm:p-8" [attr.aria-label]="'CHECKOUT.SUMMARY' | translate">
+  <div class="mb-5 flex items-center justify-between gap-3">
+    <h2 class="text-xs font-semibold tracking-[0.14em] uppercase">
+      {{ 'CHECKOUT.SUMMARY' | translate }}
+    </h2>
+    @if (checkoutPage()) {
+      <a routerLink="/bag" class="min-h-10 text-xs underline underline-offset-4">{{
+        'CHECKOUT.EDIT_BAG' | translate
+      }}</a>
+    }
+  </div>
+  @if (checkoutPage()) {
+    <app-bag-items mode="summary" />
+  }
+  <dl class="space-y-4 text-sm">
+    @for (total of bag.totals(); track total.currency) {
+      <div class="flex justify-between gap-4">
+        <dt>{{ 'CHECKOUT.SUBTOTAL' | translate }}</dt>
+        <dd>{{ bag.money(total.amount, total.currency) }}</dd>
+      </div>
+    }
+    <div class="flex justify-between gap-4">
+      <dt>{{ 'CHECKOUT.SHIPPING' | translate }}</dt>
+      <dd>
+        @if (checkout.quote.hasValue()) {
+          {{ bag.money(checkout.quote.value().shipping, checkout.quote.value().currency) }}
+        } @else {
+          {{ 'CHECKOUT.PENDING' | translate }}
+        }
+      </dd>
+    </div>
+    @if (checkout.quote.hasValue() && checkout.quote.value().discount > 0) {
+      <div class="flex justify-between gap-4 text-[#801e3e]">
+        <dt>{{ 'CHECKOUT.DISCOUNT' | translate }}</dt>
+        <dd>−{{ bag.money(checkout.quote.value().discount, checkout.quote.value().currency) }}</dd>
+      </div>
+    }
+    <div class="flex justify-between gap-4">
+      <dt>{{ 'CHECKOUT.TAXES' | translate }}</dt>
+      <dd class="text-end text-xs text-[#636369]">
+        {{ 'CHECKOUT.CONFIRMED_BY_TEAM' | translate }}
+      </dd>
+    </div>
+    @if (checkout.quote.hasValue()) {
+      <div class="flex justify-between gap-4 border-t border-[#e4e1e2] pt-5 font-semibold">
+        <dt>{{ 'CHECKOUT.ESTIMATED_TOTAL' | translate }}</dt>
+        <dd>{{ bag.money(checkout.quote.value().total, checkout.quote.value().currency) }}</dd>
+      </div>
+    }
+  </dl>
+  @if (checkout.options.isLoading() || checkout.quote.isLoading()) {
+    <p role="status" class="mt-4 text-xs text-[#636369]">
+      {{ 'CHECKOUT.CALCULATING' | translate }}
+    </p>
+  }
+  @if (checkout.options.error() || checkout.quote.error()) {
+    <div role="alert" class="mt-4 text-xs text-[#801e3e]">
+      <p>{{ checkout.errorKey(checkout.quote.error() ?? checkout.options.error()) | translate }}</p>
+      <button
+        type="button"
+        (click)="checkout.options.reload(); checkout.quote.reload()"
+        class="mt-2 min-h-10 underline"
+      >
+        {{ 'KIDS.RETRY' | translate }}
+      </button>
+    </div>
+  }
+  <form (ngSubmit)="apply()" class="mt-8 flex items-end gap-0">
+    <app-form-fields [fields]="fields" [columns]="1" class="flex-1" /><button
+      type="submit"
+      [disabled]="checkout.applying() || bag.pending() || !checkout.method()"
+      class="min-h-12 bg-[#0e0e0f] px-5 text-[11px] font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+    >
+      {{ 'CHECKOUT.APPLY' | translate }}
+    </button>
+  </form>
+  @if (checkout.coupon()) {
+    <button
+      type="button"
+      (click)="checkout.applyCode(''); code.setValue('')"
+      [disabled]="checkout.applying() || bag.pending()"
+      class="mt-2 min-h-10 text-xs underline"
+    >
+      {{ 'CHECKOUT.REMOVE_CODE' | translate }} {{ checkout.coupon() }}
+    </button>
+  }
+  @if (!checkoutPage()) {
+    <a
+      routerLink="/checkout"
+      class="mt-8 inline-flex min-h-14 w-full items-center justify-center bg-[#801e3e] px-5 text-xs font-semibold tracking-wider text-white uppercase"
+      >{{ 'CHECKOUT.PROCEED' | translate }}</a><a
+      routerLink="/shop"
+      class="mt-3 inline-flex min-h-12 w-full items-center justify-center border border-[#0e0e0f] px-4 text-[11px] font-semibold tracking-wider uppercase"
+      >{{ 'CHECKOUT.CONTINUE_SHOPPING' | translate }}</a
+    >
+  }
+</aside>

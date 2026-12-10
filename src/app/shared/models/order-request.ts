@@ -25,6 +25,15 @@ export interface OrderRequest {
   readonly customer_name: string;
   readonly phone: string;
   readonly address: string;
+  readonly checkout_contact: Readonly<Record<string, string>> | null;
+  readonly checkout_quote: {
+    readonly subtotal: number;
+    readonly shipping: number;
+    readonly discount: number;
+    readonly total: number;
+    readonly currency: string;
+    readonly code: string;
+  } | null;
   readonly items: readonly OrderRequestItem[];
 }
 
@@ -57,6 +66,16 @@ export function parseOrderRequests(value: unknown): OrderRequest[] {
       customer_name: textValue(row['customer_name']),
       phone: textValue(row['phone']),
       address: textValue(row['address']),
+      checkout_contact:
+        row['checkout_contact'] == null
+          ? null
+          : Object.fromEntries(
+              Object.entries(objectValue(row['checkout_contact'])).map(([key, value]) => [
+                key,
+                textValue(value),
+              ]),
+            ),
+      checkout_quote: quoteValue(row['checkout_quote']),
       items: listValue(row['items']).map((value) => {
         const item = objectValue(value);
         return {
@@ -87,4 +106,17 @@ export function parseOrderRequests(value: unknown): OrderRequest[] {
       }),
     };
   });
+}
+
+function quoteValue(value: unknown): OrderRequest['checkout_quote'] {
+  if (value == null) return null;
+  const row = objectValue(value);
+  return {
+    subtotal: numericValue(row['subtotal']),
+    shipping: numericValue(row['shipping']),
+    discount: numericValue(row['discount']),
+    total: numericValue(row['total']),
+    currency: textValue(row['currency']),
+    code: textValue(row['code']),
+  };
 }

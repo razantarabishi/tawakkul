@@ -1,10 +1,10 @@
 <section
   id="account-details"
   aria-labelledby="account-details-title"
-  class="bg-white sm:border sm:border-[#e5e0e2]"
+  class="overflow-hidden rounded-xl border border-[#e5e0e2] bg-white"
 >
   <header
-    class="flex items-center justify-between gap-3 border-b border-[#e5e0e2] pb-4 sm:flex-wrap sm:items-start sm:gap-4 sm:p-7"
+    class="flex items-center justify-between gap-3 border-b border-[#e5e0e2] p-4 sm:flex-wrap sm:items-start sm:gap-4 sm:p-7"
   >
     <div class="flex min-w-0 items-start gap-3 sm:gap-4">
       <i aria-hidden="true" class="pi pi-user mt-1 hidden! text-base sm:block! text-[#801e3e]"></i>
@@ -21,7 +21,7 @@
       <button
         #editButton
         type="button"
-        [disabled]="editing() || signingOut() || avatarUploading()"
+        [disabled]="editing() || signingOut()"
         (click)="edit()"
         class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#f6edf0] px-4 text-sm font-medium text-[#801e3e] hover:bg-[#f0e5e9] disabled:hidden sm:rounded-none sm:bg-transparent sm:px-2 sm:text-xs sm:font-semibold sm:tracking-[0.08em] sm:uppercase sm:underline-offset-4 sm:hover:bg-transparent sm:hover:underline"
       >
@@ -54,7 +54,7 @@
       </button>
     </div>
   } @else if (profile.value(); as details) {
-    <div class="pt-1 sm:p-7">
+    <div class="px-4 pt-1 pb-4 sm:p-7">
       @if (editing()) {
         <form
           [formGroup]="form"
@@ -104,7 +104,7 @@
               {{ 'AUTH.FIRST_NAME' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:border-b sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
+              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
             >
               {{ details.firstName || ('ACCOUNT.NOT_PROVIDED' | translate) }}
             </dd>
@@ -116,7 +116,7 @@
               {{ 'AUTH.LAST_NAME' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:border-b sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
+              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
             >
               {{ details.lastName || ('ACCOUNT.NOT_PROVIDED' | translate) }}
             </dd>
@@ -130,7 +130,7 @@
               {{ 'AUTH.EMAIL' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:border-b sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-all"
+              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-all"
             >
               {{ account.user()?.email }}
             </dd>
@@ -144,7 +144,7 @@
               {{ 'AUTH.PHONE' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:border-b sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
+              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
             >
               <bdi dir="ltr">{{ details.phone || ('ACCOUNT.NOT_PROVIDED' | translate) }}</bdi>
             </dd>

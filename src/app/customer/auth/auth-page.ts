@@ -163,8 +163,8 @@ export class AuthPage {
 
   private accountReturnUrl(): string {
     const returnUrl = this.queryParams().get('returnUrl');
-    // Accept only known account destinations; never redirect to an arbitrary URL.
-    return returnUrl && /^\/account(?:\/(?:details|wishlist))?$/.test(returnUrl)
+    // Accept only known account and shopping destinations; never redirect to an arbitrary URL.
+    return returnUrl && /^(?:\/account(?:\/(?:details|wishlist))?|\/checkout|\/bag)$/.test(returnUrl)
       ? returnUrl
       : '/account/details';
   }

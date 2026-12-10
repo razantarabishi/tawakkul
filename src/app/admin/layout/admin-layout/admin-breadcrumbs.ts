@@ -26,6 +26,10 @@ export function adminBreadcrumbs(
     ];
   }
   if (section === 'custom-sizing') return [home, { key: 'TAILOR.ADMIN_TITLE' }];
+  if (section === 'orders')
+    return child
+      ? [home, { key: 'ORDERS.TITLE', route: '/admin/orders' }, { key: 'ORDERS.DETAIL' }]
+      : [home, { key: 'ORDERS.TITLE' }];
   if (section === 'storefront-content' && child === 'story') {
     return [home, { key: 'ADMIN.SIDEBAR.STOREFRONT_CONTENT' }, { key: 'ADMIN.SIDEBAR.STORY' }];
   }

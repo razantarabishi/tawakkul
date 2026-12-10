@@ -28,15 +28,7 @@
         }}</span
       >
     }
-    <button
-      type="button"
-      disabled
-      [attr.aria-label]="'CATALOG.WISHLIST_UNAVAILABLE' | translate"
-      [title]="'CATALOG.WISHLIST_UNAVAILABLE' | translate"
-      class="absolute end-1.5 top-1.5 grid size-10 place-items-center"
-    >
-      <i aria-hidden="true" class="pi pi-heart text-sm"></i>
-    </button>
+    <app-wishlist-button [productId]="product().id" class="absolute end-1.5 top-1.5" />
     <button
       type="button"
       (click)="opened.emit(product())"

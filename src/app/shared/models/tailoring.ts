@@ -25,6 +25,21 @@ export const REQUEST_STATUSES = [
   'cancelled',
 ] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export function allowedRequestStatuses(current: RequestStatus): readonly RequestStatus[] {
+  const next: Record<RequestStatus, readonly RequestStatus[]> = {
+    submitted: ['under_review'],
+    under_review: ['approved', 'awaiting_customer'],
+    awaiting_customer: ['under_review'],
+    approved: ['in_production'],
+    in_production: ['ready'],
+    ready: ['completed'],
+    completed: [],
+    cancelled: [],
+  };
+  return current === 'completed' || current === 'cancelled'
+    ? [current]
+    : [...next[current], current, 'cancelled'];
+}
 export function isCustomSize(name: string): boolean {
   return name.trim().toLowerCase() === 'custom size';
 }

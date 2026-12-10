@@ -2,7 +2,7 @@ import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { AuthService } from '../../core/services/auth';
 import { ProfileService } from './profile.service';
 
-// Provided by the account layout, so child navigation preserves the profile and photo.
+// Provided by the account layout, so child navigation preserves the profile.
 @Injectable()
 export class AccountState {
   readonly auth = inject(AuthService);
@@ -14,10 +14,9 @@ export class AccountState {
   readonly editing = signal(false);
   readonly saving = signal(false);
   readonly signingOut = signal(false);
-  readonly avatarUploading = signal(false);
   readonly profile = resource({
     params: () => this.userId(),
     loader: ({ params, abortSignal }) => this.service.load(params, abortSignal),
   });
-  readonly busy = computed(() => this.saving() || this.avatarUploading());
+  readonly busy = computed(() => this.saving());
 }

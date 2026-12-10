@@ -28,7 +28,6 @@ export class AccountDetails {
   protected readonly profile = this.account.profile;
   protected readonly editing = this.account.editing;
   protected readonly saving = this.account.saving;
-  protected readonly avatarUploading = this.account.avatarUploading;
   protected readonly signingOut = this.account.signingOut;
   private readonly notifications = inject(NotificationService);
   private readonly service = inject(ProfileService);
@@ -81,7 +80,7 @@ export class AccountDetails {
 
   protected edit(): void {
     const profile = this.profile.value();
-    if (!profile || this.saving() || this.avatarUploading()) return;
+    if (!profile || this.saving()) return;
     this.form.reset({
       firstName: profile.firstName ?? '',
       lastName: profile.lastName ?? '',
@@ -100,7 +99,7 @@ export class AccountDetails {
   }
 
   protected async save(): Promise<void> {
-    if (this.saving() || this.signingOut() || this.avatarUploading()) return;
+    if (this.saving() || this.signingOut()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       this.profileFields()?.focusInvalid();

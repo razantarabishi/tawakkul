@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   inject,
   signal,
@@ -12,7 +11,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../shared/services/language.service';
 import { AccountState } from '../account-state';
-import { AvatarUploadError, ProfileService } from '../profile.service';
+import { ProfileService } from '../profile.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 
 @Component({
@@ -25,15 +24,11 @@ import { NotificationService } from '../../../shared/services/notification.servi
 export class CustomerAccount {
   protected readonly account = inject(AccountState);
   protected readonly profile = this.account.profile;
-  protected readonly saving = this.account.saving;
-  protected readonly editing = this.account.editing;
-  protected readonly avatarUploading = this.account.avatarUploading;
   protected readonly signingOut = this.account.signingOut;
   protected readonly avatarFailed = signal(false);
   private readonly notifications = inject(NotificationService);
   private readonly service = inject(ProfileService);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly language = inject(LanguageService);
   protected readonly avatarDisplayUrl = computed(() =>
     this.profile.hasValue()
@@ -85,50 +80,6 @@ export class CustomerAccount {
       this.notifications.error('AUTH.ERRORS.SIGN_OUT');
     } finally {
       this.signingOut.set(false);
-    }
-  }
-
-  protected async uploadAvatar(event: Event): Promise<void> {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    const file = event.target.files?.item(0);
-    event.target.value = '';
-    if (
-      !file ||
-      this.avatarUploading() ||
-      this.saving() ||
-      this.editing() ||
-      this.signingOut() ||
-      !this.profile.hasValue()
-    )
-      return;
-    const current = this.profile.value();
-    if (!current) return;
-    const userId = this.account.user()?.id;
-    if (!userId) return;
-    this.avatarUploading.set(true);
-    try {
-      const profile = await this.service.uploadAvatar(userId, file, current.avatarUrl);
-      if (this.destroyRef.destroyed || this.account.user()?.id !== userId) return;
-      this.profile.set(profile);
-      this.avatarFailed.set(false);
-      this.notifications.success('ACCOUNT.AVATAR_SAVED', {
-        titleKey: 'ACCOUNT.AVATAR_SAVED_TITLE',
-      });
-    } catch (error: unknown) {
-      if (this.destroyRef.destroyed || this.account.user()?.id !== userId) return;
-      const reason = error instanceof AvatarUploadError ? error.reason : 'upload';
-      this.notifications.error(
-        reason === 'type'
-          ? 'ACCOUNT.AVATAR_TYPE_ERROR'
-          : reason === 'size'
-            ? 'ACCOUNT.AVATAR_SIZE_ERROR'
-            : reason === 'invalid'
-              ? 'ACCOUNT.AVATAR_INVALID_ERROR'
-              : 'ACCOUNT.AVATAR_UPLOAD_ERROR',
-        { titleKey: 'ACCOUNT.AVATAR_ERROR_TITLE' },
-      );
-    } finally {
-      this.avatarUploading.set(false);
     }
   }
 }

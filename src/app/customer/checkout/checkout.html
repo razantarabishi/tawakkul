@@ -1,0 +1,444 @@
+<div class="flex min-h-screen flex-col text-[#0e0e0f]">
+  <header class="border-b border-[#e9e6e7]">
+    <div
+      class="mx-auto flex w-full max-w-[88rem] flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8 lg:px-12"
+    >
+      <a routerLink="/bag" class="inline-flex min-h-11 items-center gap-2 text-xs"
+        ><i aria-hidden="true" class="pi pi-arrow-left rtl:rotate-180"></i
+        >{{ 'CHECKOUT.BACK' | translate }}</a
+      ><a routerLink="/" [attr.aria-label]="'COMMON.BRAND_NAME' | translate" class="text-center"
+        ><span lang="ar" class="block text-xs text-[#801e3e]">توكُّل</span
+        ><span class="text-xl font-semibold tracking-[0.25em]">TAWAKKUL</span></a
+      ><span class="text-xs text-[#636369]"
+        ><i aria-hidden="true" class="pi pi-lock me-2"></i
+        >{{ 'CHECKOUT.ORDER_REQUEST' | translate }}</span
+      >
+    </div>
+  </header>
+  <main class="mx-auto w-full max-w-[88rem] flex-1 px-5 py-10 sm:px-8 lg:px-12 lg:py-12">
+    @if (confirmation(); as result) {
+      <section
+        role="status"
+        aria-labelledby="checkout-confirmation"
+        class="mx-auto max-w-2xl py-12 text-center"
+      >
+        <i aria-hidden="true" class="pi pi-check-circle text-4xl text-[#801e3e]"></i>
+        <h1 id="checkout-confirmation" class="mt-6 text-3xl font-semibold">
+          {{ 'CHECKOUT.RECEIVED' | translate: { reference: result.reference } }}
+        </h1>
+        <p class="mt-4 text-sm leading-relaxed text-[#636369]">
+          {{ 'CHECKOUT.CONFIRMATION_HELP' | translate }}
+        </p>
+        <p class="mt-6 font-semibold">
+          {{ 'CHECKOUT.ESTIMATED_TOTAL' | translate }}:
+          {{ bag.money(result.quote.total, result.quote.currency) }}
+        </p>
+        <a
+          routerLink="/shop"
+          class="mt-8 inline-flex min-h-12 items-center bg-[#801e3e] px-6 text-xs font-semibold tracking-wider text-white uppercase"
+          >{{ 'CHECKOUT.CONTINUE_SHOPPING' | translate }}</a
+        >
+      </section>
+    } @else if (!bag.lines().length) {
+      <section class="py-12 text-center">
+        <h1 class="text-3xl font-semibold uppercase">
+          {{ 'CUSTOMER.SHOPPING_BAG.EMPTY_TITLE' | translate }}
+        </h1>
+        <a
+          routerLink="/shop"
+          class="mt-6 inline-flex min-h-12 items-center bg-[#801e3e] px-6 text-xs font-semibold text-white uppercase"
+          >{{ 'CHECKOUT.CONTINUE_SHOPPING' | translate }}</a
+        >
+      </section>
+    } @else {
+      <div
+        class="grid min-w-0 items-start gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-16"
+      >
+        <div class="min-w-0">
+          <h1
+            class="text-[clamp(2.25rem,4.5vw,3.5rem)] leading-tight font-bold tracking-tight uppercase"
+          >
+            {{ 'CHECKOUT.TITLE' | translate }}
+          </h1>
+          @if (!auth.user()) {
+            <p class="mt-4 text-sm text-[#636369]">
+              {{ 'CHECKOUT.GUEST' | translate }}
+              <a
+                routerLink="/login"
+                [queryParams]="{ returnUrl: '/checkout' }"
+                class="text-[#0e0e0f] underline"
+                >{{ 'COMMON.SIGN_IN' | translate }}</a
+              >
+            </p>
+          }
+          <p
+            class="my-7 border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-xs leading-relaxed"
+          >
+            {{ 'CHECKOUT.REQUEST_HELP' | translate }}
+          </p>
+          @if (error()) {
+            <p role="alert" class="mb-5 border border-[#801e3e] p-4 text-sm text-[#801e3e]">
+              {{ error() | translate }}
+            </p>
+          }
+          @for (item of steps; track item.number) {
+            <section
+              class="border-t border-[#e4e1e2] py-7 first:border-[#0e0e0f]"
+              [attr.aria-labelledby]="'checkout-step-' + item.number"
+            >
+              <div class="mb-6 flex items-center gap-4">
+                <span
+                  class="grid size-8 shrink-0 place-items-center text-sm"
+                  [class]="
+                    step() === item.number
+                      ? 'bg-[#0e0e0f] text-white'
+                      : completed() >= item.number
+                        ? 'bg-[#801e3e] text-white'
+                        : 'border border-[#c9c5c7] text-[#636369]'
+                  "
+                >
+                  @if (completed() >= item.number && step() !== item.number) {
+                    <i aria-hidden="true" class="pi pi-check text-xs"></i>
+                  } @else {
+                    {{ item.number }}
+                  }
+                </span>
+                <h2
+                  [id]="'checkout-step-' + item.number"
+                  tabindex="-1"
+                  class="text-lg font-semibold uppercase"
+                >
+                  <button
+                    type="button"
+                    (click)="openStep(item.number)"
+                    [disabled]="submitting()"
+                    [attr.aria-expanded]="step() === item.number"
+                    class="min-h-10 text-start uppercase focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+                  >
+                    {{ item.title | translate }}
+                  </button>
+                </h2>
+                @if (completed() >= item.number && step() !== item.number) {
+                  <button
+                    type="button"
+                    (click)="edit(item.number)"
+                    [disabled]="submitting()"
+                    class="ms-auto min-h-10 text-xs underline"
+                  >
+                    {{ 'CHECKOUT.EDIT' | translate }}
+                  </button>
+                }
+              </div>
+              @if (step() === item.number) {
+                @switch (item.number) {
+                  @case (1) {
+                    <form [formGroup]="contact" (ngSubmit)="next()">
+                      <app-form-fields #activeFields [fields]="contactFields" /><button
+                        type="submit"
+                        class="mt-6 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase"
+                      >
+                        {{ 'CHECKOUT.CONTINUE_DELIVERY' | translate }}
+                      </button>
+                    </form>
+                  }
+                  @case (2) {
+                    <form [formGroup]="address" (ngSubmit)="next()">
+                      <app-form-fields #activeFields [fields]="addressFields()" />
+                      @if (countries.error()) {
+                        <div role="alert" class="mt-4 text-sm text-[#801e3e]">
+                          <p>{{ 'CHECKOUT.COUNTRIES_ERROR' | translate }}</p>
+                          <button
+                            type="button"
+                            (click)="countries.reload()"
+                            class="min-h-10 underline"
+                          >
+                            {{ 'KIDS.RETRY' | translate }}
+                          </button>
+                        </div>
+                      } @else if (!countries.isLoading() && !countryOptions().length) {
+                        <p role="status" class="mt-4 text-sm text-[#636369]">
+                          {{ 'CHECKOUT.COUNTRIES_EMPTY' | translate }}
+                        </p>
+                      }
+                      <button
+                        type="submit"
+                        [disabled]="
+                          countries.isLoading() || !!countries.error() || !countryOptions().length
+                        "
+                        class="mt-6 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+                      >
+                        {{ 'CHECKOUT.CONTINUE_METHOD' | translate }}
+                      </button>
+                    </form>
+                  }
+                  @case (3) {
+                    @if (checkout.options.isLoading()) {
+                      <p role="status" class="text-sm text-[#636369]">
+                        {{ 'CHECKOUT.DELIVERY_LOADING' | translate }}
+                      </p>
+                    } @else if (checkout.options.error() || !checkout.method()) {
+                      <div role="alert" class="border border-[#e4e1e2] p-4 text-sm text-[#801e3e]">
+                        <p>{{ 'CHECKOUT.DELIVERY_UNAVAILABLE' | translate }}</p>
+                        <button
+                          type="button"
+                          (click)="checkout.options.reload()"
+                          class="mt-2 min-h-10 underline"
+                        >
+                          {{ 'KIDS.RETRY' | translate }}
+                        </button>
+                      </div>
+                    } @else if (checkout.options.hasValue()) {
+                      <fieldset class="space-y-3">
+                        <legend class="sr-only">
+                          {{ 'CHECKOUT.DELIVERY_METHOD' | translate }}
+                        </legend>
+                        @for (method of checkout.options.value().methods; track method.id) {
+                          <label
+                            class="flex min-h-16 cursor-pointer items-center gap-3 border border-[#c9c5c7] p-4 has-checked:border-[#801e3e]"
+                            ><input
+                              type="radio"
+                              name="delivery-method"
+                              [value]="method.id"
+                              [checked]="checkout.method()?.id === method.id"
+                              (change)="checkout.methodId.set(method.id)"
+                              class="size-4 accent-[#801e3e]"
+                            /><span class="flex-1 text-sm">{{
+                              checkout.methodLabel(method.title)
+                            }}</span
+                            ><span class="text-sm">{{
+                              bag.money(method.amount, method.currency)
+                            }}</span></label
+                          >
+                        }
+                      </fieldset>
+                    }
+                    <button
+                      type="button"
+                      (click)="next()"
+                      [disabled]="
+                        !checkout.method() ||
+                        checkout.options.isLoading() ||
+                        !!checkout.options.error()
+                      "
+                      class="mt-6 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+                    >
+                      {{ 'CHECKOUT.CONTINUE_PAYMENT' | translate }}
+                    </button>
+                  }
+                  @case (4) {
+                    <div
+                      class="mb-3 flex min-h-20 items-start gap-4 border border-[#e4e1e2] p-5 text-[#82787d]"
+                      aria-disabled="true"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="mt-1 size-4 shrink-0 rounded-full border border-[#c9c5c7]"
+                      ></span>
+                      <div>
+                        <h3 class="text-sm font-semibold">
+                          {{ 'CHECKOUT.CARD_PAYMENT' | translate }}
+                        </h3>
+                        <p class="mt-1 text-xs">{{ 'CHECKOUT.PROVIDER_PENDING' | translate }}</p>
+                      </div>
+                    </div>
+                    <div
+                      class="mb-3 flex min-h-20 items-start gap-4 border border-[#e4e1e2] p-5 text-[#82787d]"
+                      aria-disabled="true"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="mt-1 size-4 shrink-0 rounded-full border border-[#c9c5c7]"
+                      ></span>
+                      <div>
+                        <h3 class="text-sm font-semibold">
+                          {{ 'CHECKOUT.DIGITAL_WALLET' | translate }}
+                        </h3>
+                        <p class="mt-1 text-xs">{{ 'CHECKOUT.PROVIDER_PENDING' | translate }}</p>
+                      </div>
+                    </div>
+                    <div
+                      class="flex min-h-20 items-start gap-4 border border-[#801e3e] bg-[#f7f5f5] p-5"
+                    >
+                      <i aria-hidden="true" class="pi pi-check-circle mt-1 text-[#801e3e]"></i>
+                      <div>
+                        <h3 class="text-sm font-semibold">
+                          {{ 'CHECKOUT.PAYMENT_PENDING_SHORT' | translate }}
+                        </h3>
+                        <p class="mt-1 text-xs text-[#636369]">
+                          {{ 'CHECKOUT.PAYMENT_PENDING' | translate }}
+                        </p>
+                      </div>
+                    </div>
+                    <p
+                      class="mt-4 flex items-start gap-3 border border-dashed border-[#c9c5c7] bg-[#f7f5f5] p-4 text-xs leading-relaxed text-[#636369]"
+                    >
+                      <i aria-hidden="true" class="pi pi-lock mt-1"></i>
+                      {{ 'CHECKOUT.PAYMENT_NOTICE' | translate }}
+                    </p>
+                    <button
+                      type="button"
+                      (click)="next()"
+                      class="mt-6 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase"
+                    >
+                      {{ 'CHECKOUT.CONTINUE_REVIEW' | translate }}
+                    </button>
+                  }
+                  @case (5) {
+                    <app-bag-items mode="summary" />
+                    <div
+                      class="my-6 grid gap-6 border-y border-[#e4e1e2] py-6 text-sm sm:grid-cols-3"
+                    >
+                      <div>
+                        <h3 class="mb-2 text-[11px] font-semibold tracking-wider uppercase">
+                          {{ 'CHECKOUT.CONTACT' | translate }}
+                        </h3>
+                        <p class="wrap-anywhere">{{ contact.controls.name.value }}</p>
+                        <p class="mt-1 wrap-anywhere text-[#636369]">
+                          {{ contact.controls.email.value }}
+                        </p>
+                        <p class="mt-1 text-[#636369]">{{ contact.controls.phone.value }}</p>
+                      </div>
+                      <div>
+                        <h3 class="mb-2 text-[11px] font-semibold tracking-wider uppercase">
+                          {{ 'CHECKOUT.DELIVER_TO' | translate }}
+                        </h3>
+                        <p class="wrap-anywhere">
+                          {{ address.controls.address.value }}
+                          {{ address.controls.apartment.value }}
+                        </p>
+                        <p class="mt-1 wrap-anywhere text-[#636369]">
+                          {{ address.controls.city.value }} {{ address.controls.region.value }}
+                          {{ address.controls.postal.value }}
+                        </p>
+                        <p class="mt-1 text-[#636369]">{{ countryName() }}</p>
+                      </div>
+                      <div>
+                        <h3 class="mb-2 text-[11px] font-semibold tracking-wider uppercase">
+                          {{ 'CHECKOUT.METHOD' | translate }}
+                        </h3>
+                        <p>{{ checkout.methodTitle() }}</p>
+                        <p class="mt-1 text-[#636369]">
+                          {{ 'CHECKOUT.PAYMENT_PENDING_SHORT' | translate }}
+                        </p>
+                      </div>
+                    </div>
+                    @if (checkout.quote.hasValue()) {
+                      <dl class="mb-6 space-y-4 text-sm">
+                        <div class="flex justify-between gap-4">
+                          <dt>{{ 'CHECKOUT.SUBTOTAL' | translate }}</dt>
+                          <dd>
+                            {{
+                              bag.money(
+                                checkout.quote.value().subtotal,
+                                checkout.quote.value().currency
+                              )
+                            }}
+                          </dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                          <dt>
+                            {{ 'CHECKOUT.SHIPPING' | translate }}
+                          </dt>
+                          <dd>
+                            {{
+                              bag.money(
+                                checkout.quote.value().shipping,
+                                checkout.quote.value().currency
+                              )
+                            }}
+                          </dd>
+                        </div>
+                        @if (checkout.quote.value().discount > 0) {
+                          <div class="flex justify-between gap-4">
+                            <dt>{{ 'CHECKOUT.DISCOUNT' | translate }}</dt>
+                            <dd>
+                              −{{
+                                bag.money(
+                                  checkout.quote.value().discount,
+                                  checkout.quote.value().currency
+                                )
+                              }}
+                            </dd>
+                          </div>
+                        }
+                        <div class="flex justify-between gap-4">
+                          <dt>{{ 'CHECKOUT.TAXES' | translate }}</dt>
+                          <dd class="text-[#636369]">
+                            {{ 'CHECKOUT.CONFIRMED_BY_TEAM' | translate }}
+                          </dd>
+                        </div>
+                        <div
+                          class="flex justify-between gap-4 border-t border-[#e4e1e2] pt-5 text-base font-semibold"
+                        >
+                          <dt>{{ 'CHECKOUT.ESTIMATED_TOTAL' | translate }}</dt>
+                          <dd>
+                            {{
+                              bag.money(
+                                checkout.quote.value().total,
+                                checkout.quote.value().currency
+                              )
+                            }}
+                          </dd>
+                        </div>
+                      </dl>
+                    }
+                    <p class="text-sm leading-relaxed text-[#636369]">
+                      {{ 'CHECKOUT.REVIEW_HELP' | translate }}
+                    </p>
+                    <button
+                      type="button"
+                      (click)="submit()"
+                      [disabled]="submitting() || !checkout.ready()"
+                      class="mt-6 min-h-14 w-full bg-[#801e3e] px-6 text-xs font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+                    >
+                      {{ (submitting() ? 'TAILOR.SENDING' : 'CHECKOUT.PLACE_ORDER') | translate }}
+                    </button>
+                  }
+                }
+              } @else if (completed() >= item.number) {
+                <div class="ps-12 text-sm leading-relaxed text-[#636369]">
+                  @switch (item.number) {
+                    @case (1) {
+                      <p>{{ contact.controls.name.value }}</p>
+                      <p>{{ contact.controls.email.value }} · {{ contact.controls.phone.value }}</p>
+                    }
+                    @case (2) {
+                      <p>
+                        {{ address.controls.address.value }} {{ address.controls.apartment.value }}
+                      </p>
+                      <p>
+                        {{ address.controls.city.value }} {{ address.controls.region.value }}
+                        {{ address.controls.postal.value }}
+                      </p>
+                      <p>{{ countryName() }}</p>
+                    }
+                    @case (3) {
+                      <p>
+                        {{ checkout.methodTitle() }}
+                        @if (checkout.method(); as method) {
+                          · {{ bag.money(method.amount, method.currency) }}
+                        }
+                      </p>
+                    }
+                    @case (4) {
+                      <p>{{ 'CHECKOUT.PAYMENT_PENDING_SHORT' | translate }}</p>
+                    }
+                  }
+                </div>
+              }
+            </section>
+          }
+        </div>
+        <app-order-summary [checkoutPage]="true" class="lg:sticky lg:top-8" />
+      </div>
+    }
+  </main>
+  <footer
+    class="flex flex-wrap justify-center gap-4 border-t border-[#e9e6e7] px-5 py-8 text-xs text-[#636369]"
+  >
+    <a routerLink="/privacy">{{ 'FOOTER.PRIVACY_POLICY' | translate }}</a><a routerLink="/terms">{{
+      'FOOTER.TERMS_AND_CONDITIONS' | translate
+    }}</a
+    ><a routerLink="/shipping-returns">{{ 'COMMON.SHIPPING_AND_RETURNS' | translate }}</a>
+  </footer>
+</div>
