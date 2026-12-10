@@ -1,12 +1,23 @@
 import { Routes } from '@angular/router';
 import { wishlistAccountRedirect } from './account/account-guard';
+import { checkoutCanDeactivate } from './checkout/checkout-guard';
 
 export const CUSTOMER_ROUTES: Routes = [
+  {
+    path: 'checkout',
+    canDeactivate: [checkoutCanDeactivate],
+    loadComponent: () => import('./checkout/checkout').then((m) => m.Checkout),
+  },
   {
     path: '',
     loadComponent: () =>
       import('./layout/customer-layout/customer-layout').then((m) => m.CustomerLayout),
     children: [
+      {
+        path: 'bag',
+        loadComponent: () => import('./cart/bag-page/bag-page').then((m) => m.BagPage),
+      },
+      { path: 'cart', redirectTo: 'bag', pathMatch: 'full' },
       { path: 'shop', loadComponent: () => import('./shop/shop/shop').then((m) => m.Shop) },
       {
         path: 'collections',

@@ -16,7 +16,12 @@ import { TableModule } from 'primeng/table';
 import { OrderRequests } from '../../shared/services/order-requests';
 import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
-import { MEASUREMENTS, REQUEST_STATUSES, RequestStatus } from '../../shared/models/tailoring';
+import {
+  allowedRequestStatuses,
+  MEASUREMENTS,
+  REQUEST_STATUSES,
+  RequestStatus,
+} from '../../shared/models/tailoring';
 import { OrderRequestItem } from '../../shared/models/order-request';
 
 @Component({
@@ -146,19 +151,7 @@ export class CustomSizing {
     return item.measurements ? this.fields.length : 0;
   }
   protected allowedStatuses(current: RequestStatus): readonly RequestStatus[] {
-    const next: Record<RequestStatus, readonly RequestStatus[]> = {
-      submitted: ['under_review'],
-      under_review: ['approved', 'awaiting_customer'],
-      awaiting_customer: ['under_review'],
-      approved: ['in_production'],
-      in_production: ['ready'],
-      ready: ['completed'],
-      completed: [],
-      cancelled: [],
-    };
-    return current === 'completed' || current === 'cancelled'
-      ? [current]
-      : [...next[current], current, 'cancelled'];
+    return allowedRequestStatuses(current);
   }
   protected money(item: OrderRequestItem): string {
     return new Intl.NumberFormat(this.language.language(), {

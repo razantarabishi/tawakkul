@@ -11,6 +11,7 @@ export interface AdminNavigationItem extends AdminDestination {
 export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { key: 'DASHBOARD', icon: 'pi-objects-column', route: '/admin/dashboard' },
   { key: 'PRODUCTS', icon: 'pi-tag', route: '/admin/products' },
+  { key: 'ORDERS', icon: 'pi-shopping-bag', route: '/admin/orders' },
   { key: 'CATEGORIES_COLLECTIONS', icon: 'pi-th-large', route: '/admin/categories-collections' },
   { key: 'CUSTOM_SIZING', icon: 'pi-sliders-h', route: '/admin/custom-sizing' },
   { key: 'INVENTORY', icon: 'pi-box', route: '/admin/inventory' },
@@ -46,7 +47,9 @@ export const ADMIN_NAVIGATION_SECTIONS = [
   {
     key: 'COMMERCE',
     items: ADMIN_NAVIGATION.filter((item) =>
-      ['PRODUCTS', 'CATEGORIES_COLLECTIONS', 'CUSTOM_SIZING', 'INVENTORY'].includes(item.key),
+      ['PRODUCTS', 'ORDERS', 'CATEGORIES_COLLECTIONS', 'CUSTOM_SIZING', 'INVENTORY'].includes(
+        item.key,
+      ),
     ),
   },
   {

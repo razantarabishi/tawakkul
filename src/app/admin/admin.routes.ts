@@ -49,6 +49,14 @@ export const ADMIN_ROUTES: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'orders',
+        loadComponent: () => import('./orders/orders').then((m) => m.Orders),
+      },
+      {
+        path: 'orders/:id',
+        loadComponent: () => import('./orders/orders').then((m) => m.Orders),
+      },
+      {
         path: 'custom-sizing',
         loadComponent: () => import('./custom-sizing/custom-sizing').then((m) => m.CustomSizing),
       },

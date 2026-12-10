@@ -22,6 +22,39 @@ export class OrderRequests {
     if (error || !data) throw new Error('Unable to load order requests.');
     return parseOrderRequests(data);
   }
+  async orderPage(
+    page: number,
+    signal: AbortSignal,
+  ): Promise<{
+    readonly items: readonly OrderRequest[];
+    readonly hasNext: boolean;
+  }> {
+    if (!Number.isSafeInteger(page) || page < 1 || page > 100000)
+      throw new Error('Invalid pagination.');
+    const items = await this.list(page, signal);
+    const hasNext = items.length === 20 && (await this.list(page + 1, signal)).length > 0;
+    return { items, hasNext };
+  }
+  async findOrder(
+    id: string,
+    signal: AbortSignal,
+    preferredPage = 1,
+  ): Promise<OrderRequest | null> {
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null;
+    if (Number.isSafeInteger(preferredPage) && preferredPage > 1 && preferredPage <= 100000) {
+      const match = (await this.list(preferredPage, signal)).find((order) => order.id === id);
+      if (match) return match;
+    }
+    // Reuse the manager-only endpoint; no direct access to private order tables.
+    for (let page = 1; page <= 100000; page++) {
+      signal.throwIfAborted();
+      const items = await this.list(page, signal);
+      const match = items.find((order) => order.id === id);
+      if (match) return match;
+      if (items.length < 20) return null;
+    }
+    throw new Error('Unable to find order.');
+  }
   async page(
     page: number,
     size: number,
