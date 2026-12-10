@@ -212,6 +212,12 @@ export class ProductEditor {
       optional: true,
     },
   ];
+  protected localizedGeneralFields(locale: string): readonly FormField[] {
+    return this.generalFields.filter(
+      (field) => !field.fullWidth && field.direction === (locale === 'ar' ? 'rtl' : 'ltr'),
+    );
+  }
+  protected readonly sharedGeneralFields = this.generalFields.filter((field) => field.fullWidth);
   protected readonly organizationFields = computed<readonly FormField[]>(() => [
     {
       kind: 'select',
@@ -242,20 +248,6 @@ export class ProductEditor {
       control: this.form.controls.isNewArrival,
     },
   ]);
-  protected readonly coverFields: readonly FormField[] = [
-    {
-      kind: 'input',
-      id: 'product-cover',
-      labelKey: 'ADMIN.PRODUCT_EDITOR.COVER_URL',
-      hintKey: 'ADMIN.PRODUCT_EDITOR.COVER_HINT',
-      control: this.form.controls.imageUrl,
-      type: 'url',
-      maxLength: 2048,
-      direction: 'ltr',
-      optional: true,
-      fullWidth: true,
-    },
-  ];
   protected readonly collectionFields = computed<readonly FormField[]>(() => [
     {
       kind: 'checkbox-group',
@@ -423,12 +415,6 @@ export class ProductEditor {
       this.form.markAsDirty();
     }
   }
-  protected addImage(): void {
-    if (this.images.length < 12) {
-      this.images.push(imageGroup());
-      this.form.markAsDirty();
-    }
-  }
   protected removeImage(index: number): void {
     const previousUrl = this.images.at(index).controls.url.value;
     this.images.removeAt(index);
@@ -443,16 +429,6 @@ export class ProductEditor {
   protected imageFields(image: ReturnType<typeof imageGroup>): readonly FormField[] {
     const id = image.controls.id.value;
     return [
-      {
-        kind: 'input',
-        id: 'url-' + id,
-        labelKey: 'ADMIN.PRODUCT_EDITOR.IMAGE_URL',
-        control: image.controls.url,
-        type: 'url',
-        maxLength: 2048,
-        direction: 'ltr',
-        fullWidth: true,
-      },
       {
         kind: 'input',
         id: 'alt-en-' + id,

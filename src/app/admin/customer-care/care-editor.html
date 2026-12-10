@@ -1,6 +1,6 @@
 <section class="min-w-0 pb-6">
-  <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-    <div>
+  <header class="relative mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0 max-sm:pr-14">
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="text-2xl font-semibold">
           {{ config()?.label ?? 'FOOTER.CUSTOMER_CARE' | translate }}
@@ -20,9 +20,14 @@
       [routerLink]="config()?.route"
       target="_blank"
       rel="noopener"
-      class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      [attr.aria-label]="'ADMIN.CARE.VIEW' | translate"
+      [title]="'ADMIN.CARE.VIEW' | translate"
+      class="max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:size-11 max-sm:justify-center max-sm:p-0 shrink-0 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
     >
-      {{ 'ADMIN.CARE.VIEW' | translate }}<i aria-hidden="true" class="pi pi-external-link"></i>
+      <span class="hidden sm:inline">{{ 'ADMIN.CARE.VIEW' | translate }}</span><i
+        aria-hidden="true"
+        class="pi pi-external-link"
+      ></i>
     </a>
   </header>
   @if (state.isLoading()) {
@@ -40,7 +45,7 @@
     <form [formGroup]="form" (ngSubmit)="save(true)" [attr.aria-busy]="saving()" novalidate>
       <article class="mb-5 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
         <h2 class="mb-5 text-sm font-semibold">{{ 'ADMIN.CARE.PAGE_HEADER' | translate }}</h2>
-        <app-form-fields [fields]="headerFields" size="sm" />
+        <app-admin-bilingual-fields [fields]="headerFields" />
       </article>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-sm font-semibold">
@@ -104,7 +109,7 @@
                 </button>
               </div>
             </div>
-            <app-form-fields [fields]="entryFields(entry)" size="sm" />
+            <app-admin-bilingual-fields [fields]="entryFields(entry)" />
           </article>
         } @empty {
           <p
@@ -115,9 +120,13 @@
         }
       </div>
       <footer
-        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        class="sticky bottom-0 z-10 mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        <div class="min-w-0 flex-1" aria-live="polite">
+        <div
+          class="min-w-0 sm:flex-1 empty:hidden"
+          [class.max-sm:hidden]="!error() && !success()"
+          aria-live="polite"
+        >
           @if (error()) {
             <p role="alert" class="text-sm text-red-800">
               {{ 'ADMIN.CARE.' + error() | translate }}
@@ -127,10 +136,12 @@
               {{ 'ADMIN.CARE.' + success() | translate }}
             </p>
           } @else {
-            <p class="text-xs text-[#777583]">{{ 'ADMIN.CARE.SAVE_HINT' | translate }}</p>
+            <p class="hidden text-xs text-[#777583] sm:block">
+              {{ 'ADMIN.CARE.SAVE_HINT' | translate }}
+            </p>
           }
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap justify-end gap-2 max-sm:[&>button]:flex-1">
           <button
             type="button"
             (click)="save(false)"

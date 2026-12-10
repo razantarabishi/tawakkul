@@ -1,3 +1,4 @@
+import { BilingualFields } from '../../shared/components/bilingual-fields/bilingual-fields';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -31,6 +32,7 @@ import { CatalogError, CatalogManagementService } from '../catalog-management.se
 @Component({
   selector: 'app-collection-editor',
   imports: [
+    BilingualFields,
     ReactiveFormsModule,
     TranslatePipe,
     RouterLink,
@@ -109,7 +111,7 @@ export class CollectionEditor {
     initialValue: this.form.getRawValue(),
   });
   protected readonly automatic = computed(() => this.preview().mode === 'automatic');
-  private readonly identityView = viewChild<FormFields>('identityView');
+  private readonly identityView = viewChild<BilingualFields>('identityView');
   protected readonly identityFields = computed<readonly FormField[]>(() => [
     {
       kind: 'input',

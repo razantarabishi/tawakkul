@@ -68,34 +68,27 @@
           <section class="rounded-lg border border-[#e4e3e7] bg-white p-5">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 class="text-sm font-semibold">{{ 'SIZE_GUIDES.DETAILS' | translate }}</h2>
-              <div
-                role="group"
-                [attr.aria-label]="'COMMON.LANGUAGE' | translate"
-                class="flex gap-1"
-              >
-                @for (lang of languages; track lang) {
-                  <button
-                    type="button"
-                    (click)="editingLanguage.set(lang)"
-                    [attr.aria-pressed]="editingLanguage() === lang"
-                    class="min-h-9 rounded px-3 text-xs text-[#777583] aria-pressed:bg-[#faf0f4] aria-pressed:text-[#811a3d]"
-                  >
-                    {{ 'SIZE_GUIDES.' + lang | translate }}
-                  </button>
-                }
-              </div>
             </div>
             <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
-              <label class="grid gap-2 text-sm"
-                ><span
-                  >{{ 'SIZE_GUIDES.NAME' | translate
-                  }}<span class="text-red-700" aria-hidden="true">*</span></span
-                ><input
-                  [formControl]="form.controls.title.controls[editingLanguage()]"
-                  [dir]="editingLanguage() === 'ar' ? 'rtl' : 'ltr'"
-                  maxlength="200"
-                  class="min-h-10 w-full rounded-md border border-[#dcd9de] px-3"
-              /></label>
+              <div class="min-w-0 space-y-5">
+                @for (lang of languages; track lang) {
+                  <section class="space-y-3">
+                    <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+                      {{ 'SIZE_GUIDES.' + lang | translate }}
+                    </h3>
+                    <label class="grid gap-2 text-sm"
+                      ><span
+                        >{{ 'SIZE_GUIDES.NAME' | translate
+                        }}<span class="text-red-700" aria-hidden="true">*</span></span
+                      ><input
+                        [formControl]="form.controls.title.controls[lang]"
+                        [dir]="lang === 'ar' ? 'rtl' : 'ltr'"
+                        maxlength="200"
+                        class="min-h-10 w-full rounded-md border border-[#dcd9de] px-3"
+                    /></label>
+                  </section>
+                }
+              </div>
               <label class="grid gap-2 text-sm"
                 ><span>{{ 'SIZE_GUIDES.UNIT' | translate }}</span
                 ><select
@@ -204,14 +197,24 @@
                     @for (c of columns.controls; track c.controls.id.value; let i = $index) {
                       <th scope="col" class="min-w-40 px-2 py-1 text-start">
                         <div class="flex items-center gap-1">
-                          <input
-                            [formControl]="c.controls.title.controls[editingLanguage()]"
-                            [dir]="editingLanguage() === 'ar' ? 'rtl' : 'ltr'"
-                            [attr.aria-label]="('SIZE_GUIDES.COLUMN' | translate) + ' ' + (i + 1)"
-                            [placeholder]="'SIZE_GUIDES.COLUMN' | translate"
-                            maxlength="200"
-                            class="min-h-10 w-full min-w-24 bg-transparent px-1 font-normal focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-                          /><button
+                          <div class="min-w-0 space-y-2">
+                            @for (lang of languages; track lang) {
+                              <label class="block text-[10px] text-[#777583]">
+                                {{ 'SIZE_GUIDES.' + lang | translate }}
+                                <input
+                                  [formControl]="c.controls.title.controls[lang]"
+                                  [dir]="lang === 'ar' ? 'rtl' : 'ltr'"
+                                  [attr.aria-label]="
+                                    ('SIZE_GUIDES.COLUMN' | translate) + ' ' + (i + 1)
+                                  "
+                                  [placeholder]="'SIZE_GUIDES.COLUMN' | translate"
+                                  maxlength="200"
+                                  class="min-h-10 w-full min-w-24 bg-transparent px-1 font-normal focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+                                />
+                              </label>
+                            }
+                          </div>
+                          <button
                             type="button"
                             (click)="removeColumn(i)"
                             [attr.aria-label]="
@@ -353,16 +356,25 @@
                   </button>
                 }
               </div>
-              <label class="grid gap-2 text-sm"
-                ><span>{{ 'SIZE_GUIDES.INSTRUCTIONS' | translate }}</span
-                ><textarea
-                  [formControl]="form.controls.instructions.controls[editingLanguage()]"
-                  [dir]="editingLanguage() === 'ar' ? 'rtl' : 'ltr'"
-                  rows="7"
-                  maxlength="10000"
-                  class="min-h-40 w-full rounded-md border border-[#e4e3e7] p-3"
-                ></textarea>
-              </label>
+              <div class="min-w-0 space-y-5">
+                @for (lang of languages; track lang) {
+                  <section class="space-y-3">
+                    <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+                      {{ 'SIZE_GUIDES.' + lang | translate }}
+                    </h3>
+                    <label class="grid gap-2 text-sm"
+                      ><span>{{ 'SIZE_GUIDES.INSTRUCTIONS' | translate }}</span
+                      ><textarea
+                        [formControl]="form.controls.instructions.controls[lang]"
+                        [dir]="lang === 'ar' ? 'rtl' : 'ltr'"
+                        rows="7"
+                        maxlength="10000"
+                        class="min-h-40 w-full rounded-md border border-[#e4e3e7] p-3"
+                      ></textarea>
+                    </label>
+                  </section>
+                }
+              </div>
             </div>
             <details class="mt-4 text-xs text-[#777583]">
               <summary class="min-h-9 cursor-pointer py-2">

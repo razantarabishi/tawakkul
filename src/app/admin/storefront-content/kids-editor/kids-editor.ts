@@ -7,6 +7,7 @@ import {
   resource,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -82,33 +83,22 @@ export class KidsEditor {
       })),
     };
   });
-  protected readonly images = KIDS_IMAGES.map((image) => ({
-    key: image.key,
-    translations: LANGUAGES.map((locale) => {
-      const url = this.fb.control('');
-      const alt = this.fb.control('');
-      this.form.controls.values.addControl(locale + '_' + image.url, url);
-      this.form.controls.values.addControl(locale + '_' + image.alt, alt);
-      const fields: readonly FormField[] = [
-        {
-          kind: 'input',
-          id: 'kids-' + locale + '-' + image.alt,
-          labelKey: PREFIX + 'IMAGE_ALT_' + locale.toUpperCase(),
-          placeholderKey: PREFIX + 'IMAGE_ALT_PLACEHOLDER',
-          direction: locale === 'ar' ? 'rtl' : 'ltr',
-          control: alt,
-          optional: true,
-        },
-      ];
-      return {
-        locale,
-        name: locale + '-' + image.url,
-        url,
-        fields,
-        labelKey: PREFIX + image.key + '_' + locale.toUpperCase(),
-      };
-    }),
-  }));
+  protected readonly images = KIDS_IMAGES.map((image) => {
+    const url = this.fb.control('');
+    for (const locale of LANGUAGES) {
+      this.form.controls.values.addControl(locale + '_' + image.url, this.fb.control(''));
+      this.form.controls.values.addControl(locale + '_' + image.alt, this.fb.control(''));
+    }
+    url.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      for (const locale of LANGUAGES) {
+        const control = this.form.controls.values.controls[locale + '_' + image.url];
+        control.setValue(value);
+        control.markAsDirty();
+      }
+      this.form.markAsDirty();
+    });
+    return { key: image.key, field: image.url, url, labelKey: PREFIX + image.key };
+  });
   protected readonly status: readonly FormField[] = LANGUAGES.map((locale) => ({
     kind: 'checkbox',
     id: 'kids-published-' + locale,
@@ -125,6 +115,11 @@ export class KidsEditor {
         this.versions[page.locale] = page.version;
         for (const image of KIDS_IMAGES)
           images[page.locale + '_' + image.url] = page.values[image.url];
+      }
+      for (const image of this.images) {
+        image.url.setValue(images['en_' + image.field] || images['ar_' + image.field] || '', {
+          emitEvent: false,
+        });
       }
       this.editingSaved.set(false);
       this.form.reset({
@@ -165,6 +160,15 @@ export class KidsEditor {
     this.error.set('');
     this.message.set('');
     const controls = this.form.controls.values.controls;
+    for (const image of this.images) {
+      for (const locale of LANGUAGES) {
+        const control = controls[locale + '_' + image.field];
+        if (control.value !== image.url.value) {
+          control.setValue(image.url.value);
+          control.markAsDirty();
+        }
+      }
+    }
     if (this.editingSaved()) {
       for (const locale of LANGUAGES) {
         for (const section of KIDS_COPY_SECTIONS) {

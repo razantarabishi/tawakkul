@@ -101,7 +101,7 @@
       </nav>
       <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-4">
-          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+          <section class="min-w-0 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
             <div class="border-b border-[#e2e1e6] px-4 py-3">
               <h2 class="text-sm font-semibold">{{ 'TAILOR.MEASUREMENTS' | translate }}</h2>
               <p class="mt-1 text-xs text-[#737c8f]">{{ 'TAILOR.UNITS' | translate }}</p>
@@ -126,7 +126,7 @@
             </h2>
             <p class="p-4 text-sm whitespace-pre-line">{{ row.item.customer_notes || '—' }}</p>
           </section>
-          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+          <section class="min-w-0 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
             <div class="border-b border-[#e2e1e6] px-4 py-3">
               <h2 class="text-sm font-semibold">{{ 'TAILOR.INTERNAL_TITLE' | translate }}</h2>
               <p class="mt-1 text-xs text-[#737c8f]">{{ 'TAILOR.STAFF_ONLY' | translate }}</p>
@@ -151,7 +151,7 @@
               </button>
             </div>
           </section>
-          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+          <section class="min-w-0 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
             <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
               {{ 'TAILOR.HISTORY' | translate }}
             </h2>
@@ -171,7 +171,7 @@
           </section>
         </div>
         <aside class="min-w-0 space-y-4">
-          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+          <section class="min-w-0 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
             <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
               {{ 'TAILOR.CUSTOMER' | translate }}
             </h2>
@@ -181,7 +181,7 @@
               <p class="text-sm whitespace-pre-line text-[#737c8f]">{{ row.order.address }}</p>
             </div>
           </section>
-          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+          <section class="min-w-0 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
             <h2 class="border-b border-[#e2e1e6] px-4 py-3 text-sm font-semibold">
               {{ 'TAILOR.GARMENT' | translate }}
             </h2>
@@ -251,7 +251,7 @@
         }
       </div>
     </div>
-    <div class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+    <div class="min-w-0 overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e1e6] p-3">
         <label class="relative block w-full max-w-sm"
           ><i

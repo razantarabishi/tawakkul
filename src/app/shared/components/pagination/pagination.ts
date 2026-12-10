@@ -1,3 +1,5 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,6 +37,7 @@ export class Pagination {
   // Keep their navigation honest instead of inventing a total or a last page.
   readonly hasNextPage = input<boolean | null>(null);
   readonly pageChange = output<PaginationChange>();
+  protected readonly viewport = toSignal(inject(BreakpointObserver).observe('(max-width: 639px)'));
   protected readonly language = inject(LanguageService);
   protected readonly sizes = computed(() =>
     [...new Set([...this.pageSizeOptions(), this.pageSize()])]
