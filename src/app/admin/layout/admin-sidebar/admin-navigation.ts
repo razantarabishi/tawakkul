@@ -29,15 +29,15 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     icon: 'pi-file-edit',
     route: null,
     children: [
-      { key: 'FAQ', icon: 'pi-question-circle', route: null },
+      { key: 'FAQ', icon: 'pi-question-circle', route: '/admin/customer-care/faq' },
       { key: 'SIZE_GUIDE', icon: 'pi-arrows-h', route: null },
-      { key: 'SHIPPING', icon: 'pi-truck', route: null },
-      { key: 'PRIVACY', icon: 'pi-shield', route: null },
-      { key: 'TERMS', icon: 'pi-file', route: null },
+      { key: 'SHIPPING', icon: 'pi-truck', route: '/admin/customer-care/shipping' },
+      { key: 'PRIVACY', icon: 'pi-shield', route: '/admin/customer-care/privacy' },
+      { key: 'TERMS', icon: 'pi-file', route: '/admin/customer-care/terms' },
     ],
   },
   { key: 'MESSAGES', icon: 'pi-envelope', route: null },
-  { key: 'MEDIA', icon: 'pi-image', route: null },
+  // { key: 'MEDIA', icon: 'pi-image', route: null },
   { key: 'SETTINGS', icon: 'pi-cog', route: null },
 ];
 
