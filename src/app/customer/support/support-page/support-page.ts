@@ -6,6 +6,7 @@ import { SUPPORT_PAGE, SUPPORT_PAGES } from '../support-pages';
 import { CARE_PAGES, CareText } from '../../../shared/models/customer-care';
 import { CustomerCareService } from '../../../shared/services/customer-care.service';
 import { LanguageService } from '../../../shared/services/language.service';
+import { SizeGuidePage } from '../../size-guide/size-guide';
 
 interface CareDisplayEntry {
   readonly id: string;
@@ -16,7 +17,7 @@ interface CareDisplayEntry {
 
 @Component({
   selector: 'app-support-page',
-  imports: [ContactForm, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [ContactForm, RouterLink, RouterLinkActive, TranslatePipe, SizeGuidePage],
   templateUrl: './support-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [CustomerCareService],

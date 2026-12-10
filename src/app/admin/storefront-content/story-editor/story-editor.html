@@ -1,0 +1,315 @@
+<section class="min-w-0 pb-6">
+  <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
+      <p class="mt-2 max-w-3xl text-sm text-[#777583]">
+        {{ 'ADMIN.STORY_EDITOR.HINT' | translate }}
+      </p>
+      <p class="mt-2 max-w-3xl text-xs leading-relaxed text-[#777583]">
+        {{ 'ADMIN.CONTENT_EDITOR.LOAD_HINT' | translate }}
+      </p>
+    </div>
+    <div class="flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto">
+      <a
+        routerLink="/our-story"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
+        >{{ 'ADMIN.STORY_EDITOR.VIEW' | translate
+        }}<i class="pi pi-external-link" aria-hidden="true"></i
+      ></a>
+      @if (state.hasValue()) {
+        <button
+          type="button"
+          (click)="loadSavedText()"
+          [disabled]="editingSaved() || saving() || uploads() > 0"
+          class="group inline-flex min-h-12 w-full shrink-0 items-center gap-3 rounded-lg border border-[#811a3d]/20 bg-white py-1.5 ps-1.5 pe-4 text-start text-sm font-medium text-[#811a3d] shadow-sm transition hover:border-[#811a3d]/50 hover:bg-[#faf5f7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:cursor-default disabled:shadow-none sm:w-auto"
+        >
+          <span
+            class="grid size-9 shrink-0 place-items-center rounded-md bg-[#811a3d]/10 text-[#811a3d]"
+          >
+            <i [class]="editingSaved() ? 'pi pi-check' : 'pi pi-file-edit'" aria-hidden="true"></i>
+          </span>
+          {{
+            (editingSaved()
+              ? 'ADMIN.CONTENT_EDITOR.SAVED_TEXT_LOADED'
+              : 'ADMIN.CONTENT_EDITOR.LOAD_SAVED_TEXT'
+            ) | translate
+          }}
+          @if (!editingSaved()) {
+            <i
+              class="pi pi-arrow-right ms-auto text-xs opacity-60 rtl:rotate-180"
+              aria-hidden="true"
+            ></i>
+          }
+        </button>
+      }
+    </div>
+  </header>
+  @if (state.isLoading()) {
+    <p role="status" class="rounded-lg bg-white p-6">{{ 'ADMIN.CARE.LOADING' | translate }}</p>
+  } @else if (state.error()) {
+    <div class="rounded-lg bg-red-50 p-6 text-sm text-red-800">
+      <p role="alert">{{ 'ADMIN.STORY_EDITOR.LOAD_ERROR' | translate }}</p>
+      <button type="button" (click)="state.reload()" class="mt-3 min-h-11 underline">
+        {{ 'KIDS.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (state.hasValue()) {
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save(false)"
+      novalidate
+      [attr.aria-busy]="saving() || uploads() > 0"
+    >
+      <article class="mb-6 rounded-lg border border-[#e4e3e7] bg-white p-5 sm:p-6">
+        <h2 class="text-base font-semibold">{{ 'ADMIN.STORY_EDITOR.PAGE' | translate }}</h2>
+        <p class="mt-1 mb-6 text-sm text-[#777583]">
+          {{ 'ADMIN.STORY_EDITOR.LINES_HINT' | translate }}
+        </p>
+        <div class="grid gap-8 xl:grid-cols-2">
+          @for (locale of locales; track locale) {
+            <div class="min-w-0 space-y-5">
+              <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+                {{ 'ADMIN.STORY_EDITOR.' + locale | translate }}
+              </h3>
+              <app-form-fields [fields]="pageFields(locale)" [columns]="1" size="sm" />
+
+              <label class="flex min-h-11 items-center gap-3 text-sm"
+                ><input
+                  type="checkbox"
+                  [formControl]="form.controls[locale].controls.published"
+                  class="size-5 accent-[#811a3d]"
+                />{{ 'ADMIN.STORY_EDITOR.PUBLISH_LANGUAGE' | translate }}</label
+              >
+            </div>
+          }
+        </div>
+        <div class="mt-6 border-t border-[#e4e3e7] pt-6">
+          <p class="mb-4 text-xs text-[#777583]">
+            {{ 'ADMIN.STORY_EDITOR.SHARED_IMAGES_HINT' | translate }}
+          </p>
+          <app-admin-image-upload
+            [control]="form.controls.heroUrl"
+            fieldId="story-hero"
+            labelKey="ADMIN.STORY_EDITOR.HERO"
+            [disabled]="saving()"
+            (busy)="busy($event)"
+          />
+        </div>
+      </article>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">{{ 'ADMIN.STORY_EDITOR.SECTIONS' | translate }}</h2>
+          <p class="mt-1 text-sm text-[#777583]">
+            {{ 'ADMIN.STORY_EDITOR.SECTIONS_HINT' | translate }}
+          </p>
+        </div>
+        <button
+          type="button"
+          id="story-add"
+          (click)="add()"
+          [disabled]="saving() || uploads() > 0 || sections.length >= 30"
+          class="min-h-11 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm disabled:opacity-50"
+        >
+          <i class="pi pi-plus me-2" aria-hidden="true"></i
+          >{{ 'ADMIN.CARE.ADD_SECTION' | translate }}
+        </button>
+      </div>
+      <div class="space-y-5">
+        @for (section of sections.controls; track section.controls.key.value; let index = $index) {
+          <details
+            [open]="index === 0 || expandedKey() === section.controls.key.value"
+            class="rounded-lg border border-[#e4e3e7] bg-white"
+          >
+            <summary class="cursor-pointer px-5 py-5 text-sm font-semibold sm:px-6">
+              {{ 'ADMIN.CARE.SECTION_ITEM' | translate: { number: index + 1 } }} —
+              {{ sectionLabel(section) }}
+            </summary>
+            <div class="border-t border-[#e4e3e7] p-5 sm:p-6">
+              <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div class="w-full max-w-sm">
+                  <app-form-fields [fields]="layoutFields(section)" [columns]="1" size="sm" />
+                </div>
+                <div class="flex gap-2">
+                  @for (delta of [-1, 1]; track delta) {
+                    <button
+                      type="button"
+                      [id]="'story-move-' + delta + '-' + section.controls.key.value"
+                      (click)="move(index, delta)"
+                      [disabled]="
+                        saving() ||
+                        uploads() > 0 ||
+                        (delta === -1 ? index === 0 : index === sections.length - 1)
+                      "
+                      [attr.aria-label]="
+                        (delta === -1 ? 'ADMIN.CARE.MOVE_UP' : 'ADMIN.CARE.MOVE_DOWN') | translate
+                      "
+                      class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] disabled:opacity-40"
+                    >
+                      <i
+                        [class]="delta === -1 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"
+                        aria-hidden="true"
+                      ></i>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    (click)="remove(section)"
+                    [disabled]="saving() || uploads() > 0"
+                    [attr.aria-label]="'ADMIN.CARE.REMOVE' | translate"
+                    class="grid size-11 place-items-center rounded-md text-red-800 hover:bg-red-50 disabled:opacity-40"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="grid gap-8 xl:grid-cols-2">
+                @for (locale of locales; track locale) {
+                  <div class="min-w-0 space-y-5">
+                    <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+                      {{ 'ADMIN.STORY_EDITOR.' + locale | translate }}
+                    </h3>
+                    <app-form-fields
+                      [fields]="copyFields(section, locale)"
+                      [columns]="1"
+                      size="sm"
+                    />
+                    <label class="flex min-h-11 items-center gap-3 text-sm"
+                      ><input
+                        type="checkbox"
+                        [formControl]="section.controls[locale].controls.visible"
+                        class="size-5 accent-[#811a3d]"
+                      />{{ 'ADMIN.STORY_EDITOR.VISIBLE' | translate }}</label
+                    >
+                  </div>
+                }
+              </div>
+              @if (section.controls.layout.value !== 'vision') {
+                <div
+                  class="mt-6 space-y-5 rounded-lg border border-[#e4e3e7] bg-[#faf9fa] p-4 sm:p-5"
+                >
+                  <h3 class="text-sm font-semibold">
+                    {{ 'ADMIN.STORY_EDITOR.SHARED_IMAGES' | translate }}
+                  </h3>
+                  <p class="text-xs leading-relaxed text-[#777583]">
+                    {{ 'ADMIN.STORY_EDITOR.SHARED_IMAGES_HINT' | translate }}
+                  </p>
+                  @for (
+                    image of section.controls.images.controls;
+                    track image;
+                    let imageIndex = $index
+                  ) {
+                    <div class="space-y-5 rounded-lg border border-[#e4e3e7] bg-white p-4">
+                      <app-admin-image-upload
+                        [control]="image"
+                        [fieldId]="'story-img-' + section.controls.key.value + '-' + imageIndex"
+                        labelKey="ADMIN.STORY_EDITOR.IMAGE"
+                        [disabled]="saving()"
+                        (busy)="busy($event)"
+                      />
+                      <div class="grid gap-6 xl:grid-cols-2">
+                        @for (locale of locales; track locale) {
+                          <div class="min-w-0 space-y-3">
+                            <h4 class="text-xs font-semibold">
+                              {{ 'ADMIN.CONTENT_EDITOR.' + locale | translate }}
+                            </h4>
+                            <app-form-fields
+                              [fields]="
+                                altFields(
+                                  section.controls[locale].controls.images.at(imageIndex),
+                                  section.controls.key.value + '-' + locale + '-' + imageIndex,
+                                  locale
+                                )
+                              "
+                              [columns]="1"
+                              size="sm"
+                            />
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                  <button
+                    type="button"
+                    (click)="addImage(section)"
+                    [disabled]="
+                      saving() ||
+                      uploads() > 0 ||
+                      section.controls.images.length >=
+                        (section.controls.layout.value === 'gallery' ? 12 : 1)
+                    "
+                    class="min-h-11 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm disabled:opacity-40"
+                  >
+                    {{ 'ADMIN.STORY_EDITOR.ADD_IMAGE' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          </details>
+        }
+      </div>
+      <footer
+        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <div class="min-w-0 flex-1 text-sm" aria-live="polite">
+          @if (error()) {
+            <p role="alert" class="text-red-800">
+              {{ 'ADMIN.STORY_EDITOR.' + error() | translate }}
+            </p>
+          } @else if (success()) {
+            <p role="status" class="text-emerald-800">
+              {{ 'ADMIN.STORY_EDITOR.' + success() | translate }}
+            </p>
+          } @else {
+            <p class="text-xs text-[#777583]">{{ 'ADMIN.STORY_EDITOR.SAVE_HINT' | translate }}</p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            (click)="save(true)"
+            [disabled]="saving() || uploads() > 0"
+            class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm disabled:opacity-50"
+          >
+            {{ 'ADMIN.PRODUCT_EDITOR.SAVE_DRAFT' | translate }}</button><button
+            type="submit"
+            [disabled]="saving() || uploads() > 0"
+            class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {{ (saving() ? 'ADMIN.CARE.SAVING' : 'ADMIN.PRODUCT_EDITOR.PUBLISH') | translate }}
+          </button>
+        </div>
+      </footer>
+    </form>
+  }
+</section>
+<p-dialog
+  [visible]="pendingRemoval() !== null"
+  (visibleChange)="!$event && pendingRemoval.set(null)"
+  (onHide)="restoreFocus()"
+  [header]="'ADMIN.CARE.DELETE_SECTION' | translate"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closeAriaLabel]="'CATALOG.CLOSE' | translate"
+  styleClass="!w-md !max-w-[calc(100vw-2rem)] !rounded-lg"
+>
+  <p class="text-sm leading-relaxed">{{ 'ADMIN.CARE.DELETE_CONFIRM' | translate }}</p>
+  <ng-template #footer
+    ><button
+      type="button"
+      (click)="pendingRemoval.set(null)"
+      class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm"
+    >
+      {{ 'ADMIN.PRODUCT_EDITOR.CANCEL' | translate }}</button
+    ><button
+      type="button"
+      (click)="confirmRemoval()"
+      class="min-h-11 rounded-md bg-red-700 px-4 text-sm font-semibold text-white"
+    >
+      {{ 'ADMIN.CARE.DELETE_ACTION' | translate }}
+    </button></ng-template
+  >
+</p-dialog>

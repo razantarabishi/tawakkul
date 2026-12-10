@@ -139,7 +139,7 @@
               @if (section.body) {
                 <p class="mt-6 text-base leading-[1.7] text-[#5c5759]">{{ section.body }}</p>
               }
-              @if (section.ctaLabel) {
+              @if (section.ctaLabel && section.ctaRoute) {
                 <a
                   [routerLink]="section.ctaRoute"
                   role="link"

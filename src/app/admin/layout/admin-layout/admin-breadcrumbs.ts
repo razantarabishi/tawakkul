@@ -14,6 +14,7 @@ export function adminBreadcrumbs(
   if (section === 'customer-care') {
     const labels: Readonly<Record<string, string>> = {
       faq: 'FAQ',
+      'size-guide': 'SIZE_GUIDE',
       shipping: 'SHIPPING',
       privacy: 'PRIVACY',
       terms: 'TERMS',
@@ -25,6 +26,9 @@ export function adminBreadcrumbs(
     ];
   }
   if (section === 'custom-sizing') return [home, { key: 'TAILOR.ADMIN_TITLE' }];
+  if (section === 'storefront-content' && child === 'story') {
+    return [home, { key: 'ADMIN.SIDEBAR.STOREFRONT_CONTENT' }, { key: 'ADMIN.SIDEBAR.STORY' }];
+  }
   if (section === 'storefront-content' && child === 'kids') {
     return [home, { key: 'ADMIN.SIDEBAR.STOREFRONT_CONTENT' }, { key: 'ADMIN.SIDEBAR.KIDS' }];
   }
