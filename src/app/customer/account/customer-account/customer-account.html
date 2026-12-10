@@ -54,15 +54,13 @@
     class="grid items-start gap-6 sm:mt-7 lg:mt-9 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8 xl:gap-10"
   >
     <aside
-      class="min-w-0 rounded-xl border border-[#e5e0e2] bg-[#faf9f8] lg:sticky lg:top-28 lg:rounded-none"
+      class="min-w-0 rounded-xl border border-[#e5e0e2] bg-white lg:sticky lg:top-28 lg:rounded-xl"
       [attr.aria-label]="'ACCOUNT.NAVIGATION' | translate"
     >
-      <div
-        class="flex items-center gap-4 px-4 py-5 sm:px-5 sm:py-6 lg:border-b lg:border-[#e5e0e2]"
-      >
-        <div class="relative size-20 shrink-0 sm:size-24" [attr.aria-busy]="avatarUploading()">
+      <div class="flex items-center gap-4 px-4 py-5 sm:px-5 sm:py-6 border-b border-[#e5e0e2]">
+        <div class="size-14 shrink-0 sm:size-16">
           <div
-            class="grid size-full place-items-center overflow-hidden rounded-full bg-[#801e3e] text-lg font-semibold tracking-wide text-white"
+            class="grid size-full place-items-center overflow-hidden rounded-2xl bg-[#801e3e] text-lg font-semibold tracking-wide text-white"
           >
             @if (avatarDisplayUrl() && !avatarFailed()) {
               <img
@@ -75,44 +73,6 @@
               <span aria-hidden="true">{{ initials() }}</span>
             }
           </div>
-          <input
-            #avatarInput
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            (change)="uploadAvatar($event)"
-          />
-          <button
-            type="button"
-            (click)="avatarInput.click()"
-            [disabled]="
-              avatarUploading() ||
-              saving() ||
-              editing() ||
-              signingOut() ||
-              !profile.hasValue() ||
-              !profile.value()
-            "
-            [attr.aria-label]="
-              (profile.hasValue() && profile.value()?.avatarUrl
-                ? 'ACCOUNT.AVATAR_CHANGE'
-                : 'ACCOUNT.AVATAR_ADD'
-              ) | translate
-            "
-            class="absolute -end-3 -bottom-3 grid size-11 place-items-center rounded-full disabled:cursor-wait disabled:opacity-60"
-          >
-            <span
-              class="grid size-7 place-items-center rounded-full border-2 border-white bg-[#801e3e] text-white shadow-sm transition-colors hover:bg-[#0e0e0f]"
-            >
-              <i
-                aria-hidden="true"
-                class="pi text-[0.625rem]"
-                [class.pi-plus]="!avatarUploading()"
-                [class.pi-spinner]="avatarUploading()"
-                [class.animate-spin]="avatarUploading()"
-              ></i>
-            </span>
-          </button>
         </div>
         <div class="min-w-0">
           <p class="text-base font-semibold break-words">
@@ -130,7 +90,7 @@
           <li>
             <a
               routerLink="/account/details"
-              routerLinkActive="!border-[#801e3e] !text-[#801e3e] lg:!border-transparent lg:!bg-[#f0e5e9]"
+              routerLinkActive="!border-[#801e3e] !text-[#801e3e] lg:!border-transparent lg:!bg-[#f0e5e9] lg:!rounded-lg"
               ariaCurrentWhenActive="page"
               class="flex min-h-12 items-center justify-center gap-2 border-b-2 border-transparent px-2 py-3 text-sm font-medium text-[#5c5759] transition-colors hover:text-[#801e3e] lg:justify-start lg:gap-3 lg:px-3 lg:font-normal lg:hover:bg-white"
             >

@@ -19,6 +19,7 @@ import { CartState } from '../../cart/cart-state';
 import { ShoppingBag } from '../../cart/shopping-bag/shopping-bag';
 import { SearchOverlay } from '../../search/search-overlay';
 import { SUPPORT_PAGES } from '../../support/support-pages';
+import { WishlistState } from '../../wishlist/wishlist-state';
 import { AuthService } from '../../../core/services/auth';
 import { LanguageService } from '../../../shared/services/language.service';
 import { CatalogService } from '../../catalog/catalog.service';
@@ -37,6 +38,7 @@ const SIZE_GUIDE = SUPPORT_PAGES.size;
 })
 export class CustomerLayout {
   private readonly bag = inject(CartState);
+  private readonly wishlist = inject(WishlistState);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly catalogService = inject(CatalogService);
@@ -101,7 +103,8 @@ export class CustomerLayout {
     },
     {
       label: 'COMMON.WISHLIST',
-      route: this.auth.user() ? '/account/wishlist' : '/wishlist',
+      route: '/account/wishlist',
+      count: this.wishlist.count(),
       icon: 'heart',
       inMobileMenu: true,
     },

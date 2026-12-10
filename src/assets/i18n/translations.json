@@ -151,7 +151,18 @@
         "EMPTY_TITLE": "Your wishlist is empty",
         "EMPTY_DESCRIPTION": "Save the pieces you love by selecting the heart icon.",
         "EMPTY_HINT": "They’ll be kept here for later.",
-        "CONTINUE_SHOPPING": "Continue shopping"
+        "CONTINUE_SHOPPING": "Continue shopping",
+        "ADD": "Save to wishlist",
+        "REMOVE": "Remove from wishlist",
+        "ADDED": "Added to your wishlist.",
+        "REMOVED": "Removed from your wishlist.",
+        "ERROR": "Could not update your wishlist. Please try again.",
+        "LOADING": "Loading your saved pieces…",
+        "UNAVAILABLE": "This piece is no longer available.",
+        "PAGINATION": "Wishlist pages",
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "PAGE": "Page {{current}} of {{total}}"
       },
       "SHOPPING_BAG": {
         "TITLE": "Shopping Bag ({{count}})",
@@ -1423,7 +1434,18 @@
         "EMPTY_TITLE": "قائمة أمنياتكم فارغة",
         "EMPTY_DESCRIPTION": "احفظوا القطع التي تحبّونها بالضغط على رمز القلب.",
         "EMPTY_HINT": "ستجدونها هنا لوقت لاحق.",
-        "CONTINUE_SHOPPING": "متابعة التسوّق"
+        "CONTINUE_SHOPPING": "متابعة التسوّق",
+        "ADD": "إضافة إلى المفضلة",
+        "REMOVE": "إزالة من المفضلة",
+        "ADDED": "تمت الإضافة إلى مفضلتك.",
+        "REMOVED": "تمت الإزالة من مفضلتك.",
+        "ERROR": "تعذّر تحديث المفضلة. يرجى المحاولة مجددًا.",
+        "LOADING": "جارٍ تحميل القطع المحفوظة…",
+        "UNAVAILABLE": "لم تعد هذه القطعة متاحة.",
+        "PAGINATION": "صفحات المفضلة",
+        "PREVIOUS": "السابق",
+        "NEXT": "التالي",
+        "PAGE": "الصفحة {{current}} من {{total}}"
       },
       "SHOPPING_BAG": {
         "TITLE": "حقيبة التسوّق ({{count}})",

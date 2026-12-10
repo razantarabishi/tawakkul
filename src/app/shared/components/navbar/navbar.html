@@ -28,10 +28,7 @@
         @for (link of links(); track link.label; let index = $index) {
           <li>
             @if ('sections' in link) {
-              <div
-                (pointerenter)="enterGroup($event, link.label, groupButton)"
-                (pointerleave)="leaveGroup($event)"
-              >
+              <div>
                 <button
                   #groupButton
                   type="button"

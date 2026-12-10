@@ -14,14 +14,16 @@ export const accountGuard: CanActivateFn = async (_route, state) => {
   return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
-// Preserve the existing guest wishlist URL and send signed-in customers to their account.
+// Preserve the wishlist deep link and require a signed-in account.
 export const wishlistAccountRedirect: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   try {
     if (!auth.ready()) await auth.initialize();
-    return auth.user() ? router.createUrlTree(['/account/wishlist']) : true;
+    return auth.user()
+      ? router.createUrlTree(['/account/wishlist'])
+      : router.createUrlTree(['/login'], { queryParams: { returnUrl: '/account/wishlist' } });
   } catch {
-    return true;
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: '/account/wishlist' } });
   }
 };

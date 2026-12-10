@@ -4,7 +4,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -88,11 +87,8 @@ export class Navbar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
   private groupButton: HTMLButtonElement | null = null;
-  private openedByHover = false;
-  private hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cancelHoverClose());
     inject(BreakpointObserver)
       .observe('(min-width: 72rem)')
       .pipe(takeUntilDestroyed())
@@ -126,31 +122,8 @@ export class Navbar {
   }
 
   protected toggleGroup(label: string, button: HTMLButtonElement): void {
-    this.cancelHoverClose();
-    this.openedByHover = false;
     this.groupButton = button;
     this.openGroup.update((open) => (open === label ? null : label));
-  }
-
-  protected enterGroup(event: PointerEvent, label: string, button: HTMLButtonElement): void {
-    if (event.pointerType !== 'mouse') {
-      return;
-    }
-
-    this.cancelHoverClose();
-    if (this.openGroup() !== label) {
-      this.groupButton = button;
-      this.openedByHover = true;
-      this.openGroup.set(label);
-    }
-  }
-
-  protected leaveGroup(event: PointerEvent): void {
-    if (event.pointerType === 'mouse' && this.openedByHover) {
-      this.cancelHoverClose();
-      // Keep the panel reachable when the pointer moves down and across from the trigger.
-      this.hoverCloseTimer = setTimeout(() => this.closeDesktopGroup(), 180);
-    }
   }
 
   protected close(): void {
@@ -159,15 +132,8 @@ export class Navbar {
   }
 
   private closeDesktopGroup(): void {
-    this.cancelHoverClose();
     this.openGroup.set(null);
     this.groupButton = null;
-    this.openedByHover = false;
-  }
-
-  private cancelHoverClose(): void {
-    clearTimeout(this.hoverCloseTimer);
-    this.hoverCloseTimer = undefined;
   }
 
   protected dismissOutside(event: PointerEvent): void {

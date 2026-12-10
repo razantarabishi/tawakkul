@@ -3,10 +3,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../shared/services/language.service';
 import { CatalogProduct } from '../catalog';
+import { WishlistButton } from '../../wishlist/wishlist-button/wishlist-button';
 
 @Component({
   selector: 'app-product-card',
-  imports: [TranslatePipe, RouterLink],
+  imports: [TranslatePipe, RouterLink, WishlistButton],
   templateUrl: './product-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
