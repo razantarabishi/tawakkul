@@ -223,46 +223,61 @@
               name="story-sections"
               class="rounded-lg border border-[#e4e3e7] bg-white"
             >
-              <summary class="cursor-pointer px-4 py-4 text-sm font-semibold sm:px-6">
-                {{ 'ADMIN.CARE.SECTION_ITEM' | translate: { number: index + 1 } }} —
-                {{ sectionLabel(section) }}
+              <summary
+                class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold sm:gap-3 sm:px-6"
+              >
+                <i
+                  class="pi shrink-0 text-xs"
+                  [class]="
+                    expandedKey() === section.controls.key.value
+                      ? 'pi-chevron-down'
+                      : 'pi-chevron-right rtl:rotate-180'
+                  "
+                  aria-hidden="true"
+                ></i>
+                <span class="min-w-0 flex-1 wrap-anywhere">
+                  {{ 'ADMIN.CARE.SECTION_ITEM' | translate: { number: index + 1 } }} —
+                  {{ sectionLabel(section) }}
+                </span>
+                <div class="flex shrink-0 gap-1 sm:gap-2">
+                  @for (delta of [-1, 1]; track delta) {
+                    <button
+                      type="button"
+                      [id]="'story-move-' + delta + '-' + section.controls.key.value"
+                      (click)="
+                        $event.preventDefault(); $event.stopPropagation(); move(index, delta)
+                      "
+                      [disabled]="
+                        saving() ||
+                        uploads() > 0 ||
+                        (delta === -1 ? index === 0 : index === sections.length - 1)
+                      "
+                      [attr.aria-label]="
+                        (delta === -1 ? 'ADMIN.CARE.MOVE_UP' : 'ADMIN.CARE.MOVE_DOWN') | translate
+                      "
+                      class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] disabled:opacity-40"
+                    >
+                      <i
+                        [class]="delta === -1 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"
+                        aria-hidden="true"
+                      ></i>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    (click)="$event.preventDefault(); $event.stopPropagation(); remove(section)"
+                    [disabled]="saving() || uploads() > 0"
+                    [attr.aria-label]="'ADMIN.CARE.REMOVE' | translate"
+                    class="grid size-11 place-items-center rounded-md text-red-800 hover:bg-red-50 disabled:opacity-40"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
               </summary>
               <div class="border-t border-[#e4e3e7] p-5 sm:p-6">
                 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
                   <div class="w-full max-w-sm">
                     <app-form-fields [fields]="layoutFields(section)" [columns]="1" size="sm" />
-                  </div>
-                  <div class="flex gap-2">
-                    @for (delta of [-1, 1]; track delta) {
-                      <button
-                        type="button"
-                        [id]="'story-move-' + delta + '-' + section.controls.key.value"
-                        (click)="move(index, delta)"
-                        [disabled]="
-                          saving() ||
-                          uploads() > 0 ||
-                          (delta === -1 ? index === 0 : index === sections.length - 1)
-                        "
-                        [attr.aria-label]="
-                          (delta === -1 ? 'ADMIN.CARE.MOVE_UP' : 'ADMIN.CARE.MOVE_DOWN') | translate
-                        "
-                        class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] disabled:opacity-40"
-                      >
-                        <i
-                          [class]="delta === -1 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"
-                          aria-hidden="true"
-                        ></i>
-                      </button>
-                    }
-                    <button
-                      type="button"
-                      (click)="remove(section)"
-                      [disabled]="saving() || uploads() > 0"
-                      [attr.aria-label]="'ADMIN.CARE.REMOVE' | translate"
-                      class="grid size-11 place-items-center rounded-md text-red-800 hover:bg-red-50 disabled:opacity-40"
-                    >
-                      <i class="pi pi-trash" aria-hidden="true"></i>
-                    </button>
                   </div>
                 </div>
                 <div

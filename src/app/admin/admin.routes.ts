@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { CustomerCareService } from '../shared/services/customer-care.service';
 import { managerCanActivateChild } from '../core/guards/manager-guard';
 import { AdminMedia } from './shared/services/admin-media';
 import { collectionEditorCanDeactivate } from './catalog-management/collection-editor/collection-editor-guard';
@@ -10,7 +11,7 @@ import { sizeGuidesCanDeactivate } from './size-guides/size-guides-guard';
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
-    providers: [AdminMedia],
+    providers: [AdminMedia, CustomerCareService],
     canActivateChild: [managerCanActivateChild],
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
