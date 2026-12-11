@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AdminMedia, AdminMediaError } from '../shared/services/admin-media';
 import { SupabaseService } from '../../core/services/supabase';
+import { AdminCounts } from '../shared/services/admin-counts';
 import {
   AdminProduct,
   ProductInput,
@@ -16,6 +17,7 @@ export class ProductError extends Error {
 }
 @Injectable()
 export class ProductsService {
+  private readonly counts = inject(AdminCounts);
   private readonly client = inject(SupabaseService).client;
   private readonly media = inject(AdminMedia);
 
@@ -74,6 +76,7 @@ export class ProductsService {
         throw new ProductError('INVALID');
       throw new ProductError('LOAD_ERROR');
     }
+    if (name === 'save_admin_product' || name === 'delete_admin_product') this.counts.refresh();
     return data;
   }
 }

@@ -13,6 +13,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
+import { AdminCounts, AdminCountKey } from '../../shared/services/admin-counts';
+import { LanguageService } from '../../../shared/services/language.service';
 import {
   ADMIN_NAVIGATION,
   ADMIN_NAVIGATION_SECTIONS,
@@ -27,6 +29,11 @@ import {
   host: { class: 'block h-full' },
 })
 export class AdminSidebar {
+  private readonly counts = inject(AdminCounts);
+  protected readonly language = inject(LanguageService);
+  protected count(key: AdminCountKey): number | null {
+    return this.counts.values()[key];
+  }
   readonly instanceId = input.required<string>();
   readonly navigated = output<void>();
   readonly collapsed = model(false);
