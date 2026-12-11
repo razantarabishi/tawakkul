@@ -1,6 +1,6 @@
 <section aria-labelledby="product-editor-title">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
+  <div class="relative mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex min-w-0 flex-wrap items-center gap-3 max-sm:flex-1 max-sm:pr-14">
       <a
         routerLink="/admin/products"
         class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] bg-white focus-visible:outline-2 focus-visible:outline-[#811a3d]"
@@ -19,9 +19,11 @@
         [routerLink]="['/product', saved()?.slug]"
         target="_blank"
         rel="noopener"
-        class="flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
-        >{{ 'ADMIN.PRODUCT_EDITOR.VIEW_PRODUCT' | translate
-        }}<i class="pi pi-external-link" aria-hidden="true"></i
+        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.VIEW_PRODUCT' | translate"
+        [title]="'ADMIN.PRODUCT_EDITOR.VIEW_PRODUCT' | translate"
+        class="max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:size-11 max-sm:justify-center max-sm:p-0 shrink-0 flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
+        ><span class="hidden sm:inline">{{ 'ADMIN.PRODUCT_EDITOR.VIEW_PRODUCT' | translate }}</span
+        ><i class="pi pi-external-link" aria-hidden="true"></i
       ></a>
     }
   </div>
@@ -46,7 +48,19 @@
             <h2 class="mb-6 text-sm font-semibold">
               {{ 'ADMIN.PRODUCT_EDITOR.GENERAL' | translate }}
             </h2>
-            <app-form-fields size="sm" [fields]="generalFields" />
+            @for (locale of ['en', 'ar']; track locale) {
+              <div class="mb-6 space-y-4">
+                <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+                  {{ 'ADMIN.CONTENT_EDITOR.' + locale | translate }}
+                </h3>
+                <app-form-fields
+                  size="sm"
+                  [fields]="localizedGeneralFields(locale)"
+                  [columns]="1"
+                />
+              </div>
+            }
+            <app-form-fields size="sm" [fields]="sharedGeneralFields" [columns]="1" />
             <button
               type="button"
               (click)="generateSlug()"
@@ -63,16 +77,7 @@
             </p>
             <div class="my-5 flex flex-wrap items-center gap-3">
               <app-form-fields [fields]="uploadFields()" [columns]="1" size="sm" />
-              <button
-                type="button"
-                (click)="addImage()"
-                [disabled]="saving() || uploading() || images.length >= 12"
-                class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm disabled:opacity-50"
-              >
-                {{ 'ADMIN.PRODUCT_EDITOR.ADD_IMAGE_URL' | translate }}
-              </button>
             </div>
-            <app-form-fields size="sm" [fields]="coverFields" [columns]="1" />
             <div class="mt-5 space-y-4">
               @for (image of images.controls; track image.controls.id.value; let index = $index) {
                 <div class="rounded-md border border-[#e4e3e7] p-4">
@@ -254,15 +259,19 @@
         </aside>
       </div>
       <div
-        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        class="sticky bottom-0 z-10 mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        <div class="min-w-0 flex-1" aria-live="polite">
+        <div
+          class="min-w-0 sm:flex-1 empty:hidden"
+          [class.max-sm:hidden]="!errorKey()"
+          aria-live="polite"
+        >
           @if (errorKey()) {
             <p role="alert" class="text-sm text-red-800">
               {{ 'ADMIN.PRODUCT_EDITOR.' + errorKey() | translate }}
             </p>
           } @else {
-            <p class="text-xs text-[#777583]">
+            <p class="hidden text-xs text-[#777583] sm:block">
               {{
                 'ADMIN.PRODUCT_EDITOR.' +
                   (saving() ? 'SAVING' : uploading() ? 'UPLOADING' : 'SAVE_HINT') | translate
@@ -270,12 +279,7 @@
             </p>
           }
         </div>
-        <div class="flex flex-wrap gap-2">
-          <a
-            routerLink="/admin/products"
-            class="flex min-h-11 items-center rounded-md border border-[#e4e3e7] px-4 text-sm"
-            >{{ 'ADMIN.PRODUCT_EDITOR.CANCEL' | translate }}</a
-          >
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button
             type="submit"
             [disabled]="saving() || uploading()"

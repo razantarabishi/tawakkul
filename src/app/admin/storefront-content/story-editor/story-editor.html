@@ -1,6 +1,6 @@
 <section class="min-w-0 pb-6">
-  <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-    <div>
+  <header class="relative mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0 max-sm:pr-14">
       <h1 class="text-2xl font-semibold">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
       <p class="mt-2 max-w-3xl text-sm text-[#777583]">
         {{ 'ADMIN.STORY_EDITOR.HINT' | translate }}
@@ -14,9 +14,11 @@
         routerLink="/our-story"
         target="_blank"
         rel="noopener"
-        class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
-        >{{ 'ADMIN.STORY_EDITOR.VIEW' | translate
-        }}<i class="pi pi-external-link" aria-hidden="true"></i
+        [attr.aria-label]="'ADMIN.STORY_EDITOR.VIEW' | translate"
+        [title]="'ADMIN.STORY_EDITOR.VIEW' | translate"
+        class="max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:size-11 max-sm:justify-center max-sm:p-0 shrink-0 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm"
+        ><span class="hidden sm:inline">{{ 'ADMIN.STORY_EDITOR.VIEW' | translate }}</span
+        ><i class="pi pi-external-link" aria-hidden="true"></i
       ></a>
       @if (state.hasValue()) {
         <button
@@ -67,7 +69,7 @@
         <p class="mt-1 mb-6 text-sm text-[#777583]">
           {{ 'ADMIN.STORY_EDITOR.LINES_HINT' | translate }}
         </p>
-        <div class="grid gap-8 xl:grid-cols-2">
+        <div class="grid gap-8">
           @for (locale of locales; track locale) {
             <div class="min-w-0 space-y-5">
               <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
@@ -164,7 +166,7 @@
                   </button>
                 </div>
               </div>
-              <div class="grid gap-8 xl:grid-cols-2">
+              <div class="grid gap-8">
                 @for (locale of locales; track locale) {
                   <div class="min-w-0 space-y-5">
                     <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
@@ -208,26 +210,6 @@
                         [disabled]="saving()"
                         (busy)="busy($event)"
                       />
-                      <div class="grid gap-6 xl:grid-cols-2">
-                        @for (locale of locales; track locale) {
-                          <div class="min-w-0 space-y-3">
-                            <h4 class="text-xs font-semibold">
-                              {{ 'ADMIN.CONTENT_EDITOR.' + locale | translate }}
-                            </h4>
-                            <app-form-fields
-                              [fields]="
-                                altFields(
-                                  section.controls[locale].controls.images.at(imageIndex),
-                                  section.controls.key.value + '-' + locale + '-' + imageIndex,
-                                  locale
-                                )
-                              "
-                              [columns]="1"
-                              size="sm"
-                            />
-                          </div>
-                        }
-                      </div>
                     </div>
                   }
                   <button
@@ -250,9 +232,13 @@
         }
       </div>
       <footer
-        class="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        class="sticky bottom-0 z-10 mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 rounded-lg border border-[#e4e3e7] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        <div class="min-w-0 flex-1 text-sm" aria-live="polite">
+        <div
+          class="min-w-0 text-sm sm:flex-1 empty:hidden"
+          [class.max-sm:hidden]="!error() && !success()"
+          aria-live="polite"
+        >
           @if (error()) {
             <p role="alert" class="text-red-800">
               {{ 'ADMIN.STORY_EDITOR.' + error() | translate }}
@@ -262,10 +248,12 @@
               {{ 'ADMIN.STORY_EDITOR.' + success() | translate }}
             </p>
           } @else {
-            <p class="text-xs text-[#777583]">{{ 'ADMIN.STORY_EDITOR.SAVE_HINT' | translate }}</p>
+            <p class="hidden text-xs text-[#777583] sm:block">
+              {{ 'ADMIN.STORY_EDITOR.SAVE_HINT' | translate }}
+            </p>
           }
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap justify-end gap-2 max-sm:[&>button]:flex-1">
           <button
             type="button"
             (click)="save(true)"

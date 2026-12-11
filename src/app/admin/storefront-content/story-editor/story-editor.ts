@@ -237,7 +237,6 @@ export class StoryEditor {
       fields = [
         this.text('title-' + locale, group.controls.title, 'TITLE', locale, true),
         this.text('closing-' + locale, group.controls.closing, 'CLOSING', locale, true),
-        this.text('hero-alt-' + locale, group.controls.hero.controls.alt, 'ALT', locale),
       ];
       this.cache.set(group, fields);
     }

@@ -1,6 +1,6 @@
 <div
   [dir]="language.direction()"
-  class="min-h-screen bg-[#f7f7f9] font-['Be_Vietnam_Pro',sans-serif] text-[#141416]"
+  class="min-h-screen min-w-0 bg-[#f7f7f9] font-['Be_Vietnam_Pro',sans-serif] text-[#141416]"
   [class]="sidebarCollapsed() ? 'lg:ps-18' : 'lg:ps-62'"
 >
   <aside
@@ -69,19 +69,6 @@
       >
         <app-form-fields #headerSearch [fields]="searchFields" [columns]="1" size="sm" />
       </form>
-      <button
-        type="button"
-        (click)="toggleLanguage()"
-        [disabled]="languageBusy()"
-        [attr.aria-busy]="languageBusy()"
-        [attr.aria-label]="'ADMIN.SWITCH_LANGUAGE_LABEL' | translate"
-        [title]="'ADMIN.SWITCH_LANGUAGE_LABEL' | translate"
-        [attr.lang]="language.language() === 'en' ? 'ar' : 'en'"
-        class="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
-      >
-        <i class="pi pi-globe text-sm" aria-hidden="true"></i
-        ><span class="hidden 2xl:inline">{{ 'ADMIN.SWITCH_LANGUAGE' | translate }}</span>
-      </button>
       <a
         routerLink="/"
         [attr.aria-label]="'ADMIN.VIEW_STORE' | translate"
@@ -161,50 +148,53 @@
     </div>
   </ng-template>
 
-  <main class="w-full px-2 py-7 sm:px-3 lg:px-5 lg:py-8">
+  <main class="min-w-0 w-full px-2 py-7 sm:px-3 lg:px-5 lg:py-8">
     <router-outlet />
   </main>
 </div>
 
-<p-drawer
-  appendTo="body"
-  [position]="language.direction() === 'rtl' ? 'right' : 'left'"
-  [visible]="menuOpen()"
-  (visibleChange)="menuOpen.set($event)"
-  (onHide)="restoreMenuFocus()"
-  [blockScroll]="true"
-  [closeOnEscape]="true"
-  [pt]="{
-    root: {
-      id: 'admin-mobile-drawer',
-      role: 'dialog',
-      'aria-modal': 'true',
-      'aria-labelledby': 'admin-mobile-title',
-    },
-  }"
-  styleClass="!w-80 !max-w-[calc(100vw-2rem)] !border-0 !bg-white !text-[#141416]"
->
-  <ng-template #headless>
-    <div
-      class="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-[#e4e3e7] px-4"
-    >
-      <h2 id="admin-mobile-title" class="text-sm font-semibold">
-        {{ 'ADMIN.SIDEBAR.NAVIGATION' | translate }}
-      </h2>
-      <button
-        type="button"
-        [pAutoFocus]="true"
-        (click)="menuOpen.set(false)"
-        [attr.aria-label]="'ADMIN.SIDEBAR.CLOSE' | translate"
-        class="grid size-11 place-items-center rounded-md hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+@for (direction of [language.direction()]; track direction) {
+  <p-drawer
+    appendTo="body"
+    [position]="direction === 'rtl' ? 'right' : 'left'"
+    [visible]="menuOpen()"
+    (visibleChange)="menuOpen.set($event)"
+    (onHide)="restoreMenuFocus()"
+    [blockScroll]="true"
+    [closeOnEscape]="true"
+    [pt]="{
+      root: {
+        id: 'admin-mobile-drawer',
+        dir: direction,
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'admin-mobile-title',
+      },
+    }"
+    styleClass="!w-3/4 !max-w-80 !rounded-none !border-0 !bg-white !text-[#141416]"
+  >
+    <ng-template #headless>
+      <div
+        class="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-[#e4e3e7] px-4"
       >
-        <i class="pi pi-times" aria-hidden="true"></i>
-      </button>
-    </div>
-    <app-admin-sidebar
-      class="min-h-0 flex-1"
-      instanceId="admin-mobile"
-      (navigated)="menuOpen.set(false)"
-    />
-  </ng-template>
-</p-drawer>
+        <h2 id="admin-mobile-title" class="text-sm font-semibold">
+          {{ 'ADMIN.SIDEBAR.NAVIGATION' | translate }}
+        </h2>
+        <button
+          type="button"
+          [pAutoFocus]="true"
+          (click)="menuOpen.set(false)"
+          [attr.aria-label]="'ADMIN.SIDEBAR.CLOSE' | translate"
+          class="grid size-11 place-items-center rounded-md hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <app-admin-sidebar
+        class="min-h-0 flex-1"
+        instanceId="admin-mobile"
+        (navigated)="menuOpen.set(false)"
+      />
+    </ng-template>
+  </p-drawer>
+}

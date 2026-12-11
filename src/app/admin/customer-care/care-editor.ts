@@ -1,3 +1,4 @@
+import { BilingualFields } from '../shared/components/bilingual-fields/bilingual-fields';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -15,7 +16,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { NotificationService } from '../../shared/services/notification.service';
-import { FormFields } from '../../shared/components/form-fields/form-fields';
 import { FormField } from '../../shared/components/form-fields/form-field';
 import { CARE_PAGES, CareContent, CareEntry, CareText } from '../../shared/models/customer-care';
 import { CustomerCareService } from '../../shared/services/customer-care.service';
@@ -40,7 +40,7 @@ function entryGroup(value?: CareEntry) {
 }
 @Component({
   selector: 'app-care-editor',
-  imports: [FormFields, ReactiveFormsModule, RouterLink, TranslatePipe, DialogModule],
+  imports: [BilingualFields, ReactiveFormsModule, RouterLink, TranslatePipe, DialogModule],
   providers: [CustomerCareService],
   templateUrl: './care-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,4 @@
-<section aria-labelledby="products-title">
+<section class="min-w-0" aria-labelledby="products-title">
   <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 id="products-title" class="text-2xl font-semibold">
@@ -20,12 +20,12 @@
         size="sm"
         class="w-full min-w-0 sm:flex-1"
       />
-      <div class="flex items-center gap-2 text-sm">
+      <div class="flex w-full items-center gap-3 text-sm sm:w-auto">
         <span>{{ 'ADMIN.PRODUCT_EDITOR.STATUS' | translate }}</span><app-form-fields
           [fields]="statusFields"
           [columns]="1"
           size="sm"
-          class="w-40"
+          class="min-w-0 flex-1 sm:w-40 sm:flex-none"
         />
       </div>
     </div>

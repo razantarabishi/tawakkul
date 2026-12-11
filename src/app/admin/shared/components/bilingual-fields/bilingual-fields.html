@@ -1,0 +1,15 @@
+<div class="min-w-0 space-y-6">
+  @for (translation of translations(); track translation.locale) {
+    @if (translation.fields.length) {
+      <section class="min-w-0 space-y-4">
+        <h3 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
+          {{ 'ADMIN.CONTENT_EDITOR.' + translation.locale | translate }}
+        </h3>
+        <app-form-fields [fields]="translation.fields" [columns]="1" size="sm" />
+      </section>
+    }
+  }
+  @if (shared().length) {
+    <app-form-fields [fields]="shared()" [columns]="1" size="sm" />
+  }
+</div>

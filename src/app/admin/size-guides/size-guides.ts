@@ -114,7 +114,6 @@ export class SizeGuides {
       ...saved.filter((g) => !this.drafts().some((d) => d.id === g.id)),
     ];
   });
-  protected readonly editingLanguage = signal<'en' | 'ar'>('en');
   protected readonly selected = signal<SizeGuide | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
