@@ -39,7 +39,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   },
   { key: 'MESSAGES', icon: 'pi-envelope', route: null },
   // { key: 'MEDIA', icon: 'pi-image', route: null },
-  { key: 'SETTINGS', icon: 'pi-cog', route: null },
+  // { key: 'SETTINGS', icon: 'pi-cog', route: null },
 ];
 
 export const ADMIN_NAVIGATION_SECTIONS = [
@@ -58,5 +58,5 @@ export const ADMIN_NAVIGATION_SECTIONS = [
       ['STOREFRONT_CONTENT', 'CUSTOMER_CARE_CONTENT', 'MESSAGES', 'MEDIA'].includes(item.key),
     ),
   },
-  { key: 'SYSTEM', items: ADMIN_NAVIGATION.filter((item) => item.key === 'SETTINGS') },
+  // { key: 'SYSTEM', items: ADMIN_NAVIGATION.filter((item) => item.key === 'SETTINGS') },
 ] as const;

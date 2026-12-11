@@ -40,7 +40,7 @@ import { adminBreadcrumbs } from './admin-breadcrumbs';
     CdkMenuModule,
     Dir,
     ReactiveFormsModule,
-    FormFields,
+    // FormFields,
   ],
   templateUrl: './admin-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

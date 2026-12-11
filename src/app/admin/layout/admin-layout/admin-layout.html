@@ -1,10 +1,10 @@
 <div
   [dir]="language.direction()"
-  class="min-h-screen min-w-0 bg-[#f7f7f9] font-['Be_Vietnam_Pro',sans-serif] text-[#141416]"
+  class="min-h-screen min-w-0 print:ps-0! bg-[#f7f7f9] font-['Be_Vietnam_Pro',sans-serif] text-[#141416]"
   [class]="sidebarCollapsed() ? 'lg:ps-18' : 'lg:ps-62'"
 >
   <aside
-    class="fixed inset-y-0 start-0 z-30 hidden border-e border-[#e4e3e7] bg-white lg:block"
+    class="fixed inset-y-0 start-0 z-30 hidden border-e border-[#e4e3e7] bg-white lg:block print:hidden!"
     [class]="sidebarCollapsed() ? 'w-18' : 'w-62'"
   >
     <app-admin-sidebar
@@ -14,7 +14,7 @@
     />
   </aside>
   <header
-    class="sticky top-0 z-40 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-[#e4e3e7] bg-white px-3 py-2 shadow-sm sm:gap-4 lg:px-5"
+    class="sticky top-0 z-40 flex print:hidden min-h-16 flex-wrap items-center justify-between gap-2 border-b border-[#e4e3e7] bg-white px-3 py-2 shadow-sm sm:gap-4 lg:px-5"
   >
     <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
       <button
@@ -60,7 +60,7 @@
       </nav>
     </div>
     <div class="flex shrink-0 items-center gap-1.5 text-xs sm:gap-3">
-      <form
+      <!-- <form
         [formGroup]="searchForm"
         role="search"
         [attr.aria-label]="'ADMIN.HEADER.SEARCH' | translate"
@@ -68,7 +68,7 @@
         class="hidden w-56 md:block xl:w-72"
       >
         <app-form-fields #headerSearch [fields]="searchFields" [columns]="1" size="sm" />
-      </form>
+      </form> -->
       <a
         routerLink="/"
         [attr.aria-label]="'ADMIN.VIEW_STORE' | translate"
