@@ -1,19 +1,6 @@
-<section class="min-w-0" aria-labelledby="products-title">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 id="products-title" class="text-2xl font-semibold">
-        {{ 'ADMIN.PRODUCT_EDITOR.PRODUCTS' | translate }}
-      </h1>
-      <p class="mt-2 text-sm text-[#777583]">{{ 'ADMIN.PRODUCT_EDITOR.LIST_INTRO' | translate }}</p>
-    </div>
-    <a
-      routerLink="/admin/products/new"
-      class="flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d]"
-      ><i class="pi pi-plus" aria-hidden="true"></i>{{ 'ADMIN.PRODUCT_EDITOR.ADD' | translate }}</a
-    >
-  </div>
+<section class="min-w-0" [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.PRODUCTS' | translate">
   <div class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
-    <div class="flex flex-wrap gap-3 border-b border-[#e4e3e7] p-4">
+    <div class="flex flex-wrap items-center gap-3 border-b border-[#e4e3e7] p-4">
       <app-form-fields
         [fields]="searchFields"
         [columns]="1"
@@ -21,13 +8,19 @@
         class="w-full min-w-0 sm:flex-1"
       />
       <div class="flex w-full items-center gap-3 text-sm sm:w-auto">
-        <span>{{ 'ADMIN.PRODUCT_EDITOR.STATUS' | translate }}</span><app-form-fields
+        <app-form-fields
           [fields]="statusFields"
           [columns]="1"
           size="sm"
           class="min-w-0 flex-1 sm:w-40 sm:flex-none"
         />
       </div>
+      <a
+        routerLink="/admin/products/new"
+        class="flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d]"
+        ><i class="pi pi-plus" aria-hidden="true"></i
+        >{{ 'ADMIN.PRODUCT_EDITOR.ADD' | translate }}</a
+      >
     </div>
     @if (content.error()) {
       <div role="alert" class="p-6 text-sm text-red-800">

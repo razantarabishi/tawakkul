@@ -854,6 +854,11 @@
         "SHARED_IMAGES_HINT": "Upload each photograph once. Both languages use the same file, with a separate image description for each language."
       },
       "CONTENT_EDITOR": {
+        "LOAD_TEXT_SHORT": "Load text",
+        "LOADED_SHORT": "Loaded",
+        "EDIT_SECTIONS": "Content sections",
+        "PAGE_CONTENT": "Page content",
+        "MEDIA_SETTINGS": "Media & settings",
         "LOAD_SAVED_TEXT": "Load saved text",
         "SAVED_TEXT_LOADED": "Saved text loaded",
         "LOAD_HINT": "Write your changes directly, or load the saved text to edit it. Untouched fields keep their saved content.",
@@ -2339,6 +2344,11 @@
         "SHARED_IMAGES_HINT": "ارفع كل صورة مرة واحدة. تستخدم اللغتان الملف نفسه، مع وصف مستقل للصورة بكل لغة."
       },
       "CONTENT_EDITOR": {
+        "LOAD_TEXT_SHORT": "تحميل النص",
+        "LOADED_SHORT": "تم التحميل",
+        "EDIT_SECTIONS": "أقسام المحتوى",
+        "PAGE_CONTENT": "محتوى الصفحة",
+        "MEDIA_SETTINGS": "الصور والإعدادات",
         "LOAD_SAVED_TEXT": "تحميل النص المحفوظ",
         "SAVED_TEXT_LOADED": "تم تحميل النص المحفوظ",
         "LOAD_HINT": "اكتب تعديلاتك مباشرة أو حمّل النص المحفوظ لتحريره. تحتفظ الحقول التي لم تعدّلها بمحتواها المحفوظ.",

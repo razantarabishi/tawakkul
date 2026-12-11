@@ -38,6 +38,8 @@ export class KidsEditor {
   private readonly document = inject(DOCUMENT);
   private readonly translate = inject(TranslateService);
   private readonly versions: Partial<Record<AppLanguage, string>> = {};
+  protected readonly locale = signal<AppLanguage>('en');
+  protected readonly activeSection = signal('HERO');
   protected readonly saving = signal(false);
   protected readonly uploads = signal(0);
   protected readonly message = signal('');
@@ -182,6 +184,16 @@ export class KidsEditor {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      for (const section of this.sections) {
+        const translation = section.translations.find((item) =>
+          item.fields.some((field) => field.control.invalid),
+        );
+        if (translation) {
+          this.activeSection.set(section.key);
+          this.locale.set(translation.locale);
+          break;
+        }
+      }
       this.error.set('INVALID');
       return;
     }

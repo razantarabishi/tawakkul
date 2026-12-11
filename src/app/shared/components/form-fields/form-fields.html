@@ -1,107 +1,63 @@
-<div
-  class="grid min-w-0"
-  [class.sm:grid-cols-2]="columns() === 2"
-  [class.gap-3]="size() === 'sm'"
-  [class.gap-6]="size() !== 'sm'"
->
+<div class="grid min-w-0" [class.sm:grid-cols-2]="columns() === 2" [class.gap-3]="size() === 'sm'"
+  [class.gap-6]="size() !== 'sm'">
   @for (field of renderedFields(); track field.id) {
-    <div class="min-w-0" [class.sm:col-span-2]="field.fullWidth && columns() === 2">
-      @if (field.kind !== 'checkbox' && field.kind !== 'checkbox-group' && field.kind !== 'file') {
-        <label
-          [for]="field.id"
-          [class.sr-only]="field.hideLabel"
-          class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase"
-        >
-          {{ field.labelKey | translate }}
-          @if (field.optional) {
-            <span class="font-normal tracking-normal normal-case"
-              >({{ 'FORM.OPTIONAL' | translate }})</span
-            >
-          }
-        </label>
+  <div class="min-w-0" [class.sm:col-span-2]="field.fullWidth && columns() === 2">
+    @if (field.kind !== 'checkbox' && field.kind !== 'checkbox-group' && field.kind !== 'file') {
+    <label [for]="field.id" [class.sr-only]="field.hideLabel"
+      class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase">
+      {{ field.labelKey | translate }}
+      @if (field.optional) {
+      <span class="font-normal tracking-normal normal-case">({{ 'FORM.OPTIONAL' | translate }})</span>
       }
-      @switch (field.kind) {
-        @case ('input') {
-          <div class="relative">
-            @if (field.icon) {
-              <i
-                class="pi pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#82787d]"
-                [class]="field.icon"
-                aria-hidden="true"
-              ></i>
-            }
-            <input
-              [id]="field.id"
-              [type]="field.type ?? 'text'"
-              [formControl]="field.control"
-              [attr.autocomplete]="field.autocomplete ?? null"
-              [attr.maxlength]="field.maxLength ?? null"
-              [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
-              [readOnly]="field.readOnly ?? false"
-              [required]="required(field)"
-              [attr.dir]="field.direction ?? null"
-              [attr.aria-invalid]="invalid(field)"
-              [attr.aria-describedby]="describedBy(field)"
-              [class]="controlSizeClass(field)"
-              [class.ps-10]="!!field.icon"
-              [class.pe-20]="!!field.endText"
-              class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
-            />
-            @if (field.endText) {
-              <span
-                aria-hidden="true"
-                class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded border border-[#e4e3e7] bg-[#faf9fb] px-1.5 py-0.5 font-mono text-[10px] text-[#777583]"
-                >{{ field.endText }}</span
-              >
-            }
-          </div>
-        }
-        @case ('textarea') {
-          <textarea
-            [id]="field.id"
-            [formControl]="field.control"
-            [rows]="field.rows ?? 4"
-            [attr.maxlength]="field.maxLength ?? null"
-            [required]="required(field)"
-            [readOnly]="field.readOnly ?? false"
-            [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
-            [attr.dir]="field.direction ?? null"
-            [attr.aria-invalid]="invalid(field)"
-            [attr.aria-describedby]="describedBy(field)"
-            [class]="
+    </label>
+    }
+    @switch (field.kind) {
+    @case ('input') {
+    <div class="relative">
+      @if (field.icon) {
+      <i class="pi pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#82787d]" [class]="field.icon"
+        aria-hidden="true"></i>
+      }
+      <input [id]="field.id" [type]="field.type ?? 'text'" [formControl]="field.control"
+        [attr.autocomplete]="field.autocomplete ?? null" [attr.maxlength]="field.maxLength ?? null"
+        [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
+        [readOnly]="field.readOnly ?? false" [required]="required(field)" [attr.dir]="field.direction ?? null"
+        [attr.aria-invalid]="invalid(field)" [attr.aria-describedby]="describedBy(field)"
+        [class]="controlSizeClass(field)" [class.ps-10]="!!field.icon" [class.pe-20]="!!field.endText"
+        class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right" />
+      @if (field.endText) {
+      <span aria-hidden="true"
+        class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded border border-[#e4e3e7] bg-[#faf9fb] px-1.5 py-0.5 font-mono text-[10px] text-[#777583]">{{
+        field.endText }}</span>
+      }
+    </div>
+    }
+    @case ('textarea') {
+    <textarea [id]="field.id" [formControl]="field.control" [rows]="field.rows ?? 4"
+      [attr.maxlength]="field.maxLength ?? null" [required]="required(field)" [readOnly]="field.readOnly ?? false"
+      [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
+      [attr.dir]="field.direction ?? null" [attr.aria-invalid]="invalid(field)"
+      [attr.aria-describedby]="describedBy(field)" [class]="
               fieldSize(field) === 'sm'
                 ? 'rounded-md text-sm'
                 : fieldSize(field) === 'lg'
                   ? 'text-lg'
                   : 'text-base'
             "
-            class="block min-h-28 w-full min-w-0 resize-y border border-[#c9c5c7] bg-white px-3 py-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
-          ></textarea>
-        }
-        @case ('select') {
-          <p-select
-            [inputId]="field.id"
-            [formControl]="field.control"
-            [options]="field.translatedOptions"
-            optionLabel="label"
-            optionValue="value"
-            optionDisabled="disabled"
-            [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : undefined"
-            [filter]="field.filter ?? false"
-            [loading]="field.loading ?? false"
-            [readonly]="field.readOnly || field.loading || false"
-            [ariaLabel]="field.labelKey | translate"
-            [emptyMessage]="'FORM.SELECT_EMPTY' | translate"
-            [emptyFilterMessage]="'FORM.SELECT_NO_MATCH' | translate"
-            [ariaFilterLabel]="'FORM.SELECT_SEARCH' | translate"
-            [filterPlaceholder]="'FORM.SELECT_SEARCH' | translate"
-            appendTo="body"
-            [styleClass]="
+      class="block min-h-28 w-full min-w-0 resize-y border border-[#c9c5c7] bg-white px-3 py-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"></textarea>
+    }
+    @case ('select') {
+    <p-select [inputId]="field.id" [formControl]="field.control" [options]="field.translatedOptions" optionLabel="label"
+      optionValue="value" optionDisabled="disabled"
+      [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : undefined"
+      [filter]="field.filter ?? false" [loading]="field.loading ?? false"
+      [readonly]="field.readOnly || field.loading || false" [ariaLabel]="field.labelKey | translate"
+      [emptyMessage]="'FORM.SELECT_EMPTY' | translate" [emptyFilterMessage]="'FORM.SELECT_NO_MATCH' | translate"
+      [ariaFilterLabel]="'FORM.SELECT_SEARCH' | translate" [filterPlaceholder]="'FORM.SELECT_SEARCH' | translate"
+      appendTo="body" [styleClass]="
               'w-full! min-w-0! border-[#c9c5c7]! bg-white! text-[#0e0e0f]! shadow-none! focus-within:border-[#801e3e]! focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#801e3e] ' +
               selectSizeClass(field)
-            "
-            panelStyleClass="max-w-[calc(100vw-2rem)]! rounded-none! text-sm!"
-            [pt]="{
+            " panelStyleClass="max-w-[calc(100vw-2rem)]! rounded-none! text-sm!" [pt]="{
               root: { class: invalid(field) ? 'border-[#801e3e]!' : '', dir: field.direction },
               label: {
                 class:
@@ -116,112 +72,65 @@
                 class:
                   'min-h-11! whitespace-normal! wrap-anywhere aria-selected:bg-[#f6edf0]! aria-selected:text-[#801e3e]!',
               },
-            }"
-          />
-        }
-        @case ('number') {
-          <input
-            type="number"
-            [id]="field.id"
-            [formControl]="field.control"
-            [attr.min]="field.min ?? null"
-            [attr.max]="field.max ?? null"
-            [attr.step]="field.step ?? null"
-            [required]="required(field)"
-            [readOnly]="field.readOnly ?? false"
-            [attr.dir]="field.direction ?? null"
-            [attr.aria-invalid]="invalid(field)"
-            [attr.aria-describedby]="describedBy(field)"
-            [class]="controlSizeClass(field)"
-            class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"
-          />
-        }
-        @case ('checkbox') {
-          <label
-            [for]="field.id"
-            [class]="controlSizeClass(field)"
-            [class.justify-center]="field.hideLabel"
-            class="flex cursor-pointer items-start gap-3 py-3 leading-relaxed has-disabled:cursor-not-allowed has-disabled:text-[#82787d]"
-          >
-            <input
-              type="checkbox"
-              [id]="field.id"
-              [formControl]="field.control"
-              [required]="required(field)"
-              [attr.aria-invalid]="invalid(field)"
-              [attr.aria-describedby]="describedBy(field)"
-              class="mt-0.5 size-5 shrink-0 cursor-pointer accent-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed"
-            />
-            <span [class.sr-only]="field.hideLabel">{{ field.labelKey | translate }}</span>
-          </label>
-        }
-        @case ('checkbox-group') {
-          <fieldset
-            [id]="field.id"
-            [disabled]="field.control.disabled"
-            tabindex="-1"
-            [attr.aria-describedby]="describedBy(field)"
-            [attr.aria-invalid]="invalid(field)"
-          >
-            <legend [class.sr-only]="field.hideLabel" class="mb-2 text-xs font-semibold">
-              {{ field.labelKey | translate }}
-            </legend>
-            @for (option of field.translatedOptions; track option.value) {
-              <label
-                class="flex min-h-11 cursor-pointer items-center gap-3 py-2 text-sm has-disabled:cursor-not-allowed has-disabled:text-[#82787d]"
-              >
-                <input
-                  type="checkbox"
-                  [checked]="field.control.value.includes(option.value)"
-                  [disabled]="field.control.disabled || option.disabled"
-                  (change)="toggleOption($event, field, option)"
-                  class="size-5 shrink-0 accent-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
-                />
-                <span>{{ option.label }}</span>
-              </label>
-            } @empty {
-              <p class="text-xs text-[#82787d]">{{ 'FORM.SELECT_EMPTY' | translate }}</p>
-            }
-          </fieldset>
-        }
-        @case ('file') {
-          <label
-            [for]="field.id"
-            [class]="controlSizeClass(field)"
-            class="relative flex cursor-pointer items-center justify-center gap-2 border border-dashed border-[#801e3e] px-4 text-[#801e3e] focus-within:outline-2 focus-within:outline-[#801e3e] has-disabled:cursor-not-allowed has-disabled:opacity-50"
-          >
-            <i class="pi pi-upload" aria-hidden="true"></i
-            ><span>{{ field.labelKey | translate }}</span>
-            <input
-              type="file"
-              [id]="field.id"
-              [accept]="field.accept ?? ''"
-              [multiple]="field.multiple ?? false"
-              [disabled]="field.control.disabled"
-              [required]="required(field)"
-              (change)="chooseFiles($event, field)"
-              [attr.aria-invalid]="invalid(field)"
-              [attr.aria-describedby]="describedBy(field)"
-              class="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            />
-          </label>
-        }
+            }" />
+    }
+    @case ('number') {
+    <input type="number" [id]="field.id" [formControl]="field.control" [attr.min]="field.min ?? null"
+      [attr.max]="field.max ?? null" [attr.step]="field.step ?? null" [required]="required(field)"
+      [readOnly]="field.readOnly ?? false" [attr.dir]="field.direction ?? null" [attr.aria-invalid]="invalid(field)"
+      [attr.aria-describedby]="describedBy(field)" [class]="controlSizeClass(field)"
+      class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right" />
+    }
+    @case ('checkbox') {
+    <label [for]="field.id" [class]="controlSizeClass(field)" [class.justify-center]="field.hideLabel"
+      class="flex cursor-pointer items-start gap-3 py-3 leading-relaxed has-disabled:cursor-not-allowed has-disabled:text-[#82787d]">
+      <input type="checkbox" [id]="field.id" [formControl]="field.control" [required]="required(field)"
+        [attr.aria-invalid]="invalid(field)" [attr.aria-describedby]="describedBy(field)"
+        class="mt-0.5 size-5 shrink-0 cursor-pointer accent-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed" />
+      <span [class.sr-only]="field.hideLabel">{{ field.labelKey | translate }}</span>
+    </label>
+    }
+    @case ('checkbox-group') {
+    <fieldset [id]="field.id" [disabled]="field.control.disabled" tabindex="-1"
+      [attr.aria-describedby]="describedBy(field)" [attr.aria-invalid]="invalid(field)">
+      <legend [class.sr-only]="field.hideLabel" class="mb-2 text-xs font-semibold">
+        {{ field.labelKey | translate }}
+      </legend>
+      @for (option of field.translatedOptions; track option.value) {
+      <label
+        class="flex min-h-11 cursor-pointer items-center gap-3 py-2 text-sm has-disabled:cursor-not-allowed has-disabled:text-[#82787d]">
+        <input type="checkbox" [checked]="field.control.value.includes(option.value)"
+          [disabled]="field.control.disabled || option.disabled" (change)="toggleOption($event, field, option)"
+          class="size-5 shrink-0 accent-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]" />
+        <span>{{ option.label }}</span>
+      </label>
+      } @empty {
+      <p class="text-xs text-[#82787d]">{{ 'FORM.SELECT_EMPTY' | translate }}</p>
       }
-      @if (field.hintKey) {
-        <p [id]="field.id + '-hint'" class="mt-2 text-xs leading-relaxed text-[#82787d]">
-          {{ field.hintKey | translate }}
-        </p>
-      }
-      @if (invalid(field)) {
-        <p
-          [id]="field.id + '-error'"
-          role="alert"
-          class="mt-2 text-xs leading-relaxed text-[#801e3e]"
-        >
-          {{ errorKey(field) | translate }}
-        </p>
-      }
-    </div>
+    </fieldset>
+    }
+    @case ('file') {
+    <label [for]="field.id" [class]="controlSizeClass(field)"
+      class="relative flex cursor-pointer items-center justify-center gap-2 border border-dashed border-[#801e3e] px-4 text-[#801e3e] focus-within:outline-2 focus-within:outline-[#801e3e] has-disabled:cursor-not-allowed has-disabled:opacity-50">
+      <i class="pi pi-upload" aria-hidden="true"></i><span>{{ field.labelKey | translate }}</span>
+      <input type="file" [id]="field.id" [accept]="field.accept ?? ''" [multiple]="field.multiple ?? false"
+        [disabled]="field.control.disabled" [required]="required(field)" (change)="chooseFiles($event, field)"
+        [attr.aria-invalid]="invalid(field)" [attr.aria-describedby]="describedBy(field)"
+        class="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+    </label>
+    }
+    }
+    @if (field.hintKey) {
+    <p [id]="field.id + '-hint'" class="mt-2 text-xs leading-relaxed text-[#82787d]">
+      {{ field.hintKey | translate }}
+    </p>
+    }
+    @if (invalid(field)) {
+    <p [id]="field.id + '-error'" role="alert" class="mt-2 text-xs leading-relaxed text-[#801e3e]">
+      {{ errorKey(field) | translate }}
+    </p>
+    }
+  </div>
   }
   <ng-content />
 </div>
