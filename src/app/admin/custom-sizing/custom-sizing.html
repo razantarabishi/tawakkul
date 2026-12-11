@@ -223,17 +223,6 @@
       <p role="status">{{ 'TAILOR.NOT_FOUND' | translate }}</p>
     }
   } @else {
-    <header>
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="text-2xl font-semibold">{{ 'TAILOR.ADMIN_TITLE' | translate }}</h1>
-        <span
-          class="inline-flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] text-[#737c8f]"
-          ><i aria-hidden="true" class="pi pi-lock text-[10px]"></i
-          >{{ 'TAILOR.RESTRICTED' | translate }}</span
-        >
-      </div>
-      <p class="mt-2 text-sm text-[#737c8f]">{{ 'TAILOR.ADMIN_HELP' | translate }}</p>
-    </header>
     <div class="overflow-x-auto border-b border-[#e2e1e6]">
       <div
         role="group"
@@ -274,16 +263,6 @@
             [placeholder]="'TAILOR.SEARCH' | translate"
             class="min-h-11 w-full rounded-md border border-[#e2e1e6] pe-3 ps-9 text-sm focus-visible:outline-2 focus-visible:outline-[#801e3e]"
         /></label>
-        <p class="text-xs text-[#737c8f]">
-          {{ 'TAILOR.PAGE_FILTERS' | translate }}
-          <button
-            type="button"
-            class="ms-3 min-h-11 rounded border border-[#e2e1e6] px-3 text-[#0e0e0f]"
-            (click)="orders.reload()"
-          >
-            {{ 'TAILOR.REFRESH' | translate }}
-          </button>
-        </p>
       </div>
       <p-table [value]="rows()" dataKey="item.id" [scrollable]="true" styleClass="text-sm">
         <ng-template #header

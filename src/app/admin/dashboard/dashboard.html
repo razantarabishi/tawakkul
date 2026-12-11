@@ -1,173 +1,613 @@
 <section
-  class="min-w-0"
+  class="min-w-0 space-y-4 pb-4 text-[#141416]"
   [attr.aria-label]="'ADMIN.DASHBOARD' | translate"
-  [attr.aria-busy]="content.isLoading()"
 >
-  <!--
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <header class="flex flex-wrap items-end justify-between gap-4 pb-1">
     <div>
-      <h1 id="dashboard-title" class="text-2xl font-semibold">
+      <h1 class="text-2xl font-semibold tracking-tight">
         {{ 'ADMIN.OVERVIEW_TITLE' | translate }}
       </h1>
-      <p class="mt-2 text-xs text-[#777583]">{{ 'ADMIN.ANALYTICS.INTRO' | translate }}</p>
+      <p class="mt-2 text-xs leading-5 text-[#777583]">
+        {{ 'ADMIN.STORE_OVERVIEW.INTRO' | translate }}
+      </p>
     </div>
-    <div class="flex flex-wrap gap-2 text-xs">
-      <a
-        routerLink="/"
-        class="flex min-h-11 items-center gap-2 rounded-md bg-[#111113] px-4 font-medium text-white focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-        >{{ 'ADMIN.VIEW_STORE' | translate }}<i class="pi pi-external-link" aria-hidden="true"></i
-      ></a>
+    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <label class="relative block h-9 w-[10.375rem] shrink-0">
+        <span class="sr-only">{{ 'ADMIN.ANALYTICS.PERIOD' | translate }}</span>
+        <i
+          class="pi pi-calendar pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[#777583]"
+          aria-hidden="true"
+        ></i>
+        <select
+          id="dashboard-period"
+          [formControl]="periodControl"
+          class="h-9 w-full appearance-none rounded-md border border-[#e4e3e7] bg-white ps-8 pe-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+        >
+          @for (period of periods; track period) {
+            <option [value]="period">
+              {{ 'ADMIN.ANALYTICS.DAYS' | translate: { days: language.formatInteger(period) } }}
+            </option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        (click)="compare.set(!compare())"
+        [attr.aria-pressed]="compare()"
+        class="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      >
+        <span
+          class="relative h-4 w-7 rounded-full"
+          [class.bg-[#811a3d]]="compare()"
+          [class.bg-[#c7c5cb]]="!compare()"
+          aria-hidden="true"
+          ><span
+            class="absolute start-0.5 top-0.5 size-3 rounded-full bg-white transition-transform"
+            [class.translate-x-3]="compare() && language.direction() === 'ltr'"
+            [class.-translate-x-3]="compare() && language.direction() === 'rtl'"
+          ></span
+        ></span>
+        {{ 'ADMIN.COMPARE' | translate }}
+      </button>
+      <button
+        type="button"
+        (click)="exportOverview()"
+        [disabled]="!orders.hasValue() || orders.isLoading()"
+        class="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      >
+        <i class="pi pi-download text-xs" aria-hidden="true"></i
+        >{{ 'ADMIN.STORE_OVERVIEW.EXPORT' | translate }}
+      </button>
     </div>
-  </div>
-  -->
-  @if (content.isLoading()) {
+  </header>
+  @if (content.isLoading() || orders.isLoading() || inventory.isLoading()) {
     <p
       role="status"
-      class="mb-4 rounded-lg border border-[#e4e3e7] bg-white p-4 text-sm text-[#777583]"
+      class="rounded-md border border-[#e4e3e7] bg-white px-4 py-3 text-xs text-[#777583]"
     >
       {{ 'ADMIN.ANALYTICS.LOADING' | translate }}
     </p>
   }
-  @if (content.error()) {
-    <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-800">
-      <p>{{ 'ADMIN.ANALYTICS.ERROR' | translate }}</p>
+  @if (content.error() || orders.error() || inventory.error() || history.error()) {
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-xs text-red-800"
+    >
+      <p>{{ 'ADMIN.STORE_OVERVIEW.PARTIAL_ERROR' | translate }}</p>
       <button
         type="button"
-        (click)="content.reload()"
-        class="mt-3 min-h-11 rounded-md border border-red-300 px-4 font-medium focus-visible:outline-2"
+        (click)="refresh()"
+        class="min-h-10 rounded border border-red-200 px-3 font-medium focus-visible:outline-2"
       >
         {{ 'ADMIN.ANALYTICS.RETRY' | translate }}
       </button>
     </div>
   }
-  @if (data(); as snapshot) {
-    <!-- <p class="mb-4 text-xs text-[#777583]">{{ 'ADMIN.ANALYTICS.SNAPSHOT' | translate }}</p> -->
-    <div class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-      @for (metric of metrics(); track metric.key) {
-        <article
-          class="flex min-h-36 flex-col justify-between rounded-lg border border-[#e4e3e7] bg-white p-4"
-        >
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-xs text-[#777583]">
-              {{ 'ADMIN.ANALYTICS.' + metric.key | translate }}
-            </h2>
-            <i class="pi text-[#811a3d]" [class]="metric.icon" aria-hidden="true"></i>
-          </div>
-          <p class="mt-5 text-3xl font-semibold tabular-nums">
-            {{ language.formatInteger(metric.value) }}
-          </p>
-          <p class="mt-2 text-[11px] text-[#777583]">
-            {{ 'ADMIN.ANALYTICS.ALL_TIME' | translate }}
-          </p>
-        </article>
-      }
-    </div>
-    <div class="mb-4 grid min-w-0 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
-        <div
-          class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e3e7] p-4"
-        >
-          <div>
-            <h2 class="text-sm font-semibold">{{ 'ADMIN.ANALYTICS.ACTIVITY' | translate }}</h2>
-            <p class="mt-1 text-[11px] text-[#777583]">
-              {{ 'ADMIN.ANALYTICS.ACTIVITY_DESCRIPTION' | translate }}
-            </p>
-          </div>
-          <div class="flex w-full flex-wrap items-end gap-2 sm:w-auto">
-            <app-form-fields
-              [fields]="periodFields()"
-              [columns]="1"
-              size="sm"
-              class="min-w-0 flex-1 sm:w-40 sm:flex-none"
-            />
-            <button
-              type="button"
-              (click)="compare.set(!compare())"
-              [attr.aria-pressed]="compare()"
-              class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-              [class.bg-rose-50]="compare()"
-            >
-              {{ 'ADMIN.COMPARE' | translate }}
-            </button>
-          </div>
+  <div class="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
+    @for (metric of overviewMetrics(); track metric.key) {
+      <article
+        class="relative flex min-h-35 min-w-0 flex-col rounded-lg border border-[#e4e3e7] bg-white p-4"
+        [attr.aria-description]="metric.hint | translate"
+        [title]="metric.hint | translate"
+      >
+        <h2 class="text-xs leading-5 text-[#777583]">
+          {{ metric.titleKey | translate }}
+        </h2>
+        <div class="mt-2 space-y-2">
+          @for (value of metric.values; track $index) {
+            <div>
+              <p class="truncate text-2xl font-semibold tabular-nums" [title]="value.current">
+                {{ value.current }}
+              </p>
+              @if (compare() && value.previous !== null) {
+                @if (value.change !== null) {
+                  <p
+                    class="mt-2 flex items-center gap-1 text-[11px]"
+                    [class.text-red-600]="value.change < 0"
+                    [class.text-emerald-700]="value.change >= 0"
+                  >
+                    <i
+                      class="pi text-[9px]"
+                      [class.pi-arrow-up-right]="value.change >= 0"
+                      [class.pi-arrow-down-right]="value.change < 0"
+                      aria-hidden="true"
+                    ></i
+                    >{{ percent(value.change) }}
+                  </p>
+                }
+                <p class="mt-1 text-[10px] leading-4 text-[#777583]">
+                  {{ 'ADMIN.STORE_OVERVIEW.VERSUS' | translate }} {{ value.previous }}
+                </p>
+              }
+            </div>
+          } @empty {
+            <p class="text-2xl font-semibold text-[#a5a1ad]">—</p>
+          }
         </div>
-        <div class="p-3" dir="ltr">
-          <highcharts-chart class="block w-full" [options]="activityOptions()" />
-        </div>
-      </article>
-      <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
-        <div class="border-b border-[#e4e3e7] p-4">
-          <h2 class="text-sm font-semibold">{{ 'ADMIN.ANALYTICS.CATEGORY_CHART' | translate }}</h2>
-          <p class="mt-1 text-[11px] text-[#777583]">
-            {{ 'ADMIN.ANALYTICS.CATEGORY_DESCRIPTION' | translate }}
-          </p>
-        </div>
-        @if (snapshot.categories.length) {
-          <div class="p-3" dir="ltr">
-            <highcharts-chart class="block w-full" [options]="categoryOptions()" />
-          </div>
-        } @else {
-          <p class="p-8 text-center text-sm text-[#777583]">
-            {{ 'ADMIN.ANALYTICS.NO_PRODUCTS' | translate }}
+        @if (!metric.values.length) {
+          <p class="mt-auto pt-3 text-[10px] leading-4 text-[#777583]">
+            {{ metric.hint | translate }}
           </p>
         }
+        @if (metric.key === 'TOTAL_ORDERS' && orders.hasValue() && selectedOrders().length) {
+          <svg
+            viewBox="0 0 80 32"
+            class="absolute end-4 bottom-4 h-7 w-20 text-[#811a3d]"
+            aria-hidden="true"
+          >
+            <path
+              [attr.d]="orderSparkline()"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        }
       </article>
-    </div>
+    }
+  </div>
+  <p class="text-[10px] leading-4 text-[#777583]">
+    {{ 'ADMIN.STORE_OVERVIEW.KPI_SCOPE' | translate }}
+  </p>
+  <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
     <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
-      <div class="border-b border-[#e4e3e7] p-4">
-        <h2 class="text-sm font-semibold">{{ 'ADMIN.ANALYTICS.TABLES' | translate }}</h2>
-        <p class="mt-1 text-xs text-[#777583]">
-          {{ 'ADMIN.ANALYTICS.TABLE_DESCRIPTION' | translate }}
-        </p>
-      </div>
-      <p-table
-        [value]="tableRows()"
-        [paginatorLocale]="language.language()"
-        dataKey="name"
-        [paginator]="true"
-        [rows]="10"
-        [rowsPerPageOptions]="[10, 20, 50]"
-        [scrollable]="true"
-        sortField="name"
-        [sortOrder]="1"
-        size="small"
-        styleClass="text-sm"
+      <header
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e3e7] p-4"
       >
+        <div>
+          <h2 class="text-sm font-semibold">
+            {{
+              (chartView() === 'orders'
+                ? 'ADMIN.STORE_OVERVIEW.ORDER_VALUE'
+                : 'ADMIN.ANALYTICS.ACTIVITY'
+              ) | translate
+            }}
+          </h2>
+          <p class="mt-1 text-[11px] leading-5 text-[#777583]">
+            {{
+              (chartView() === 'orders'
+                ? 'ADMIN.STORE_OVERVIEW.ORDER_SCOPE'
+                : 'ADMIN.ANALYTICS.ACTIVITY_DESCRIPTION'
+              ) | translate
+            }}
+          </p>
+        </div>
+        <div
+          class="flex max-w-full flex-wrap gap-1 rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-1 text-xs"
+        >
+          @for (view of ['orders', 'catalog']; track view) {
+            <button
+              type="button"
+              (click)="chartView.set(view === 'orders' ? 'orders' : 'catalog')"
+              [attr.aria-pressed]="chartView() === view"
+              class="min-h-9 rounded px-3 text-[#777583] aria-pressed:bg-white aria-pressed:text-[#141416] aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            >
+              {{ 'ADMIN.STORE_OVERVIEW.CHART_' + view | translate }}
+            </button>
+          }
+        </div>
+      </header>
+      @if (chartView() === 'orders') {
+        <div class="flex flex-wrap gap-x-10 gap-y-3 border-b border-[#e4e3e7] px-4 py-3">
+          @for (value of orderValues(); track value.currency) {
+            <div>
+              <p class="text-[10px] text-[#777583]">{{ value.currency }}</p>
+              <p class="mt-1 text-sm font-semibold tabular-nums">
+                {{ money(value.amount, value.currency) }}
+              </p>
+            </div>
+          }
+          <p class="max-w-lg text-[10px] leading-5 text-[#777583]">
+            {{ 'ADMIN.STORE_OVERVIEW.VALUE_SCOPE' | translate }}
+          </p>
+        </div>
+        @if (orders.hasValue() && orderValues().length) {
+          <div dir="ltr" class="min-w-0 p-3">
+            <highcharts-chart class="block w-full" [options]="orderChartOptions()" />
+          </div>
+        } @else {
+          <p class="grid min-h-72 place-items-center p-6 text-center text-xs text-[#777583]">
+            {{
+              (orders.error()
+                ? 'ADMIN.STORE_OVERVIEW.UNAVAILABLE'
+                : orders.isLoading()
+                  ? 'ADMIN.ANALYTICS.LOADING'
+                  : 'ADMIN.STORE_OVERVIEW.NO_ORDERS'
+              ) | translate
+            }}
+          </p>
+        }
+      } @else {
+        @if (data()) {
+          <div dir="ltr" class="min-w-0 p-3">
+            <highcharts-chart class="block w-full" [options]="activityOptions()" />
+          </div>
+        } @else {
+          <p class="p-8 text-center text-xs text-[#777583]">
+            {{ 'ADMIN.STORE_OVERVIEW.UNAVAILABLE' | translate }}
+          </p>
+        }
+      }
+    </article>
+    <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
+      <header class="flex items-center justify-between gap-3 border-b border-[#e4e3e7] p-4">
+        <div>
+          <h2 class="text-sm font-semibold">
+            {{ 'ADMIN.STORE_OVERVIEW.ORDER_OVERVIEW' | translate }}
+          </h2>
+          <p class="mt-1 text-[11px] leading-5 text-[#777583]">
+            {{ 'ADMIN.STORE_OVERVIEW.ORDER_SCOPE' | translate }}
+          </p>
+        </div>
+        <a routerLink="/admin/orders" class="py-2 text-xs text-[#811a3d] hover:underline">{{
+          'ADMIN.STORE_OVERVIEW.MANAGE' | translate
+        }}</a>
+      </header>
+      <div class="space-y-3 p-4">
+        @for (row of orderStatuses(); track row.status) {
+          <div>
+            <div class="mb-1 flex justify-between gap-2 text-xs">
+              <span>{{ statusKey(row.status) | translate }}</span><span class="tabular-nums">{{
+                orders.hasValue() ? language.formatInteger(row.count) : '—'
+              }}</span>
+            </div>
+            <progress
+              [value]="row.count"
+              [max]="selectedOrders().length || 1"
+              [attr.aria-label]="statusKey(row.status) | translate"
+              class="block h-1.5 w-full overflow-hidden rounded-full border-0 bg-[#f4f3f5] accent-[#811a3d] [&::-webkit-progress-bar]:bg-[#f4f3f5] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#811a3d] [&::-moz-progress-bar]:bg-[#811a3d]"
+            ></progress>
+          </div>
+        }
+      </div>
+    </article>
+  </div>
+  <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+      <header
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e4e3e7] px-4 py-3"
+      >
+        <h2 class="text-sm font-semibold">
+          {{ 'ADMIN.STORE_OVERVIEW.RECENT_ORDERS' | translate }}
+        </h2>
+        <a
+          routerLink="/admin/orders"
+          class="inline-flex min-h-9 items-center gap-2 rounded border border-[#e4e3e7] px-3 text-xs hover:bg-[#f7f7f9]"
+          >{{ 'ADMIN.STORE_OVERVIEW.VIEW_ORDERS' | translate
+          }}<i class="pi pi-arrow-right text-xs rtl:rotate-180" aria-hidden="true"></i
+        ></a>
+      </header>
+      <p-table [value]="selectedOrders().slice(0, 6)" dataKey="id" [scrollable]="true" size="small">
         <ng-template #header
           ><tr>
-            <th pSortableColumn="name" scope="col" class="min-w-56">
-              {{ 'ADMIN.ANALYTICS.SOURCE' | translate }} <p-sortIcon field="name" />
-            </th>
-            <th pSortableColumn="group" scope="col" class="min-w-36">
-              {{ 'ADMIN.ANALYTICS.AREA' | translate }} <p-sortIcon field="group" />
-            </th>
-            <th pSortableColumn="total" scope="col" class="min-w-28">
-              {{ 'ADMIN.ANALYTICS.RECORDS' | translate }} <p-sortIcon field="total" />
-            </th>
-            <th scope="col" class="min-w-40">{{ 'ADMIN.ANALYTICS.ENABLED' | translate }}</th>
+            @for (key of ['ORDER', 'CUSTOMER', 'DATE', 'TOTAL', 'STATUS']; track key) {
+              <th
+                scope="col"
+                class="min-w-28 !px-4 !py-3 !text-[11px] !font-normal !text-[#777583]"
+              >
+                {{ 'ORDERS.' + key | translate }}
+              </th>
+            }
           </tr></ng-template
         >
-        <ng-template #body let-row
+        <ng-template #body let-order
           ><tr>
-            <th scope="row" class="font-mono text-xs font-normal" dir="ltr">{{ row.name }}</th>
-            <td>{{ 'ADMIN.ANALYTICS.' + row.group | translate }}</td>
-            <td class="tabular-nums">{{ language.formatInteger(row.total) }}</td>
-            <td class="tabular-nums">
-              {{
-                row.enabled === null
-                  ? ('ADMIN.ANALYTICS.NOT_APPLICABLE' | translate)
-                  : language.formatInteger(row.enabled)
-              }}
+            <td class="!px-4 !py-4 text-xs">
+              <a
+                [routerLink]="['/admin/orders', order.id]"
+                class="font-medium text-[#811a3d] hover:underline"
+                >#{{ order.reference }}</a
+              >
+            </td>
+            <td class="!px-4 !py-4 text-xs">{{ order.customer_name }}</td>
+            <td class="!px-4 !py-4 text-xs text-[#777583]">{{ formatDate(order.created_at) }}</td>
+            <td class="!px-4 !py-4 text-xs tabular-nums">{{ orderTotal(order) }}</td>
+            <td class="!px-4 !py-4">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-[#e8dce2] bg-[#faf5f7] px-2 py-1 text-[10px] text-[#811a3d]"
+                ><span class="size-1 rounded-full bg-current"></span
+                >{{ statusKey(orderStatus(order)) | translate }}</span
+              >
             </td>
           </tr></ng-template
         >
         <ng-template #emptymessage
           ><tr>
-            <td colspan="4" class="p-6 text-center">{{ 'ADMIN.ANALYTICS.EMPTY' | translate }}</td>
+            <td colspan="5" class="!p-8 text-center text-xs text-[#777583]">
+              {{
+                (orders.error()
+                  ? 'ADMIN.STORE_OVERVIEW.UNAVAILABLE'
+                  : orders.isLoading()
+                    ? 'ADMIN.ANALYTICS.LOADING'
+                    : 'ADMIN.STORE_OVERVIEW.NO_ORDERS'
+                ) | translate
+              }}
+            </td>
           </tr></ng-template
         >
       </p-table>
     </article>
-    <p class="mt-4 text-xs leading-6 text-[#777583]">{{ 'ADMIN.ANALYTICS.SCOPE' | translate }}</p>
+    <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
+      <header class="flex items-center justify-between gap-3 border-b border-[#e4e3e7] p-4">
+        <div>
+          <h2 class="text-sm font-semibold">
+            {{ 'ADMIN.STORE_OVERVIEW.CUSTOM_SIZING' | translate }}
+          </h2>
+          <p class="mt-1 text-[11px] leading-5 text-[#777583]">
+            {{ 'ADMIN.STORE_OVERVIEW.CUSTOM_SCOPE' | translate }}
+          </p>
+        </div>
+        <a routerLink="/admin/custom-sizing" class="py-2 text-xs text-[#811a3d] hover:underline">{{
+          'ADMIN.STORE_OVERVIEW.OPEN' | translate
+        }}</a>
+      </header>
+      <div class="grid grid-cols-2 gap-2 p-4">
+        @for (metric of customMetrics(); track metric.status) {
+          <div class="rounded-md border border-[#e4e3e7] p-3">
+            <p class="text-[10px] leading-5 text-[#777583]">
+              {{ statusKey(metric.status) | translate }}
+            </p>
+            <p class="mt-2 text-xl font-semibold tabular-nums">
+              {{ orders.hasValue() ? language.formatInteger(metric.count) : '—' }}
+            </p>
+          </div>
+        }
+      </div>
+      <div class="space-y-1 px-4 pb-4">
+        @for (request of customRequests().slice(0, 3); track request.item.id) {
+          <a
+            [routerLink]="['/admin/custom-sizing', request.item.id]"
+            class="flex min-h-10 items-center gap-2 text-xs hover:text-[#811a3d]"
+            ><i class="pi pi-pencil text-[#777583]" aria-hidden="true"></i
+            ><span>#{{ request.order.reference }}</span
+            ><span class="min-w-0 flex-1 truncate text-[#777583]">{{
+              request.order.customer_name
+            }}</span
+            ><span class="text-[10px] text-[#777583]">{{
+              formatDate(request.order.created_at)
+            }}</span></a
+          >
+        } @empty {
+          <p class="py-2 text-xs text-[#777583]">
+            {{
+              (orders.error()
+                ? 'ADMIN.STORE_OVERVIEW.UNAVAILABLE'
+                : orders.isLoading()
+                  ? 'ADMIN.ANALYTICS.LOADING'
+                  : 'ADMIN.STORE_OVERVIEW.NO_CUSTOM'
+              ) | translate
+            }}
+          </p>
+        }
+      </div>
+    </article>
+  </div>
+  <div class="grid min-w-0 items-stretch gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+    <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
+      <header class="border-b border-[#e4e3e7] p-4">
+        <h2 class="text-sm font-semibold">
+          {{ 'ADMIN.STORE_OVERVIEW.ORDERED_PRODUCTS' | translate }}
+        </h2>
+        <p class="mt-1 text-[11px] leading-5 text-[#777583]">
+          {{ 'ADMIN.STORE_OVERVIEW.PRODUCT_SCOPE' | translate }}
+        </p>
+      </header>
+      <ul class="divide-y divide-[#e4e3e7]">
+        @for (product of orderedProducts(); track product.key) {
+          <li class="flex items-center gap-3 p-4">
+            <span
+              class="grid size-10 shrink-0 place-items-center rounded bg-[#faf5f7] text-[#811a3d]"
+              ><i class="pi pi-shopping-bag" aria-hidden="true"></i
+            ></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium wrap-anywhere">{{ localized(product.name) }}</p>
+              <p class="mt-1 text-[10px] text-[#777583]">
+                {{
+                  'ADMIN.STORE_OVERVIEW.UNITS_ORDERED'
+                    | translate: { count: language.formatInteger(product.quantity) }
+                }}
+              </p>
+            </div>
+            <span class="text-xs font-medium tabular-nums">{{
+              money(product.amount, product.currency)
+            }}</span>
+          </li>
+        } @empty {
+          <li class="p-8 text-center text-xs text-[#777583]">
+            {{
+              (orders.error()
+                ? 'ADMIN.STORE_OVERVIEW.UNAVAILABLE'
+                : orders.isLoading()
+                  ? 'ADMIN.ANALYTICS.LOADING'
+                  : 'ADMIN.STORE_OVERVIEW.NO_ORDERS'
+              ) | translate
+            }}
+          </li>
+        }
+      </ul>
+    </article>
+    <article class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white">
+      <header class="flex items-center justify-between gap-3 border-b border-[#e4e3e7] p-4">
+        <h2 class="text-sm font-semibold">
+          {{ 'ADMIN.STORE_OVERVIEW.INVENTORY_ALERTS' | translate }}
+        </h2>
+        <a
+          routerLink="/admin/inventory"
+          [queryParams]="{ view: 'low' }"
+          class="py-1 text-xs text-[#811a3d] hover:underline"
+          >{{ 'ADMIN.STORE_OVERVIEW.VIEW_ALL' | translate }}</a
+        >
+      </header>
+      @if (inventory.hasValue()) {
+        <div
+          class="grid grid-cols-3 divide-x divide-[#e4e3e7] border-b border-[#e4e3e7] py-4 text-center rtl:divide-x-reverse"
+        >
+          @for (metric of stockMetrics(); track metric.key) {
+            <div class="px-2">
+              <p
+                class="text-lg font-semibold"
+                [class.text-red-700]="metric.key === 'OUT_STOCK'"
+                [class.text-amber-700]="metric.key === 'LOW_STOCK'"
+              >
+                {{ language.formatInteger(metric.value) }}
+              </p>
+              <p class="mt-1 text-[10px] text-[#777583]">
+                {{ 'ADMIN.STORE_OVERVIEW.' + metric.key | translate }}
+              </p>
+            </div>
+          }
+        </div>
+        <ul class="max-h-80 divide-y divide-[#e4e3e7] overflow-y-auto">
+          @for (item of inventory.value().items; track item.id) {
+            <li class="flex items-center gap-3 px-4 py-3">
+              <i class="pi pi-exclamation-triangle text-sm text-amber-700" aria-hidden="true"></i>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-medium wrap-anywhere">{{ localized(item.name) }}</p>
+                <p class="mt-1 text-[10px] leading-4 break-words text-[#777583]">
+                  {{ item.color }} / {{ item.size }} · {{ item.sku }}
+                </p>
+              </div>
+              <span
+                class="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] text-amber-800"
+                >{{
+                  'ADMIN.STORE_OVERVIEW.STOCK_LEFT'
+                    | translate: { count: language.formatInteger(item.available ?? 0) }
+                }}</span
+              >
+            </li>
+          } @empty {
+            <li class="p-8 text-center text-xs text-[#777583]">
+              {{ 'ADMIN.STORE_OVERVIEW.NO_ALERTS' | translate }}
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="p-8 text-center text-xs text-[#777583]">
+          {{
+            (inventory.isLoading() ? 'ADMIN.ANALYTICS.LOADING' : 'ADMIN.STORE_OVERVIEW.UNAVAILABLE')
+              | translate
+          }}
+        </p>
+      }
+    </article>
+    <article
+      class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white lg:col-span-2 2xl:col-span-1"
+    >
+      <header class="flex items-center justify-between gap-3 border-b border-[#e4e3e7] p-4">
+        <div>
+          <h2 class="text-sm font-semibold">
+            {{ 'ADMIN.STORE_OVERVIEW.RECENT_ACTIVITY' | translate }}
+          </h2>
+          <p class="mt-1 text-[11px] text-[#777583]">
+            {{ 'ADMIN.STORE_OVERVIEW.ACTIVITY_SCOPE' | translate }}
+          </p>
+        </div>
+        <a
+          routerLink="/admin/inventory"
+          [queryParams]="{ view: 'history' }"
+          class="py-1 text-xs text-[#811a3d] hover:underline"
+          >{{ 'ADMIN.STORE_OVERVIEW.VIEW_ALL' | translate }}</a
+        >
+      </header>
+      <ul class="divide-y divide-[#e4e3e7]">
+        @for (
+          event of history.hasValue() ? history.value().items.slice(0, 5) : [];
+          track event.id
+        ) {
+          <li class="flex items-start gap-3 p-4">
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-full bg-[#faf5f7] text-xs font-semibold text-[#811a3d]"
+              >{{ event.staff.slice(0, 1) || '—' }}</span
+            >
+            <div class="min-w-0">
+              <p class="text-xs leading-5 wrap-anywhere">
+                <span class="font-medium">{{ event.staff }}</span> · {{ localized(event.name) }}
+              </p>
+              <p class="mt-1 text-[10px] leading-4 text-[#777583]">
+                {{ 'ADMIN.STORE_OVERVIEW.STOCK_CHANGE' | translate }}
+                {{ event.previous === null ? '—' : language.formatInteger(event.previous) }} →
+                {{ event.physical === null ? '—' : language.formatInteger(event.physical) }} ·
+                {{ event.updatedAt ? formatDate(event.updatedAt) : '—' }}
+              </p>
+            </div>
+          </li>
+        } @empty {
+          <li class="p-8 text-center text-xs text-[#777583]">
+            {{
+              (history.error()
+                ? 'ADMIN.STORE_OVERVIEW.UNAVAILABLE'
+                : history.isLoading()
+                  ? 'ADMIN.ANALYTICS.LOADING'
+                  : 'ADMIN.STORE_OVERVIEW.NO_ACTIVITY'
+              ) | translate
+            }}
+          </li>
+        }
+      </ul>
+    </article>
+  </div>
+  @if (data(); as snapshot) {
+    <details class="group min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+      <summary
+        class="cursor-pointer p-4 text-xs font-medium text-[#777583] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      >
+        {{ 'ADMIN.STORE_OVERVIEW.CATALOG_DETAILS' | translate }}
+      </summary>
+      <div class="grid min-w-0 gap-4 border-t border-[#e4e3e7] p-4 lg:grid-cols-2">
+        <div class="min-w-0">
+          <h2 class="mb-2 text-sm font-semibold">
+            {{ 'ADMIN.ANALYTICS.CATEGORY_CHART' | translate }}
+          </h2>
+          <p class="text-[11px] text-[#777583]">
+            {{ 'ADMIN.ANALYTICS.CATEGORY_DESCRIPTION' | translate }}
+          </p>
+          <div dir="ltr">
+            <highcharts-chart class="block w-full" [options]="categoryOptions()" />
+          </div>
+        </div>
+        <div class="min-w-0 overflow-x-auto">
+          <table class="w-full text-start text-xs">
+            <caption class="mb-3 text-start text-sm font-semibold">
+              {{
+                'ADMIN.ANALYTICS.TABLES' | translate
+              }}
+            </caption>
+            <thead>
+              <tr class="border-b border-[#e4e3e7] text-[#777583]">
+                <th scope="col" class="py-3 pe-3 text-start font-normal">
+                  {{ 'ADMIN.ANALYTICS.SOURCE' | translate }}
+                </th>
+                <th scope="col" class="px-2 text-start font-normal">
+                  {{ 'ADMIN.ANALYTICS.RECORDS' | translate }}
+                </th>
+                <th scope="col" class="px-2 text-start font-normal">
+                  {{ 'ADMIN.ANALYTICS.ENABLED' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of snapshot.tables; track row.name) {
+                <tr class="border-b border-[#e4e3e7] last:border-b-0">
+                  <th
+                    scope="row"
+                    class="py-2 pe-3 text-start font-mono text-[10px] font-normal"
+                    dir="ltr"
+                  >
+                    {{ row.name }}
+                  </th>
+                  <td class="px-2 tabular-nums">{{ language.formatInteger(row.total) }}</td>
+                  <td class="px-2 tabular-nums">
+                    {{ row.enabled === null ? '—' : language.formatInteger(row.enabled) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   }
+  <p class="text-[10px] leading-5 text-[#777583]">{{ 'ADMIN.STORE_OVERVIEW.SCOPE' | translate }}</p>
 </section>

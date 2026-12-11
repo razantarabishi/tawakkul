@@ -63,19 +63,13 @@ export class AuthService {
   }
 
   private async verifyManagerAccess(revision: number, userId: string): Promise<boolean> {
-    // Validate the session with Auth, then read trusted assignments through RLS.
-    // Never derive permissions from user metadata or browser storage.
-    const {
-      data: { user },
-      error: authError,
-    } = await this.client.auth.getUser();
-    if (authError) throw new RoleAccessError();
-    if (!user || user.id !== userId || this.user()?.id !== userId) return false;
-    if (revision !== this.sessionRevision) return this.hasManagerAccess();
+    // The authenticated Data API request validates the token and RLS restricts
+    // this lookup to the caller's trusted role assignments. A separate getUser()
+    // request would add a serial network round trip before every uncached route.
     const { data, error } = await this.client
       .from('user_roles')
       .select('roles!inner(name)')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .returns<{ roles: { name: string } }[]>();
     if (error) throw new RoleAccessError();
     if (this.user()?.id !== userId) return false;

@@ -1,309 +1,266 @@
 <section
-  class="w-full min-w-0 space-y-5 text-[#0e0e0f] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-[#801e3e] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]"
->
-  <header class="flex flex-wrap items-center justify-between gap-4">
+  class="w-full min-w-0 space-y-5 text-[#0e0e0f] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-[#801e3e] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]">
+  <!-- <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
       @if (detailId()) {
-        <a
-          routerLink="/admin/orders"
-          [queryParams]="listQuery()"
-          class="mb-3 inline-flex min-h-11 items-center gap-2 text-sm text-[#801e3e]"
-        >
-          <i class="pi pi-arrow-left rtl:rotate-180" aria-hidden="true"></i
-          >{{ 'ORDERS.BACK' | translate }}
-        </a>
+      <a routerLink="/admin/orders" [queryParams]="listQuery()"
+        class="mb-3 inline-flex min-h-11 items-center gap-2 text-sm text-[#801e3e]">
+        <i class="pi pi-arrow-left rtl:rotate-180" aria-hidden="true"></i>{{ 'ORDERS.BACK' | translate }}
+      </a>
       }
       <h1 class="text-2xl font-semibold">
         {{ (detailId() ? 'ORDERS.DETAIL' : 'ORDERS.TITLE') | translate }}
         @if (selected(); as order) {
-          #{{ order.reference }}
+        #{{ order.reference }}
         }
       </h1>
       <p class="mt-2 text-sm text-[#737c8f]">{{ 'ORDERS.INTRO' | translate }}</p>
     </div>
-    <button
-      type="button"
-      (click)="data.reload()"
-      [disabled]="data.isLoading() || busy()"
-      class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e2e1e6] bg-white px-4 text-sm disabled:opacity-50"
-    >
+    <button type="button" (click)="data.reload()" [disabled]="data.isLoading() || busy()"
+      class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e2e1e6] bg-white px-4 text-sm disabled:opacity-50">
       <i class="pi pi-refresh" aria-hidden="true"></i>{{ 'ORDERS.REFRESH' | translate }}
     </button>
-  </header>
+  </header> -->
   @if (data.error()) {
-    <div role="alert" class="rounded-lg border border-[#e8c4d0] bg-white p-5">
-      <p>{{ 'ORDERS.LOAD_ERROR' | translate }}</p>
-      <button type="button" (click)="data.reload()" class="min-h-11 text-[#801e3e] underline">
-        {{ 'CATALOG.RETRY' | translate }}
-      </button>
-    </div>
+  <div role="alert" class="rounded-lg border border-[#e8c4d0] bg-white p-5">
+    <p>{{ 'ORDERS.LOAD_ERROR' | translate }}</p>
+    <button type="button" (click)="data.reload()" class="min-h-11 text-[#801e3e] underline">
+      {{ 'CATALOG.RETRY' | translate }}
+    </button>
+  </div>
   } @else if (data.isLoading()) {
-    <p role="status" class="py-8 text-sm text-[#737c8f]">{{ 'ORDERS.LOADING' | translate }}</p>
+  <p role="status" class="py-8 text-sm text-[#737c8f]">{{ 'ORDERS.LOADING' | translate }}</p>
   } @else if (detailId()) {
-    @if (selected(); as order) {
-      <div class="flex flex-wrap items-center gap-3 text-sm text-[#737c8f]">
-        <span>{{ order.created_at | date: 'medium' : undefined : language.language() }}</span>
-        <span
-          class="rounded-full border border-[#e8c4d0] bg-[#f8f0f3] px-3 py-1 text-xs text-[#801e3e]"
-          >{{
-            (status(order) === 'mixed' ? 'ORDERS.MIXED' : 'TAILOR.STATUS.' + status(order))
-              | translate
-          }}</span
-        >
-      </div>
-      <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div class="min-w-0 space-y-5">
-          <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
-            <h2 class="border-b border-[#e2e1e6] p-5 text-sm font-semibold">
-              {{ 'ORDERS.ITEMS' | translate }} ({{ language.formatInteger(quantity(order)) }})
-            </h2>
-            @for (item of order.items; track item.id) {
-              <article class="space-y-4 border-b border-[#e2e1e6] p-5 last:border-b-0">
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                  <div class="min-w-0">
-                    <h3 class="font-semibold break-words">{{ productName(item) }}</h3>
-                    <p class="mt-2 text-sm text-[#737c8f]">
-                      {{ 'ORDERS.COLOUR' | translate }}: {{ item.color_name }} ·
-                      {{ 'ORDERS.SIZE' | translate }}: {{ item.size_name }}
-                    </p>
-                    <p class="mt-1 text-sm text-[#737c8f]">
-                      {{ 'ORDERS.QUANTITY' | translate }}:
-                      {{ language.formatInteger(item.quantity) }} ·
-                      {{ 'ORDERS.UNIT_PRICE' | translate }}:
-                      {{ money(item.unit_price, item.currency) }}
-                    </p>
-                    @if (item.measurements) {
-                      <a
-                        [routerLink]="['/admin/custom-sizing', item.id]"
-                        class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-[#801e3e] underline"
-                        ><i class="pi pi-sliders-h" aria-hidden="true"></i
-                        >{{ 'ORDERS.OPEN_CUSTOM' | translate }}</a
-                      >
-                    }
-                  </div>
-                  <p class="font-semibold">
-                    {{ money(item.quantity * item.unit_price, item.currency) }}
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <span
-                    class="rounded-full border border-[#e8c4d0] bg-[#f8f0f3] px-3 py-1 text-xs text-[#801e3e]"
-                    >{{ 'TAILOR.STATUS.' + item.status | translate }}</span
-                  >
-                  @if (
-                    editingId() !== item.id &&
-                    item.status !== 'completed' &&
-                    item.status !== 'cancelled'
-                  ) {
-                    <button
-                      type="button"
-                      (click)="edit(item)"
-                      [disabled]="busy()"
-                      class="min-h-11 rounded-md border border-[#e2e1e6] px-4 text-sm disabled:opacity-50"
-                    >
-                      {{ 'ORDERS.MANAGE_ITEM' | translate }}
-                    </button>
-                  }
-                </div>
-                @if (item.customer_notes) {
-                  <p class="text-sm whitespace-pre-line">{{ item.customer_notes }}</p>
-                }
-                @if (editingId() === item.id) {
-                  <div class="space-y-4 rounded-md border border-[#e2e1e6] bg-[#fafafa] p-4">
-                    <app-form-fields [fields]="editFields()" [columns]="1" size="sm" />
-                    <p class="text-xs text-[#737c8f]">{{ 'ORDERS.STATUS_HINT' | translate }}</p>
-                    <div class="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        (click)="save()"
-                        [disabled]="busy()"
-                        class="min-h-11 rounded-md bg-[#801e3e] px-4 text-sm font-semibold text-white disabled:opacity-50"
-                      >
-                        {{ (busy() ? 'ORDERS.SAVING' : 'ORDERS.SAVE') | translate }}
-                      </button>
-                      <button
-                        type="button"
-                        (click)="editingId.set(null)"
-                        [disabled]="busy()"
-                        class="min-h-11 rounded-md border border-[#e2e1e6] bg-white px-4 text-sm disabled:opacity-50"
-                      >
-                        {{ 'ORDERS.CLOSE' | translate }}
-                      </button>
-                    </div>
-                  </div>
-                }
-                @if (item.history.length) {
-                  <details class="text-sm">
-                    <summary class="min-h-11 cursor-pointer py-3 text-[#737c8f]">
-                      {{ 'ORDERS.HISTORY' | translate }}
-                    </summary>
-                    <ol class="space-y-3 border-s border-[#e2e1e6] ps-4">
-                      @for (event of item.history; track $index) {
-                        <li>
-                          <p>
-                            {{ 'TAILOR.STATUS.' + event.status | translate }}
-                            <span class="text-xs text-[#737c8f]"
-                              >·
-                              {{
-                                event.at | date: 'medium' : undefined : language.language()
-                              }}</span
-                            >
-                          </p>
-                          @if (event.note) {
-                            <p class="mt-1 whitespace-pre-line">{{ event.note }}</p>
-                          }
-                        </li>
-                      }
-                    </ol>
-                  </details>
-                }
-              </article>
-            }
-          </section>
-        </div>
-        <aside class="min-w-0 space-y-5">
-          <section class="space-y-3 rounded-lg border border-[#e2e1e6] bg-white p-5">
-            <h2 class="text-sm font-semibold">{{ 'ORDERS.CUSTOMER' | translate }}</h2>
-            <p class="break-words">{{ order.customer_name }}</p>
-            <p dir="ltr" class="text-start text-sm break-words">{{ order.phone }}</p>
-            @if (order.checkout_contact?.['email']; as email) {
-              <p class="text-sm break-all">{{ email }}</p>
-            }
-            <h3 class="pt-3 text-sm font-semibold">{{ 'ORDERS.ADDRESS' | translate }}</h3>
-            <p class="text-sm whitespace-pre-line">{{ address(order) }}</p>
-            @if (order.checkout_contact?.['notes']; as notes) {
-              <h3 class="pt-3 text-sm font-semibold">{{ 'ORDERS.CUSTOMER_NOTES' | translate }}</h3>
-              <p class="text-sm whitespace-pre-line">{{ notes }}</p>
-            }
-          </section>
-          <section class="space-y-4 rounded-lg border border-[#e2e1e6] bg-white p-5">
-            <h2 class="text-sm font-semibold">{{ 'ORDERS.SUMMARY' | translate }}</h2>
-            @if (order.checkout_quote; as quote) {
-              <dl class="space-y-3 text-sm">
-                <div class="flex justify-between gap-3">
-                  <dt>{{ 'ORDERS.SUBTOTAL' | translate }}</dt>
-                  <dd>{{ money(quote.subtotal, quote.currency) }}</dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                  <dt>{{ 'ORDERS.DELIVERY' | translate }}</dt>
-                  <dd>{{ money(quote.shipping, quote.currency) }}</dd>
-                </div>
-                <div class="flex justify-between gap-3">
-                  <dt>
-                    {{ 'ORDERS.DISCOUNT' | translate }}
-                    @if (quote.code) {
-                      ({{ quote.code }})
-                    }
-                  </dt>
-                  <dd>{{ money(quote.discount, quote.currency) }}</dd>
-                </div>
-                <div
-                  class="flex justify-between gap-3 border-t border-[#e2e1e6] pt-3 font-semibold"
-                >
-                  <dt>{{ 'ORDERS.TOTAL' | translate }}</dt>
-                  <dd>{{ money(quote.total, quote.currency) }}</dd>
-                </div>
-              </dl>
-            } @else {
-              <dl class="space-y-3 text-sm">
-                @for (total of subtotal(order); track total.currency) {
-                  <div class="flex justify-between gap-3">
-                    <dt>{{ 'ORDERS.SUBTOTAL' | translate }}</dt>
-                    <dd>{{ money(total.amount, total.currency) }}</dd>
-                  </div>
-                }
-              </dl>
-              <p class="text-xs text-[#737c8f]">{{ 'ORDERS.LEGACY_TOTAL' | translate }}</p>
-            }
-            <p class="border-t border-[#e2e1e6] pt-4 text-xs leading-relaxed text-[#737c8f]">
-              {{ 'ORDERS.PAYMENT_HINT' | translate }}
+  @if (selected(); as order) {
+  <div class="flex flex-wrap items-center gap-3 text-sm text-[#737c8f]">
+    <span>{{ order.created_at | date: 'medium' : undefined : language.language() }}</span>
+    <span class="rounded-full border border-[#e8c4d0] bg-[#f8f0f3] px-3 py-1 text-xs text-[#801e3e]">{{
+      (status(order) === 'mixed' ? 'ORDERS.MIXED' : 'TAILOR.STATUS.' + status(order))
+      | translate
+      }}</span>
+  </div>
+  <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="min-w-0 space-y-5">
+      <section class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+        <h2 class="border-b border-[#e2e1e6] p-5 text-sm font-semibold">
+          {{ 'ORDERS.ITEMS' | translate }} ({{ language.formatInteger(quantity(order)) }})
+        </h2>
+        @for (item of order.items; track item.id) {
+        <article class="space-y-4 border-b border-[#e2e1e6] p-5 last:border-b-0">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold break-words">{{ productName(item) }}</h3>
+              <p class="mt-2 text-sm text-[#737c8f]">
+                {{ 'ORDERS.COLOUR' | translate }}: {{ item.color_name }} ·
+                {{ 'ORDERS.SIZE' | translate }}: {{ item.size_name }}
+              </p>
+              <p class="mt-1 text-sm text-[#737c8f]">
+                {{ 'ORDERS.QUANTITY' | translate }}:
+                {{ language.formatInteger(item.quantity) }} ·
+                {{ 'ORDERS.UNIT_PRICE' | translate }}:
+                {{ money(item.unit_price, item.currency) }}
+              </p>
+              @if (item.measurements) {
+              <a [routerLink]="['/admin/custom-sizing', item.id]"
+                class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-[#801e3e] underline"><i
+                  class="pi pi-sliders-h" aria-hidden="true"></i>{{ 'ORDERS.OPEN_CUSTOM' | translate }}</a>
+              }
+            </div>
+            <p class="font-semibold">
+              {{ money(item.quantity * item.unit_price, item.currency) }}
             </p>
-          </section>
-        </aside>
-      </div>
-    } @else {
-      <p role="status" class="rounded-lg border border-[#e2e1e6] bg-white p-6">
-        {{ 'ORDERS.NOT_FOUND' | translate }}
-      </p>
-    }
-  } @else {
-    <div class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
-      <div class="space-y-3 border-b border-[#e2e1e6] p-4">
-        <div class="max-w-3xl">
-          <app-form-fields [fields]="searchFields" [columns]="2" size="sm" />
-        </div>
-        <p class="text-xs text-[#737c8f]">{{ 'ORDERS.PAGE_FILTER' | translate }}</p>
-      </div>
-      <p-table [value]="rows()" dataKey="id" class="block min-w-0" [scrollable]="true">
-        <ng-template #header
-          ><tr>
-            <th>{{ 'ORDERS.ORDER' | translate }}</th>
-            <th>{{ 'ORDERS.CUSTOMER' | translate }}</th>
-            <th>{{ 'ORDERS.ITEMS' | translate }}</th>
-            <th>{{ 'ORDERS.TOTAL' | translate }}</th>
-            <th>{{ 'ORDERS.DATE' | translate }}</th>
-            <th>{{ 'ORDERS.STATUS' | translate }}</th>
-          </tr></ng-template
-        >
-        <ng-template #body let-order
-          ><tr>
-            <td>
-              <a
-                [routerLink]="['/admin/orders', order.id]"
-                [queryParams]="listQuery()"
-                class="inline-flex min-h-11 items-center font-medium text-[#801e3e] underline"
-                >#{{ order.reference }}</a
-              >
-            </td>
-            <td>
-              <p>{{ order.customer_name }}</p>
-              <p class="mt-1 text-xs text-[#737c8f]" dir="ltr">{{ order.phone }}</p>
-            </td>
-            <td>
-              <p>{{ language.formatInteger(quantity(order)) }}</p>
-              @if (customCount(order)) {
-                <p class="mt-1 text-xs text-[#801e3e]">
-                  {{ 'ORDERS.CUSTOM_COUNT' | translate: { count: customCount(order) } }}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="rounded-full border border-[#e8c4d0] bg-[#f8f0f3] px-3 py-1 text-xs text-[#801e3e]">{{
+              'TAILOR.STATUS.' + item.status | translate }}</span>
+            @if (
+            editingId() !== item.id &&
+            item.status !== 'completed' &&
+            item.status !== 'cancelled'
+            ) {
+            <button type="button" (click)="edit(item)" [disabled]="busy()"
+              class="min-h-11 rounded-md border border-[#e2e1e6] px-4 text-sm disabled:opacity-50">
+              {{ 'ORDERS.MANAGE_ITEM' | translate }}
+            </button>
+            }
+          </div>
+          @if (item.customer_notes) {
+          <p class="text-sm whitespace-pre-line">{{ item.customer_notes }}</p>
+          }
+          @if (editingId() === item.id) {
+          <div class="space-y-4 rounded-md border border-[#e2e1e6] bg-[#fafafa] p-4">
+            <app-form-fields [fields]="editFields()" [columns]="1" size="sm" />
+            <p class="text-xs text-[#737c8f]">{{ 'ORDERS.STATUS_HINT' | translate }}</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" (click)="save()" [disabled]="busy()"
+                class="min-h-11 rounded-md bg-[#801e3e] px-4 text-sm font-semibold text-white disabled:opacity-50">
+                {{ (busy() ? 'ORDERS.SAVING' : 'ORDERS.SAVE') | translate }}
+              </button>
+              <button type="button" (click)="editingId.set(null)" [disabled]="busy()"
+                class="min-h-11 rounded-md border border-[#e2e1e6] bg-white px-4 text-sm disabled:opacity-50">
+                {{ 'ORDERS.CLOSE' | translate }}
+              </button>
+            </div>
+          </div>
+          }
+          @if (item.history.length) {
+          <details class="text-sm">
+            <summary class="min-h-11 cursor-pointer py-3 text-[#737c8f]">
+              {{ 'ORDERS.HISTORY' | translate }}
+            </summary>
+            <ol class="space-y-3 border-s border-[#e2e1e6] ps-4">
+              @for (event of item.history; track $index) {
+              <li>
+                <p>
+                  {{ 'TAILOR.STATUS.' + event.status | translate }}
+                  <span class="text-xs text-[#737c8f]">·
+                    {{
+                    event.at | date: 'medium' : undefined : language.language()
+                    }}</span>
                 </p>
+                @if (event.note) {
+                <p class="mt-1 whitespace-pre-line">{{ event.note }}</p>
+                }
+              </li>
               }
-            </td>
-            <td>
-              @if (order.checkout_quote; as quote) {
-                {{ money(quote.total, quote.currency) }}
-              } @else {
-                <span class="text-xs text-[#737c8f]">{{ 'ORDERS.LEGACY' | translate }}</span>
-              }
-            </td>
-            <td class="whitespace-nowrap">
-              {{ order.created_at | date: 'mediumDate' : undefined : language.language() }}
-            </td>
-            <td>
-              <span
-                class="inline-block rounded-full border border-[#e8c4d0] bg-[#f8f0f3] px-2 py-1 text-xs whitespace-nowrap text-[#801e3e]"
-                >{{
-                  (status(order) === 'mixed' ? 'ORDERS.MIXED' : 'TAILOR.STATUS.' + status(order))
-                    | translate
-                }}</span
-              >
-            </td>
-          </tr></ng-template
-        >
-        <ng-template #emptymessage
-          ><tr>
-            <td colspan="6" class="py-10 text-center text-sm text-[#737c8f]">
-              {{ 'ORDERS.EMPTY' | translate }}
-            </td>
-          </tr></ng-template
-        >
-      </p-table>
-      <app-pagination
-        [page]="page()"
-        [pageSize]="20"
-        [pageSizeOptions]="[20]"
-        [hasNextPage]="data.hasValue() && data.value().hasNext"
-        [loading]="data.isLoading()"
-        (pageChange)="changePage($event)"
-      />
+            </ol>
+          </details>
+          }
+        </article>
+        }
+      </section>
     </div>
+    <aside class="min-w-0 space-y-5">
+      <section class="space-y-3 rounded-lg border border-[#e2e1e6] bg-white p-5">
+        <h2 class="text-sm font-semibold">{{ 'ORDERS.CUSTOMER' | translate }}</h2>
+        <p class="break-words">{{ order.customer_name }}</p>
+        <p dir="ltr" class="text-start text-sm break-words">{{ order.phone }}</p>
+        @if (order.checkout_contact?.['email']; as email) {
+        <p class="text-sm break-all">{{ email }}</p>
+        }
+        <h3 class="pt-3 text-sm font-semibold">{{ 'ORDERS.ADDRESS' | translate }}</h3>
+        <p class="text-sm whitespace-pre-line">{{ address(order) }}</p>
+        @if (order.checkout_contact?.['notes']; as notes) {
+        <h3 class="pt-3 text-sm font-semibold">{{ 'ORDERS.CUSTOMER_NOTES' | translate }}</h3>
+        <p class="text-sm whitespace-pre-line">{{ notes }}</p>
+        }
+      </section>
+      <section class="space-y-4 rounded-lg border border-[#e2e1e6] bg-white p-5">
+        <h2 class="text-sm font-semibold">{{ 'ORDERS.SUMMARY' | translate }}</h2>
+        @if (order.checkout_quote; as quote) {
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between gap-3">
+            <dt>{{ 'ORDERS.SUBTOTAL' | translate }}</dt>
+            <dd>{{ money(quote.subtotal, quote.currency) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt>{{ 'ORDERS.DELIVERY' | translate }}</dt>
+            <dd>{{ money(quote.shipping, quote.currency) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt>
+              {{ 'ORDERS.DISCOUNT' | translate }}
+              @if (quote.code) {
+              ({{ quote.code }})
+              }
+            </dt>
+            <dd>{{ money(quote.discount, quote.currency) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-[#e2e1e6] pt-3 font-semibold">
+            <dt>{{ 'ORDERS.TOTAL' | translate }}</dt>
+            <dd>{{ money(quote.total, quote.currency) }}</dd>
+          </div>
+        </dl>
+        } @else {
+        <dl class="space-y-3 text-sm">
+          @for (total of subtotal(order); track total.currency) {
+          <div class="flex justify-between gap-3">
+            <dt>{{ 'ORDERS.SUBTOTAL' | translate }}</dt>
+            <dd>{{ money(total.amount, total.currency) }}</dd>
+          </div>
+          }
+        </dl>
+        <p class="text-xs text-[#737c8f]">{{ 'ORDERS.LEGACY_TOTAL' | translate }}</p>
+        }
+        <p class="border-t border-[#e2e1e6] pt-4 text-xs leading-relaxed text-[#737c8f]">
+          {{ 'ORDERS.PAYMENT_HINT' | translate }}
+        </p>
+      </section>
+    </aside>
+  </div>
+  } @else {
+  <p role="status" class="rounded-lg border border-[#e2e1e6] bg-white p-6">
+    {{ 'ORDERS.NOT_FOUND' | translate }}
+  </p>
+  }
+  } @else {
+  <div class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
+    <div class="space-y-3 border-b border-[#e2e1e6] p-4">
+      <div class="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+        @for (field of searchFields; track field.id) {
+        <app-form-fields [fields]="[field]" [columns]="1" size="sm" />
+        }
+      </div>
+    </div>
+    <p-table [value]="rows()" dataKey="id" class="block min-w-0" [scrollable]="true">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'ORDERS.ORDER' | translate }}</th>
+          <th>{{ 'ORDERS.CUSTOMER' | translate }}</th>
+          <th>{{ 'ORDERS.ITEMS' | translate }}</th>
+          <th>{{ 'ORDERS.TOTAL' | translate }}</th>
+          <th>{{ 'ORDERS.DATE' | translate }}</th>
+          <th>{{ 'ORDERS.STATUS' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-order>
+        <tr>
+          <td>
+            <a [routerLink]="['/admin/orders', order.id]" [queryParams]="listQuery()"
+              class="inline-flex min-h-11 items-center font-medium text-[#801e3e] underline">#{{ order.reference }}</a>
+          </td>
+          <td>
+            <p>{{ order.customer_name }}</p>
+            <p class="mt-1 text-xs text-[#737c8f]" dir="ltr">{{ order.phone }}</p>
+          </td>
+          <td>
+            <p>{{ language.formatInteger(quantity(order)) }}</p>
+            @if (customCount(order)) {
+            <p class="mt-1 text-xs text-[#801e3e]">
+              {{ 'ORDERS.CUSTOM_COUNT' | translate: { count: customCount(order) } }}
+            </p>
+            }
+          </td>
+          <td>
+            @if (order.checkout_quote; as quote) {
+            {{ money(quote.total, quote.currency) }}
+            } @else {
+            <span class="text-xs text-[#737c8f]">{{ 'ORDERS.LEGACY' | translate }}</span>
+            }
+          </td>
+          <td class="whitespace-nowrap">
+            {{ order.created_at | date: 'mediumDate' : undefined : language.language() }}
+          </td>
+          <td>
+            <span
+              class="inline-block rounded-full border border-[#e8c4d0] bg-[#f8f0f3] px-2 py-1 text-xs whitespace-nowrap text-[#801e3e]">{{
+              (status(order) === 'mixed' ? 'ORDERS.MIXED' : 'TAILOR.STATUS.' + status(order))
+              | translate
+              }}</span>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="py-10 text-center text-sm text-[#737c8f]">
+            {{ 'ORDERS.EMPTY' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <app-pagination [page]="page()" [pageSize]="20" [pageSizeOptions]="[20]"
+      [hasNextPage]="data.hasValue() && data.value().hasNext" [loading]="data.isLoading()"
+      (pageChange)="changePage($event)" />
+  </div>
   }
 </section>

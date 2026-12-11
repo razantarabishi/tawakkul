@@ -1,37 +1,10 @@
 <section aria-labelledby="catalog-title" class="min-w-0">
-  <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-    <div class="min-w-0">
-      <h1 id="catalog-title" tabindex="-1" class="text-2xl font-semibold">
-        {{
-          (tab() === 'collections'
-            ? 'ADMIN.CATALOG.COLLECTIONS'
-            : 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS'
-          ) | translate
-        }}
-      </h1>
-      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[#777583]">
-        {{
-          (tab() === 'collections' ? 'ADMIN.CATALOG.COLLECTION_INTRO' : 'ADMIN.CATALOG.INTRO')
-            | translate
-        }}
-      </p>
-    </div>
-    <button
-      type="button"
-      [disabled]="!data() || content.isLoading() || pending()"
-      (click)="tab() === 'categories' ? editCategory(null) : editCollection(null)"
-      class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
-    >
-      <i class="pi pi-plus" aria-hidden="true"></i
-      >{{
-        (tab() === 'categories' ? 'ADMIN.CATALOG.ADD_CATEGORY' : 'ADMIN.CATALOG.CREATE_COLLECTION')
-          | translate
-      }}
-    </button>
-  </div>
+  <h1 id="catalog-title" tabindex="-1" class="sr-only">
+    {{ 'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS' | translate }}
+  </h1>
   <nav
     [attr.aria-label]="'ADMIN.SIDEBAR.CATEGORIES_COLLECTIONS' | translate"
-    class="mb-7 flex gap-2 border-b border-[#e4e3e7]"
+    class="mb-5 flex gap-2 border-b border-[#e4e3e7]"
   >
     @for (item of ['categories', 'collections']; track item) {
       <a
@@ -51,6 +24,24 @@
       </a>
     }
   </nav>
+  @if (tab() === 'categories') {
+    <div class="mb-5 flex justify-end">
+      <button
+        type="button"
+        [disabled]="!data() || content.isLoading() || pending()"
+        (click)="tab() === 'categories' ? editCategory(null) : editCollection(null)"
+        class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      >
+        <i class="pi pi-plus" aria-hidden="true"></i
+        >{{
+          (tab() === 'categories'
+            ? 'ADMIN.CATALOG.ADD_CATEGORY'
+            : 'ADMIN.CATALOG.CREATE_COLLECTION'
+          ) | translate
+        }}
+      </button>
+    </div>
+  }
   @if (content.isLoading() && !data()) {
     <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-8 text-sm text-[#777583]">
       <i class="pi pi-spin pi-spinner me-2" aria-hidden="true"></i
@@ -68,10 +59,6 @@
       </button>
     </div>
   } @else if (tab() === 'categories') {
-    <h2 class="text-lg font-semibold">{{ 'ADMIN.CATALOG.CATEGORIES' | translate }}</h2>
-    <p class="mt-2 mb-5 text-sm leading-relaxed text-[#777583]">
-      {{ 'ADMIN.CATALOG.CATEGORY_INTRO' | translate }}
-    </p>
     <ul
       class="overflow-hidden rounded-lg border border-[#e4e3e7] bg-white"
       [attr.aria-busy]="pending()"
@@ -179,6 +166,22 @@
             {{ 'ADMIN.CATALOG.' + item.toUpperCase() | translate }}
           </button>
         }
+      </div>
+      <div class="w-full sm:ms-auto sm:w-auto">
+        <button
+          type="button"
+          [disabled]="!data() || content.isLoading() || pending()"
+          (click)="tab() === 'categories' ? editCategory(null) : editCollection(null)"
+          class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+        >
+          <i class="pi pi-plus" aria-hidden="true"></i
+          >{{
+            (tab() === 'categories'
+              ? 'ADMIN.CATALOG.ADD_CATEGORY'
+              : 'ADMIN.CATALOG.CREATE_COLLECTION'
+            ) | translate
+          }}
+        </button>
       </div>
     </div>
     <div class="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">

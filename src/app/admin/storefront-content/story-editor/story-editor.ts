@@ -119,6 +119,8 @@ export class StoryEditor {
   private readonly document = inject(DOCUMENT);
   private readonly translate = inject(TranslateService);
   protected readonly locales = STORY_LOCALES;
+  protected readonly locale = signal<'en' | 'ar'>('en');
+  protected readonly activeView = signal<'page' | 'sections'>('page');
   protected readonly sections = new FormArray<SectionGroup>([]);
   protected readonly form = fb.group({
     heroUrl: '',
@@ -174,6 +176,7 @@ export class StoryEditor {
               true,
             ),
           );
+        if (!keys.includes(this.expandedKey())) this.expandedKey.set(keys[0] ?? '');
         this.form.markAsPristine();
       });
     });
@@ -311,6 +314,12 @@ export class StoryEditor {
     }
     return fields;
   }
+  protected sectionToggled(event: Event, key: string): void {
+    const target = event.target;
+    if (!(target instanceof HTMLDetailsElement)) return;
+    if (target.open) this.expandedKey.set(key);
+    else if (this.expandedKey() === key) this.expandedKey.set('');
+  }
   protected busy(value: boolean): void {
     this.uploads.update((count) => Math.max(0, count + (value ? 1 : -1)));
   }
@@ -327,6 +336,7 @@ export class StoryEditor {
     const key = 'section-' + crypto.randomUUID();
     this.sections.push(sectionGroup(key));
     this.expandedKey.set(key);
+    this.activeView.set('sections');
     this.success.set('');
     this.form.markAsDirty();
   }
@@ -379,6 +389,7 @@ export class StoryEditor {
       !draft &&
       !STORY_LOCALES.some((locale) => this.form.controls[locale].controls.published.value)
     ) {
+      this.activeView.set('page');
       this.error.set('SELECT_LANGUAGE');
       return;
     }
@@ -434,9 +445,16 @@ export class StoryEditor {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.expandedKey.set(
-        this.sections.controls.find((section) => section.invalid)?.controls.key.value ?? '',
-      );
+      const pageLocale = STORY_LOCALES.find((locale) => this.form.controls[locale].invalid);
+      const section = this.sections.controls.find((item) => item.invalid);
+      if (pageLocale) {
+        this.activeView.set('page');
+        this.locale.set(pageLocale);
+      } else if (section) {
+        this.activeView.set('sections');
+        this.expandedKey.set(section.controls.key.value);
+        this.locale.set(section.controls.en.invalid ? 'en' : 'ar');
+      }
       this.error.set('INVALID');
       return;
     }

@@ -68,6 +68,7 @@ export class Orders {
     {
       kind: 'input',
       id: 'orders-search',
+      hideLabel: true,
       labelKey: 'ORDERS.SEARCH',
       placeholderKey: 'ORDERS.SEARCH_PLACEHOLDER',
       control: this.searchControl,
@@ -78,6 +79,7 @@ export class Orders {
     {
       kind: 'select',
       id: 'orders-filter',
+      hideLabel: true,
       labelKey: 'ORDERS.STATUS',
       placeholderKey: 'ORDERS.STATUS',
       control: this.filterControl,

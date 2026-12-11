@@ -1,9 +1,6 @@
-<section class="min-w-0 pb-4">
-  <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-semibold">{{ 'SIZE_GUIDES.TITLE' | translate }}</h1>
-      <p class="mt-2 text-sm text-[#777583]">{{ 'SIZE_GUIDES.HINT' | translate }}</p>
-    </div>
+<section class="min-w-0 overflow-x-clip pb-36 sm:pb-4">
+  <h1 class="sr-only">{{ 'SIZE_GUIDES.TITLE' | translate }}</h1>
+  <div class="mb-4 flex justify-end">
     <button
       type="button"
       (click)="choose(null)"
@@ -12,7 +9,7 @@
     >
       <i aria-hidden="true" class="pi pi-plus text-xs"></i>{{ 'SIZE_GUIDES.NEW' | translate }}
     </button>
-  </header>
+  </div>
   @if (state.isLoading()) {
     <p role="status" class="p-6">{{ 'SIZE_GUIDES.LOADING' | translate }}</p>
   } @else if (state.error()) {
@@ -23,16 +20,16 @@
       </button>
     </div>
   } @else if (state.hasValue()) {
-    <p
+    <!-- <p
       class="mb-4 flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50/50 px-3 py-2 text-xs leading-5 text-blue-700"
     >
       <i aria-hidden="true" class="pi pi-info-circle mt-1 text-xs"></i
       >{{ 'SIZE_GUIDES.PLACEHOLDER_NOTE' | translate }}
-    </p>
+    </p> -->
     <div class="grid min-w-0 gap-4 lg:grid-cols-[16.25rem_minmax(0,1fr)]">
       <nav
         [attr.aria-label]="'SIZE_GUIDES.TITLE' | translate"
-        class="overflow-hidden rounded-lg border border-[#e4e3e7] bg-white"
+        class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white"
       >
         @for (guide of guides(); track guide.id) {
           <button
@@ -40,7 +37,7 @@
             (click)="choose(guide)"
             [disabled]="busy()"
             [attr.aria-pressed]="selected()?.id === guide.id"
-            class="flex min-h-16 w-full items-center gap-3 border-b border-[#e4e3e7] px-4 py-3 text-start text-sm hover:bg-[#faf5f7] aria-pressed:bg-[#faf5f7] disabled:opacity-50"
+            class="flex min-h-16 w-full items-center gap-3 border-b border-[#e4e3e7] px-4 py-3 text-start text-sm last:border-b-0 hover:bg-[#faf5f7] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#811a3d] aria-pressed:bg-[#faf5f7] disabled:opacity-50"
           >
             <i aria-hidden="true" class="pi pi-pencil shrink-0 text-[#811a3d]"></i
             ><span class="min-w-0"
@@ -65,11 +62,11 @@
           <p role="status" class="sr-only">{{ 'SIZE_GUIDES.SAVED' | translate }}</p>
         }
         <fieldset [disabled]="busy()" class="min-w-0 space-y-4 disabled:opacity-70">
-          <section class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+          <section class="rounded-lg border border-[#e4e3e7] bg-white p-4 sm:p-5">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 class="text-sm font-semibold">{{ 'SIZE_GUIDES.DETAILS' | translate }}</h2>
             </div>
-            <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+            <div class="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
               <div class="min-w-0 space-y-5">
                 @for (lang of languages; track lang) {
                   <section class="space-y-3">
@@ -156,9 +153,23 @@
               </div>
             </details>
           </section>
-          <section class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white p-5">
+          <section class="min-w-0 rounded-lg border border-[#e4e3e7] bg-white p-4 sm:p-5">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 class="text-sm font-semibold">{{ 'SIZE_GUIDES.TABLE' | translate }}</h2>
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-sm font-semibold">{{ 'SIZE_GUIDES.TABLE' | translate }}</h2>
+                <div class="flex gap-1 rounded-md border border-[#e4e3e7] p-1">
+                  @for (lang of languages; track lang) {
+                    <button
+                      type="button"
+                      (click)="measurementLanguage.set(lang)"
+                      [attr.aria-pressed]="measurementLanguage() === lang"
+                      class="min-h-9 rounded px-3 text-xs text-[#777583] aria-pressed:bg-[#faf5f7] aria-pressed:text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+                    >
+                      {{ 'SIZE_GUIDES.' + lang | translate }}
+                    </button>
+                  }
+                </div>
+              </div>
               <div class="flex gap-2">
                 <button
                   type="button"
@@ -178,7 +189,7 @@
               </div>
             </div>
             <div
-              class="overflow-x-auto rounded-md border border-[#e4e3e7]"
+              class="relative isolate min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-md border border-[#e4e3e7]"
               tabindex="0"
               role="region"
               [attr.aria-label]="'SIZE_GUIDES.TABLE' | translate"
@@ -197,23 +208,17 @@
                     @for (c of columns.controls; track c.controls.id.value; let i = $index) {
                       <th scope="col" class="min-w-40 px-2 py-1 text-start">
                         <div class="flex items-center gap-1">
-                          <div class="min-w-0 space-y-2">
-                            @for (lang of languages; track lang) {
-                              <label class="block text-[10px] text-[#777583]">
-                                {{ 'SIZE_GUIDES.' + lang | translate }}
-                                <input
-                                  [formControl]="c.controls.title.controls[lang]"
-                                  [dir]="lang === 'ar' ? 'rtl' : 'ltr'"
-                                  [attr.aria-label]="
-                                    ('SIZE_GUIDES.COLUMN' | translate) + ' ' + (i + 1)
-                                  "
-                                  [placeholder]="'SIZE_GUIDES.COLUMN' | translate"
-                                  maxlength="200"
-                                  class="min-h-10 w-full min-w-24 bg-transparent px-1 font-normal focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-                                />
-                              </label>
-                            }
-                          </div>
+                          <input
+                            [formControl]="c.controls.title.controls[measurementLanguage()]"
+                            [dir]="measurementLanguage() === 'ar' ? 'rtl' : 'ltr'"
+                            [attr.aria-label]="
+                              ('SIZE_GUIDES.COLUMN' | translate) + ' ' + (i + 1) + ' ' +
+                              ('SIZE_GUIDES.' + measurementLanguage() | translate)
+                            "
+                            [placeholder]="'SIZE_GUIDES.COLUMN' | translate"
+                            maxlength="200"
+                            class="min-h-10 w-full min-w-0 flex-1 bg-transparent px-1 font-normal focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+                          />
                           <button
                             type="button"
                             (click)="removeColumn(i)"
@@ -284,12 +289,12 @@
               </table>
             </div>
           </section>
-          <section class="rounded-lg border border-[#e4e3e7] bg-white p-5">
+          <section class="rounded-lg border border-[#e4e3e7] bg-white p-4 sm:p-5">
             <h2 class="mb-5 text-sm font-semibold">{{ 'SIZE_GUIDES.GUIDANCE' | translate }}</h2>
             <div class="grid items-start gap-4 sm:grid-cols-[11.25rem_minmax(0,1fr)]">
               <div>
                 <span class="mb-2 block text-sm">{{ 'SIZE_GUIDES.IMAGE' | translate }}</span><label
-                  class="relative flex min-h-[18.75rem] cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-3 focus-within:outline-2 focus-within:outline-[#811a3d]"
+                  class="relative mx-auto flex min-h-52 max-w-48 sm:mx-0 sm:min-h-[18.75rem] sm:max-w-none cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-3 focus-within:outline-2 focus-within:outline-[#811a3d]"
                 >
                   <input
                     type="file"
@@ -307,7 +312,7 @@
                   } @else {
                     <svg
                       viewBox="0 0 150 270"
-                      class="w-full"
+                      class="h-52 w-full sm:h-auto"
                       role="img"
                       [attr.aria-label]="'SIZE_GUIDES.IMAGE' | translate"
                     >
@@ -369,7 +374,7 @@
                         [dir]="lang === 'ar' ? 'rtl' : 'ltr'"
                         rows="7"
                         maxlength="10000"
-                        class="min-h-40 w-full rounded-md border border-[#e4e3e7] p-3"
+                        class="h-32 min-h-32 w-full sm:h-auto sm:min-h-40 rounded-md border border-[#e4e3e7] p-3"
                       ></textarea>
                     </label>
                   </section>
@@ -392,7 +397,7 @@
             </details>
           </section>
           <footer
-            class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#e4e3e7] bg-white px-5 py-3"
+            class="fixed inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[#e4e3e7] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:sticky sm:z-10 sm:px-5 sm:py-3"
           >
             <p role="status" class="flex items-center gap-2 text-xs text-[#777583]">
               <span
@@ -405,7 +410,9 @@
                   | translate
               }}
             </p>
-            <div class="flex flex-wrap gap-2">
+            <div
+              class="flex w-full gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:flex-1 sm:w-auto"
+            >
               @if (selected()) {
                 <button
                   type="button"
