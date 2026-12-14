@@ -37,10 +37,10 @@
       </div>
     }
   </div>
-  <figcaption class="mt-5 md:sr-only">
+  <figcaption class="mt-4 md:sr-only">
     <ol>
       @for (annotation of media().annotations; track annotation.id; let index = $index) {
-        <li class="flex gap-3 border-t border-[#e4e1e2] py-3 text-sm">
+        <li class="flex gap-3 border-t border-[#e4e1e2] py-3 text-[0.8125rem]">
           <span class="font-medium text-[#801e3e]">{{ number(index) }}</span>
           <div>
             <p class="font-medium uppercase">{{ annotation.title }}</p>

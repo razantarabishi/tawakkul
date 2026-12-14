@@ -1,9 +1,9 @@
 <div class="text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]">
-  <p class="text-xl">{{ price() }}</p>
-  <p class="mt-6 text-base leading-[1.65] whitespace-pre-line text-[#2b2b2e]">
+  <p class="text-lg">{{ price() }}</p>
+  <p class="mt-4 text-sm leading-[1.65] whitespace-pre-line text-[#2b2b2e]">
     {{ detail().product.description }}
   </p>
-  <div class="mt-8 space-y-7 border-t border-[#e4e1e2] pt-8">
+  <div class="mt-6 space-y-5 border-t border-[#e4e1e2] pt-6">
     @if (colors().length) {
       <fieldset>
         <legend
@@ -92,7 +92,7 @@
     }
     @if (custom()) {
       <div class="space-y-3 border border-[#e4e1e2] p-4">
-        <p class="text-sm text-[#801e3e]">{{ 'TAILOR.MADE' | translate }}</p>
+        <p class="text-[0.8125rem] text-[#801e3e]">{{ 'TAILOR.MADE' | translate }}</p>
         @if (tailoring(); as saved) {
           <dl class="grid grid-cols-2 gap-3 text-xs">
             @for (field of fields; track field.key) {
@@ -102,9 +102,9 @@
               </div>
             }
           </dl>
-          <p class="text-sm whitespace-pre-line">{{ saved.notes }}</p>
+          <p class="text-[0.8125rem] whitespace-pre-line">{{ saved.notes }}</p>
         }
-        <button type="button" class="min-h-11 text-sm underline" (click)="openCustom()">
+        <button type="button" class="min-h-11 text-[0.8125rem] underline" (click)="openCustom()">
           {{ (tailoring() ? 'TAILOR.EDIT' : 'TAILOR.ENTER') | translate }}
         </button>
       </div>
@@ -128,7 +128,7 @@
           class="grid size-11 place-items-center disabled:opacity-30"
         >
           <i aria-hidden="true" class="pi pi-minus text-xs"></i></button
-        ><span class="min-w-10 text-center text-sm" aria-live="polite">{{
+        ><span class="min-w-10 text-center text-[0.8125rem]" aria-live="polite">{{
           formattedQuantity()
         }}</span
         ><button
@@ -142,7 +142,7 @@
         </button>
       </div>
     </div>
-    <p role="status" class="flex items-center gap-2 text-sm text-[#2b2b2e]">
+    <p role="status" class="flex items-center gap-2 text-[0.8125rem] text-[#2b2b2e]">
       <span
         aria-hidden="true"
         class="size-2 rounded-full"

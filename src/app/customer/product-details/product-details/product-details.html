@@ -1,9 +1,9 @@
 <section
-  class="pb-24 text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]"
+  class="pb-16 text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#801e3e]"
 >
   @if (content.hasValue() && content.value(); as detail) {
     <nav
-      class="mx-auto hidden max-w-[1440px] flex-wrap items-center gap-2 px-5 pt-6 text-xs leading-[1.5] tracking-[0.02em] text-[#636369] md:px-10 lg:flex xl:px-16"
+      class="mx-auto hidden max-w-[1440px] flex-wrap items-center gap-2 px-5 pt-4 text-xs leading-[1.5] tracking-[0.02em] text-[#636369] md:px-10 lg:flex xl:px-16"
       [attr.aria-label]="'CATALOG.BREADCRUMB' | translate"
     >
       <a routerLink="/">{{ 'COMMON.HOME' | translate }}</a><span aria-hidden="true">/</span>
@@ -15,7 +15,7 @@
       <span aria-current="page" class="text-[#0e0e0f]">{{ detail.product.name }}</span>
     </nav>
     <div
-      class="mx-auto grid lg:grid-cols-12 lg:gap-10 lg:pt-6 xl:gap-16"
+      class="mx-auto grid lg:grid-cols-12 lg:gap-7 lg:pt-4 xl:gap-10"
       [class]="kidsView() ? 'lg:pe-4' : 'max-w-[1440px] lg:px-10 xl:px-16'"
     >
       <div class="min-w-0 lg:col-span-7">
@@ -32,9 +32,9 @@
           "
         />
       </div>
-      <div class="min-w-0 px-5 pt-7 sm:px-8 lg:col-span-5 lg:px-0 lg:pt-0">
+      <div class="min-w-0 px-5 pt-5 sm:px-8 lg:col-span-5 lg:px-0 lg:pt-0">
         <nav
-          class="mb-5 flex flex-wrap gap-2 text-xs text-[#636369] lg:hidden"
+          class="mb-4 flex flex-wrap gap-2 text-xs text-[#636369] lg:hidden"
           [attr.aria-label]="'CATALOG.BREADCRUMB' | translate"
         >
           <a routerLink="/">{{ 'COMMON.HOME' | translate }}</a><span aria-hidden="true">/</span>
@@ -53,15 +53,15 @@
           >
         }
         <h1
-          class="mt-3 mb-5 break-words text-[clamp(1.875rem,4vw,3.5rem)] leading-none font-bold tracking-[-0.02em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          class="mt-3 mb-4 break-words text-[clamp(1.5rem,3.2vw,2.8rem)] leading-none font-bold tracking-[-0.02em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
         >
           {{ detail.product.name }}
         </h1>
         <app-product-options idPrefix="detail-product" [detail]="detail" />
         @if (information().length) {
-          <div class="mt-8 border-t border-[#e4e1e2]">
+          <div class="mt-6 border-t border-[#e4e1e2]">
             @for (section of information(); track section.id) {
-              <details class="group border-b border-[#e4e1e2] py-5">
+              <details class="group border-b border-[#e4e1e2] py-4">
                 <summary
                   class="flex cursor-pointer list-none items-center justify-between gap-3 text-[11px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] [&::-webkit-details-marker]:hidden"
                 >
@@ -80,7 +80,7 @@
                   }
                 </summary>
                 @if (section.body) {
-                  <p class="pt-4 text-sm leading-[1.65] whitespace-pre-line text-[#636369]">
+                  <p class="pt-4 text-[0.8125rem] leading-[1.65] whitespace-pre-line text-[#636369]">
                     {{ section.body }}
                   </p>
                 }
@@ -88,7 +88,7 @@
                   <a
                     [routerLink]="section.link"
                     [queryParams]="section.link === '/size-guide' ? { product: detail.product.id } : null"
-                    class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+                    class="mt-3 inline-flex min-h-11 items-center gap-2 text-[0.8125rem] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#801e3e]"
                   >
                     {{
                       (section.link === '/size-guide'
@@ -108,9 +108,9 @@
     @if (editorial(); as section) {
       <section
         aria-labelledby="product-editorial-title"
-        class="mx-auto mt-20 max-w-[1440px] border-t border-[#e4e1e2] px-5 pt-16 md:px-10 lg:mt-28 lg:pt-24 xl:px-16"
+        class="mx-auto mt-12 max-w-[1440px] border-t border-[#e4e1e2] px-5 pt-10 md:px-10 lg:mt-18 lg:pt-16 xl:px-16"
       >
-        <div class="grid gap-8 lg:grid-cols-3">
+        <div class="grid gap-6 lg:grid-cols-3">
           <div class="min-w-0" [class.lg:col-span-2]="!section.images.length">
             @if (section.eyebrow) {
               <p
@@ -122,16 +122,16 @@
             }
             <h2
               id="product-editorial-title"
-              class="mt-5 text-[clamp(2.5rem,4.3vw,5.125rem)] leading-[0.96] font-bold tracking-[-0.035em] wrap-anywhere uppercase [font-family:Arial,Helvetica,sans-serif] rtl:leading-tight"
+              class="mt-4 text-[clamp(2rem,3.44vw,4.1rem)] leading-[0.96] font-bold tracking-[-0.035em] wrap-anywhere uppercase [font-family:Arial,Helvetica,sans-serif] rtl:leading-tight"
             >
               {{ section.title || ('WOMEN.INTENTION' | translate) }}
             </h2>
             @if (section.body) {
-              <p class="mt-6 text-base leading-relaxed whitespace-pre-line">{{ section.body }}</p>
+              <p class="mt-4 text-sm leading-relaxed whitespace-pre-line">{{ section.body }}</p>
             }
             @if (section.note) {
               <p
-                class="mt-7 flex items-start gap-2 border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-xs leading-relaxed whitespace-pre-line text-[#5c5759]"
+                class="mt-5 flex items-start gap-2 border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-xs leading-relaxed whitespace-pre-line text-[#5c5759]"
               >
                 <i aria-hidden="true" class="pi pi-info-circle mt-0.5 text-[#801e3e]"></i
                 >{{ section.note }}
@@ -140,7 +140,7 @@
           </div>
           @if (section.images.length) {
             <div
-              class="grid min-w-0 gap-5 lg:col-span-2"
+              class="grid min-w-0 gap-4 lg:col-span-2"
               [class.md:grid-cols-2]="section.images.length > 1"
               [class.max-w-xl]="section.images.length === 1"
             >
@@ -156,18 +156,18 @@
         </div>
       </section>
     } @else if (design().length) {
-      <div class="mx-auto mt-20 max-w-[1440px] px-5 md:px-10 lg:mt-28 xl:px-16">
+      <div class="mx-auto mt-12 max-w-[1440px] px-5 md:px-10 lg:mt-18 xl:px-16">
         <p
           class="text-[11px] font-semibold tracking-[0.18em] text-[#801e3e] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
         >
           {{ 'WOMEN.ANATOMY' | translate }}
         </p>
         <h2
-          class="mt-5 text-[clamp(1.875rem,4vw,3.5rem)] leading-none font-bold tracking-[-0.02em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          class="mt-4 text-[clamp(1.5rem,3.2vw,2.8rem)] leading-none font-bold tracking-[-0.02em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
         >
           {{ 'WOMEN.INTENTION' | translate }}
         </h2>
-        <div class="mt-10 grid gap-10 md:grid-cols-2">
+        <div class="mt-7 grid gap-7 md:grid-cols-2">
           @for (section of design(); track section.id) {
             <article>
               <div class="aspect-[3/4] bg-[#f7f6f5]">
@@ -181,11 +181,11 @@
                 }
               </div>
               <h3
-                class="mt-5 text-[11px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+                class="mt-4 text-[11px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
               >
                 {{ section.title }}
               </h3>
-              <p class="mt-3 text-sm leading-[1.65] whitespace-pre-line text-[#636369]">
+              <p class="mt-3 text-[0.8125rem] leading-[1.65] whitespace-pre-line text-[#636369]">
                 {{ section.body }}
               </p>
             </article>
@@ -194,14 +194,14 @@
       </div>
     }
     @if (related().length) {
-      <div class="mx-auto mt-20 max-w-[1440px] px-5 md:px-10 xl:px-16">
-        <div class="mb-8 flex items-center justify-between gap-4">
+      <div class="mx-auto mt-12 max-w-[1440px] px-5 md:px-10 xl:px-16">
+        <div class="mb-6 flex items-center justify-between gap-4">
           <h2
             class="tracking-tight uppercase"
             [class]="
               kidsView()
-                ? 'text-[clamp(2rem,4vw,3.5rem)] leading-none font-bold [font-family:Arial,Helvetica,sans-serif]'
-                : 'text-xl font-semibold [font-family:Be_Vietnam_Pro,ui-sans-serif,system-ui,sans-serif]'
+                ? 'text-[clamp(1.6rem,3.2vw,2.8rem)] leading-none font-bold [font-family:Arial,Helvetica,sans-serif]'
+                : 'text-lg font-semibold [font-family:Be_Vietnam_Pro,ui-sans-serif,system-ui,sans-serif]'
             "
           >
             {{ 'WOMEN.COMPLETE_LOOK' | translate }}
@@ -214,7 +214,7 @@
             <i aria-hidden="true" class="pi pi-arrow-right text-xs rtl:rotate-180"></i>
           </a>
         </div>
-        <ul class="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
+        <ul class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4">
           @for (product of related(); track product.id) {
             <li>
               <app-product-card
@@ -228,10 +228,10 @@
       </div>
     }
   } @else {
-    <div class="mx-auto max-w-[1440px] px-5 pt-8 md:px-10 xl:px-16">
+    <div class="mx-auto max-w-[1440px] px-5 pt-6 md:px-10 xl:px-16">
       @if (content.error()) {
-        <div role="alert" class="mb-8 border-s-2 border-[#801e3e] bg-[#f6edf0] p-5 text-sm">
-          <h1 class="text-xl font-semibold">{{ 'WOMEN.PRODUCT_ERROR' | translate }}</h1>
+        <div role="alert" class="mb-6 border-s-2 border-[#801e3e] bg-[#f6edf0] p-5 text-[0.8125rem]">
+          <h1 class="text-lg font-semibold">{{ 'WOMEN.PRODUCT_ERROR' | translate }}</h1>
           <button
             type="button"
             (click)="content.reload()"
@@ -241,24 +241,24 @@
           </button>
         </div>
       } @else if (!content.isLoading()) {
-        <div role="status" class="mb-8">
-          <h1 class="text-2xl font-semibold uppercase">
+        <div role="status" class="mb-6">
+          <h1 class="text-xl font-semibold uppercase">
             {{ 'WOMEN.PRODUCT_UNAVAILABLE' | translate }}
           </h1>
           <a
             routerLink="/shop"
-            class="mt-4 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            class="mt-4 inline-flex min-h-11 items-center text-[0.8125rem] underline underline-offset-4"
             >{{ 'NAVBAR.SHOP_ALL' | translate }}</a
           >
         </div>
       }
-      <div class="grid gap-10 lg:grid-cols-12" [attr.aria-busy]="content.isLoading()">
+      <div class="grid gap-7 lg:grid-cols-12" [attr.aria-busy]="content.isLoading()">
         <div
           aria-hidden="true"
           class="aspect-[4/5] bg-[#f7f6f5] lg:col-span-7"
           [class.animate-pulse]="content.isLoading()"
         ></div>
-        <div aria-hidden="true" class="space-y-6 lg:col-span-5">
+        <div aria-hidden="true" class="space-y-4 lg:col-span-5">
           <div class="h-10 bg-[#f7f6f5]"></div>
           <div class="h-5 w-24 bg-[#f7f6f5]"></div>
           <div class="h-32 bg-[#f7f6f5]"></div>

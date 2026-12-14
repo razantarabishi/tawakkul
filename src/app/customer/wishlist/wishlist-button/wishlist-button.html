@@ -10,12 +10,16 @@
   [title]="
     (wishlist.has(productId()) ? 'CUSTOMER.WISHLIST.REMOVE' : 'CUSTOMER.WISHLIST.ADD') | translate
   "
-  class="grid size-11 place-items-center rounded-full bg-white/90 text-[#0e0e0f] shadow-sm transition-colors hover:bg-[#f6edf0] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-wait disabled:opacity-60 aria-pressed:text-[#801e3e]"
+  class="group/wishlist grid size-11 place-items-center rounded-full text-[#0e0e0f] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-wait disabled:opacity-60 aria-pressed:text-[#801e3e]"
 >
-  <i
-    aria-hidden="true"
-    class="pi text-base"
-    [class.pi-heart-fill]="wishlist.has(productId())"
-    [class.pi-heart]="!wishlist.has(productId())"
-  ></i>
+  <span
+    class="grid size-8 place-items-center rounded-full bg-white/95 text-sm shadow-sm transition-colors group-hover/wishlist:bg-[#f6edf0] group-aria-pressed/wishlist:bg-[#f6edf0] md:size-11 md:text-base"
+  >
+    <i
+      aria-hidden="true"
+      class="pi"
+      [class.pi-heart-fill]="wishlist.has(productId())"
+      [class.pi-heart]="!wishlist.has(productId())"
+    ></i>
+  </span>
 </button>

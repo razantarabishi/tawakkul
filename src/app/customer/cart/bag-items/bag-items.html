@@ -1,6 +1,6 @@
 <div class="divide-y divide-[#e9e6e7]">
   @for (line of bag.lines(); track line.id) {
-    <article class="flex min-w-0 gap-4 py-5" [class.sm:gap-5]="mode() === 'bag'">
+    <article class="flex min-w-0 gap-4 py-4" [class.sm:gap-4]="mode() === 'bag'">
       <a
         [routerLink]="['/product', line.product.slug || line.product.id]"
         (click)="followed.emit()"
@@ -24,10 +24,10 @@
           <a
             [routerLink]="['/product', line.product.slug || line.product.id]"
             (click)="followed.emit()"
-            class="min-w-0 text-sm font-semibold wrap-anywhere uppercase"
+            class="min-w-0 text-[0.8125rem] font-semibold wrap-anywhere uppercase"
             >{{ line.product.name }}</a
           >
-          <p class="text-sm">
+          <p class="text-[0.8125rem]">
             {{ bag.money(line.variant.price * line.quantity, line.product.currency) }}
           </p>
         </div>

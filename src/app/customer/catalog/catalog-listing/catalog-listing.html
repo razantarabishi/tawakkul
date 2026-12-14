@@ -1,6 +1,6 @@
 <section
   [dir]="language.direction()"
-  class="mx-auto w-full max-w-[1440px] px-5 pt-6 pb-24 text-[#0e0e0f] md:px-10 xl:px-16 [font-family:Roboto,ui-sans-serif,system-ui,sans-serif] [&_button:enabled]:cursor-pointer"
+  class="mx-auto w-full max-w-[1440px] px-5 pt-4 pb-16 text-[#0e0e0f] md:px-10 xl:px-16 [font-family:Roboto,ui-sans-serif,system-ui,sans-serif] [&_button:enabled]:cursor-pointer"
 >
   <nav
     class="flex items-center gap-2 text-xs leading-[1.5] tracking-[0.02em] text-[#636369]"
@@ -19,10 +19,10 @@
       content()?.title ?? (config().labelKey | translate)
     }}</span>
   </nav>
-  <header class="grid gap-8 pt-8 pb-10 md:grid-cols-12 md:items-end md:gap-8 lg:pb-14">
+  <header class="grid gap-6 pt-6 pb-7 md:grid-cols-12 md:items-end md:gap-6 lg:pb-10">
     <div class="min-w-0 md:col-span-5">
       <p
-        class="mb-5 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#801e3e] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        class="mb-4 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#801e3e] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
         <span aria-hidden="true" class="h-px w-8 bg-[#801e3e]"></span
         >{{ content()?.eyebrow ?? (config().eyebrowKey | translate) }}
@@ -30,14 +30,14 @@
       <h1
         [class]="
           (content()?.title ?? (config().labelKey | translate)).length > 18
-            ? 'md:text-[clamp(2rem,4.2vw,3.75rem)]'
+            ? 'md:text-[clamp(1.6rem,3.36vw,3rem)]'
             : ''
         "
-        class="break-words text-[clamp(2.25rem,5.6vw,5rem)] leading-[0.98] font-bold tracking-[-0.025em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        class="break-words text-[clamp(1.8rem,4.48vw,4rem)] leading-[0.98] font-bold tracking-[-0.025em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
         {{ content()?.title ?? (config().labelKey | translate) }}
       </h1>
-      <p class="mt-6 max-w-md text-base leading-[1.65] text-[#2b2b2e]">
+      <p class="mt-4 max-w-md text-sm leading-[1.65] text-[#2b2b2e]">
         {{ content()?.description ?? (config().descriptionKey | translate) }}
       </p>
     </div>
@@ -53,12 +53,12 @@
     </div>
   </header>
   @if (content()?.editorial; as editorial) {
-    <section class="mb-10 max-w-3xl text-sm leading-7 whitespace-pre-line text-[#2b2b2e]">
+    <section class="mb-7 max-w-3xl text-[0.8125rem] leading-7 whitespace-pre-line text-[#2b2b2e]">
       {{ editorial }}
     </section>
   }
   @if (content()?.campaignImages?.length) {
-    <ul class="mb-10 grid grid-cols-2 gap-4 md:grid-cols-3">
+    <ul class="mb-7 grid grid-cols-2 gap-4 md:grid-cols-3">
       @for (image of content()?.campaignImages ?? []; track image) {
         <li class="overflow-hidden bg-[#f7f6f5]">
           <img
@@ -74,7 +74,7 @@
   <div
     class="sticky top-16 z-20 -mx-5 flex h-14 items-center justify-between border-y border-[#e4e1e2] bg-white px-5 md:-mx-10 md:px-10 min-[72rem]:top-[76px] xl:-mx-16 xl:px-16"
   >
-    <div class="flex items-center gap-6">
+    <div class="flex items-center gap-4">
       <button
         #filterTrigger
         type="button"
@@ -124,7 +124,7 @@
           ><div
             cdkMenu
             [attr.aria-label]="'CATALOG.SORT_PRODUCTS' | translate"
-            class="mt-1 w-56 border border-[#0e0e0f] bg-white py-2 text-sm leading-[1.55] text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]"
+            class="mt-1 w-56 border border-[#0e0e0f] bg-white py-2 text-[0.8125rem] leading-[1.55] text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]"
           >
             @for (option of data.sorts; track option.value) {
               <button
@@ -147,7 +147,7 @@
   </div>
   @if (chips().length) {
     <div
-      class="flex flex-wrap items-center gap-2 pt-5"
+      class="flex flex-wrap items-center gap-2 pt-4"
       [attr.aria-label]="'CATALOG.ACTIVE_FILTERS' | translate"
     >
       @for (chip of chips(); track chip.id) {
@@ -170,7 +170,7 @@
     </div>
   }
   <div
-    class="grid items-start gap-10 pt-8"
+    class="grid items-start gap-7 pt-6"
     [class.lg:grid-cols-[240px_minmax(0,1fr)]]="desktopFilters()"
     [class.xl:grid-cols-[260px_minmax(0,1fr)]]="desktopFilters()"
   >
@@ -194,7 +194,7 @@
       @if (catalog.error()) {
         <div
           role="alert"
-          class="mb-8 border-s-2 border-[#801e3e] bg-[#f6edf0] p-5 text-sm leading-7"
+          class="mb-6 border-s-2 border-[#801e3e] bg-[#f6edf0] p-5 text-[0.8125rem] leading-7"
         >
           <p>{{ 'CATALOG.ERROR' | translate }}</p>
           <button
@@ -206,12 +206,12 @@
           </button>
         </div>
       } @else if (!catalog.isLoading() && !content()) {
-        <p role="status" class="mb-8 py-8 text-sm text-[#636369]">
+        <p role="status" class="mb-6 py-6 text-[0.8125rem] text-[#636369]">
           {{ 'CATALOG.UNAVAILABLE' | translate }}
         </p>
       } @else if (!catalog.isLoading() && content()?.products?.length === 0) {
-        <div role="status" class="mb-8 border-b border-[#e4e1e2] pb-8">
-          <h2 class="text-lg font-semibold">
+        <div role="status" class="mb-6 border-b border-[#e4e1e2] pb-6">
+          <h2 class="text-base font-semibold">
             {{
               (selectedCount()
                 ? 'CATALOG.NO_MATCHES'
@@ -221,7 +221,7 @@
               ) | translate
             }}
           </h2>
-          <p class="mt-2 text-sm leading-7 text-[#636369]">
+          <p class="mt-2 text-[0.8125rem] leading-7 text-[#636369]">
             {{ (selectedCount() ? 'CATALOG.ADJUST_FILTERS' : 'CATALOG.EMPTY_DETAIL') | translate }}
           </p>
           @if (selectedCount()) {
@@ -236,7 +236,7 @@
         </div>
       }
       <div
-        class="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-5"
+        class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4"
         [class.lg:grid-cols-4]="!desktopFilters()"
       >
         @if (!catalog.isLoading() && !catalog.error() && content()?.products?.length) {
@@ -255,7 +255,7 @@
       </div>
       @if (!catalog.isLoading() && !catalog.error() && pages() > 1) {
         <nav
-          class="mt-12 flex flex-wrap items-center justify-center gap-5 text-xs"
+          class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs"
           [attr.aria-label]="'CATALOG.PAGINATION' | translate"
         >
           @if (page() > 1) {
@@ -344,7 +344,7 @@
                     (change)="changeSort(option.value)"
                   /><label
                     [for]="'mobile-sort-' + option.value"
-                    class="flex min-h-10 cursor-pointer items-center border border-[#e4e1e2] px-3 text-sm leading-[1.55] hover:border-[#0e0e0f] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e]"
+                    class="flex min-h-10 cursor-pointer items-center border border-[#e4e1e2] px-3 text-[0.8125rem] leading-[1.55] hover:border-[#0e0e0f] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e]"
                     >{{ option.label }}</label
                   >
                 </div>
@@ -358,7 +358,7 @@
             (changed)="toggleFilter($event)"
           />
         } @else {
-          <p role="status" class="py-5 text-sm leading-7 text-[#636369]">
+          <p role="status" class="py-4 text-[0.8125rem] leading-7 text-[#636369]">
             {{
               (catalog.isLoading() ? 'CATALOG.LOADING' : 'CATALOG.FILTERS_UNAVAILABLE') | translate
             }}
@@ -366,7 +366,7 @@
         }
       </div>
       <div
-        class="grid shrink-0 grid-cols-2 gap-2 border-t border-[#e4e1e2] bg-white px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[11px] font-semibold tracking-[0.16em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        class="grid shrink-0 grid-cols-2 gap-2 border-t border-[#e4e1e2] bg-white px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[11px] font-semibold tracking-[0.16em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
         <button
           type="button"

@@ -14,7 +14,7 @@
         @for (option of group.options; track option.value) {
           @if (group.kind === 'availability') {
             <label
-              class="flex min-h-6 w-full cursor-pointer items-center justify-between gap-3 text-sm leading-[1.55]"
+              class="flex min-h-6 w-full cursor-pointer items-center justify-between gap-3 text-[0.8125rem] leading-[1.55]"
             >
               {{ option.label }}
               <input
@@ -43,7 +43,7 @@
               />
               <label
                 [for]="idPrefix() + '-' + group.kind + '-' + option.value"
-                class="flex min-h-11 cursor-pointer items-center gap-2 border border-[#e4e1e2] px-3 py-1 text-sm leading-[1.55] wrap-anywhere transition-colors hover:border-[#0e0e0f] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e]"
+                class="flex min-h-11 cursor-pointer items-center gap-2 border border-[#e4e1e2] px-3 py-1 text-[0.8125rem] leading-[1.55] wrap-anywhere transition-colors hover:border-[#0e0e0f] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e]"
               >
                 @if (option.swatch) {
                   <svg

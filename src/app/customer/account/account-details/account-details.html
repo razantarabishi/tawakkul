@@ -9,7 +9,7 @@
     <div class="flex min-w-0 items-start gap-3 sm:gap-4">
       <i aria-hidden="true" class="pi pi-user mt-1 hidden! text-base sm:block! text-[#801e3e]"></i>
       <div>
-        <h2 id="account-details-title" class="text-lg font-semibold tracking-[-0.02em] sm:text-2xl">
+        <h2 id="account-details-title" class="text-base font-semibold tracking-[-0.02em] sm:text-xl">
           {{ 'ACCOUNT.DETAILS' | translate }}
         </h2>
         <p class="mt-2 hidden text-xs leading-relaxed text-[#5c5759] sm:block">
@@ -23,7 +23,7 @@
         type="button"
         [disabled]="editing() || signingOut()"
         (click)="edit()"
-        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#f6edf0] px-4 text-sm font-medium text-[#801e3e] hover:bg-[#f0e5e9] disabled:hidden sm:rounded-none sm:bg-transparent sm:px-2 sm:text-xs sm:font-semibold sm:tracking-[0.08em] sm:uppercase sm:underline-offset-4 sm:hover:bg-transparent sm:hover:underline"
+        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#f6edf0] px-4 text-[0.8125rem] font-medium text-[#801e3e] hover:bg-[#f0e5e9] disabled:hidden sm:rounded-none sm:bg-transparent sm:px-2 sm:text-xs sm:font-semibold sm:tracking-[0.08em] sm:uppercase sm:underline-offset-4 sm:hover:bg-transparent sm:hover:underline"
       >
         <i aria-hidden="true" class="pi pi-pencil text-xs"></i
         ><span class="sm:hidden">{{ 'ACCOUNT.EDIT_SHORT' | translate }}</span
@@ -34,15 +34,15 @@
 
   @if (profile.isLoading()) {
     <div aria-busy="true" class="p-5 sm:p-7">
-      <p role="status" class="text-sm text-[#5c5759]">{{ 'ACCOUNT.LOADING' | translate }}</p>
-      <div aria-hidden="true" class="mt-6 grid grid-cols-2 gap-8">
+      <p role="status" class="text-[0.8125rem] text-[#5c5759]">{{ 'ACCOUNT.LOADING' | translate }}</p>
+      <div aria-hidden="true" class="mt-4 grid grid-cols-2 gap-6">
         <div class="h-16 bg-[#f5f2f3]"></div>
         <div class="h-16 bg-[#f5f2f3]"></div>
       </div>
     </div>
   } @else if (profile.error()) {
     <div class="p-5 sm:p-7">
-      <p role="alert" class="text-sm leading-relaxed text-[#801e3e]">
+      <p role="alert" class="text-[0.8125rem] leading-relaxed text-[#801e3e]">
         {{ 'ACCOUNT.LOAD_ERROR' | translate }}
       </p>
       <button
@@ -68,7 +68,7 @@
                 <p class="mb-2 text-xs font-semibold tracking-[0.12em] uppercase">
                   {{ 'AUTH.EMAIL' | translate }}
                 </p>
-                <p class="flex min-h-12 items-center break-all text-sm text-[#5c5759]">
+                <p class="flex min-h-12 items-center break-all text-[0.8125rem] text-[#5c5759]">
                   {{ account.user()?.email }}
                 </p>
                 <p class="mt-1 text-xs leading-relaxed text-[#82787d]">
@@ -78,7 +78,7 @@
             </app-form-fields>
           </fieldset>
           <div
-            class="sticky bottom-0 z-10 -mx-4 mt-6 flex gap-3 border-t border-[#e5e0e2] bg-white px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-7 sm:px-0 sm:pt-6 sm:pb-0"
+            class="sticky bottom-0 z-10 -mx-4 mt-4 flex gap-3 border-t border-[#e5e0e2] bg-white px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-5 sm:px-0 sm:pt-4 sm:pb-0"
           >
             <button
               type="submit"
@@ -96,7 +96,7 @@
           </div>
         </form>
       } @else {
-        <dl class="grid grid-cols-2 gap-x-5 sm:gap-x-10 sm:gap-y-7">
+        <dl class="grid grid-cols-2 gap-x-4 sm:gap-x-7 sm:gap-y-5">
           <div class="min-w-0 border-b border-[#e5e0e2] py-4 sm:border-0 sm:py-0">
             <dt
               class="text-[0.6875rem] font-medium tracking-[0.08em] sm:text-xs sm:font-semibold sm:tracking-[0.12em] text-[#82787d] uppercase"
@@ -104,7 +104,7 @@
               {{ 'AUTH.FIRST_NAME' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
+              class="mt-1 text-[0.7969rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-[0.8125rem] break-words"
             >
               {{ details.firstName || ('ACCOUNT.NOT_PROVIDED' | translate) }}
             </dd>
@@ -116,7 +116,7 @@
               {{ 'AUTH.LAST_NAME' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
+              class="mt-1 text-[0.7969rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-[0.8125rem] break-words"
             >
               {{ details.lastName || ('ACCOUNT.NOT_PROVIDED' | translate) }}
             </dd>
@@ -130,7 +130,7 @@
               {{ 'AUTH.EMAIL' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-all"
+              class="mt-1 text-[0.7969rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-[0.8125rem] break-all"
             >
               {{ account.user()?.email }}
             </dd>
@@ -144,7 +144,7 @@
               {{ 'AUTH.PHONE' | translate }}
             </dt>
             <dd
-              class="mt-1 text-[0.9375rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-sm break-words"
+              class="mt-1 text-[0.7969rem] leading-relaxed sm:mt-2 sm:min-h-12 sm:rounded-lg sm:border sm:border-[#e5e0e2] sm:bg-[#faf9f8] sm:px-4 sm:py-3 sm:text-[0.8125rem] break-words"
             >
               <bdi dir="ltr">{{ details.phone || ('ACCOUNT.NOT_PROVIDED' | translate) }}</bdi>
             </dd>
@@ -154,7 +154,7 @@
     </div>
   } @else {
     <div class="p-5 sm:p-7">
-      <p class="text-sm leading-relaxed text-[#5c5759]">
+      <p class="text-[0.8125rem] leading-relaxed text-[#5c5759]">
         {{ 'ACCOUNT.MISSING' | translate }}
       </p>
       <a
@@ -165,7 +165,7 @@
     </div>
   }
 </section>
-<p class="mt-5 flex items-start gap-2 text-xs leading-relaxed text-[#82787d]">
+<p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-[#82787d]">
   <i aria-hidden="true" class="pi pi-lock mt-0.5 text-xs"></i>
   {{ 'ACCOUNT.PRIVACY_NOTE' | translate }}
 </p>

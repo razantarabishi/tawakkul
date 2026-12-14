@@ -1,5 +1,5 @@
 <aside class="min-w-0 bg-[#f7f5f5] p-5 sm:p-8" [attr.aria-label]="'CHECKOUT.SUMMARY' | translate">
-  <div class="mb-5 flex items-center justify-between gap-3">
+  <div class="mb-4 flex items-center justify-between gap-3">
     <h2 class="text-xs font-semibold tracking-[0.14em] uppercase">
       {{ 'CHECKOUT.SUMMARY' | translate }}
     </h2>
@@ -12,7 +12,7 @@
   @if (checkoutPage()) {
     <app-bag-items mode="summary" />
   }
-  <dl class="space-y-4 text-sm">
+  <dl class="space-y-4 text-[0.8125rem]">
     @for (total of bag.totals(); track total.currency) {
       <div class="flex justify-between gap-4">
         <dt>{{ 'CHECKOUT.SUBTOTAL' | translate }}</dt>
@@ -42,7 +42,7 @@
       </dd>
     </div>
     @if (checkout.quote.hasValue()) {
-      <div class="flex justify-between gap-4 border-t border-[#e4e1e2] pt-5 font-semibold">
+      <div class="flex justify-between gap-4 border-t border-[#e4e1e2] pt-4 font-semibold">
         <dt>{{ 'CHECKOUT.ESTIMATED_TOTAL' | translate }}</dt>
         <dd>{{ bag.money(checkout.quote.value().total, checkout.quote.value().currency) }}</dd>
       </div>
@@ -65,7 +65,7 @@
       </button>
     </div>
   }
-  <form (ngSubmit)="apply()" class="mt-8 flex items-end gap-0">
+  <form (ngSubmit)="apply()" class="mt-6 flex items-end gap-0">
     <app-form-fields [fields]="fields" [columns]="1" class="flex-1" /><button
       type="submit"
       [disabled]="checkout.applying() || bag.pending() || !checkout.method()"
@@ -87,7 +87,7 @@
   @if (!checkoutPage()) {
     <a
       routerLink="/checkout"
-      class="mt-8 inline-flex min-h-14 w-full items-center justify-center bg-[#801e3e] px-5 text-xs font-semibold tracking-wider text-white uppercase"
+      class="mt-6 inline-flex min-h-14 w-full items-center justify-center bg-[#801e3e] px-5 text-xs font-semibold tracking-wider text-white uppercase"
       >{{ 'CHECKOUT.PROCEED' | translate }}</a><a
       routerLink="/shop"
       class="mt-3 inline-flex min-h-12 w-full items-center justify-center border border-[#0e0e0f] px-4 text-[11px] font-semibold tracking-wider uppercase"

@@ -10,12 +10,12 @@
   [draggable]="false"
   [resizable]="false"
 >
-  <p class="mb-6 text-sm text-[#636369]">{{ 'TAILOR.HELP' | translate }}</p>
-  <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
+  <p class="mb-4 text-[0.8125rem] text-[#636369]">{{ 'TAILOR.HELP' | translate }}</p>
+  <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       @for (field of fields; track field.key) {
         <div>
-          <label class="mb-2 block text-sm" [for]="idPrefix() + '-' + field.key"
+          <label class="mb-2 block text-[0.8125rem]" [for]="idPrefix() + '-' + field.key"
             >{{ 'TAILOR.' + field.key | translate }} ({{ field.unit }})</label
           >
           <input
@@ -40,7 +40,7 @@
         </div>
       }
     </div>
-    <label class="block text-sm" [for]="idPrefix() + '-notes'">{{
+    <label class="block text-[0.8125rem]" [for]="idPrefix() + '-notes'">{{
       'TAILOR.NOTES' | translate
     }}</label>
     <textarea
