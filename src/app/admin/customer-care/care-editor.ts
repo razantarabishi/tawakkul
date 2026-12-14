@@ -1,6 +1,8 @@
-import { BilingualFields } from '../shared/components/bilingual-fields/bilingual-fields';
+import { FormFields } from '../../shared/components/form-fields/form-fields';
 import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
+  Injector,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -40,12 +42,15 @@ function entryGroup(value?: CareEntry) {
 }
 @Component({
   selector: 'app-care-editor',
-  imports: [BilingualFields, ReactiveFormsModule, RouterLink, TranslatePipe, DialogModule],
-  providers: [CustomerCareService],
+  imports: [FormFields, ReactiveFormsModule, RouterLink, TranslatePipe, DialogModule],
   templateUrl: './care-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CareEditor {
+  private readonly injector = inject(Injector);
+  protected readonly locale = signal<'en' | 'ar'>('en');
+  protected readonly activeView = signal<'page' | 'entries'>('page');
+  protected readonly expandedId = signal<string | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
@@ -84,6 +89,7 @@ export class CareEditor {
       const document = this.state.value();
       untracked(() => {
         this.pendingRemoval.set(null);
+        this.expandedId.set(null);
         this.entries.clear();
         this.form.reset({ eyebrow: document?.content.eyebrow, intro: document?.content.intro });
         for (const entry of document?.content.entries ?? []) this.entries.push(entryGroup(entry));
@@ -136,9 +142,35 @@ export class CareEditor {
     }
     return fields;
   }
+  protected localized(fields: readonly FormField[]): readonly FormField[] {
+    return fields.filter((field) => field.direction === (this.locale() === 'ar' ? 'rtl' : 'ltr'));
+  }
+  protected entryLabel(entry: ReturnType<typeof entryGroup>): string {
+    return (
+      entry.controls.title.controls[this.locale()].value ||
+      entry.controls.title.controls.en.value ||
+      entry.controls.title.controls.ar.value
+    );
+  }
+  protected toggleEntry(event: Event, id: string): void {
+    if (!(event.target instanceof HTMLDetailsElement)) return;
+    if (event.target.open) this.expandedId.set(id);
+    else if (this.expandedId() === id) this.expandedId.set(null);
+  }
   protected add(): void {
     if (this.saving() || this.entries.length >= 100) return;
-    this.entries.push(entryGroup());
+    const entry = entryGroup();
+    this.entries.push(entry);
+    this.activeView.set('entries');
+    this.expandedId.set(entry.controls.id.value);
+    afterNextRender(
+      () => {
+        this.document
+          .getElementById('care-' + entry.controls.id.value + '-title-' + this.locale())
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
     this.form.markAsDirty();
   }
   protected remove(index: number): void {
@@ -202,6 +234,28 @@ export class CareEditor {
     }
     if (this.form.invalid || (published && !this.entries.length)) {
       this.form.markAllAsTouched();
+      const entry = this.entries.controls.find((item) => item.invalid);
+      if (entry || (published && !this.entries.length)) {
+        this.activeView.set('entries');
+        this.expandedId.set(entry?.controls.id.value ?? null);
+        if (entry)
+          this.locale.set(
+            LANGUAGES.find((locale) =>
+              [entry.controls.group, entry.controls.title, entry.controls.body].some(
+                (group) => group.controls[locale].invalid,
+              ),
+            ) ?? 'en',
+          );
+      } else {
+        this.activeView.set('page');
+        this.locale.set(
+          LANGUAGES.find(
+            (locale) =>
+              this.form.controls.eyebrow.controls[locale].invalid ||
+              this.form.controls.intro.controls[locale].invalid,
+          ) ?? 'en',
+        );
+      }
       this.error.set('INVALID');
       return;
     }

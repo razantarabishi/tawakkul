@@ -1,125 +1,83 @@
 <header
-  class="relative border-b border-[#e9e6e7] bg-white text-[#0e0e0f] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] [&_a:hover]:text-[#801e3e] [&_button:enabled:not([aria-pressed]):hover]:text-[#801e3e] [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e] min-[72rem]:[&_:is(a,button,[role=link])]:cursor-pointer"
->
+  class="relative border-b border-[#e9e6e7] bg-white text-[#0e0e0f] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif] [&_a:hover]:text-[#801e3e] [&_button:enabled:not([aria-pressed]):hover]:text-[#801e3e] [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e] min-[72rem]:[&_:is(a,button,[role=link])]:cursor-pointer">
   <div
-    class="mx-auto grid min-h-16 w-full max-w-[88rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] min-[72rem]:min-h-[4.75rem] min-[72rem]:px-[clamp(1.5rem,3.4vw,3rem)]"
-  >
+    class="mx-auto grid min-h-16 w-full max-w-[88rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] min-[72rem]:min-h-[4.75rem] min-[72rem]:px-[clamp(1.5rem,3.4vw,3rem)]">
     <div class="-ms-2 flex items-center justify-self-start min-[72rem]:hidden">
-      <button
-        #menuButton
-        type="button"
-        class="inline-flex size-11 items-center justify-center [&_svg]:w-[1.375rem]"
-        aria-haspopup="dialog"
-        [attr.aria-label]="'NAVBAR.OPEN_MENU' | translate"
-        (click)="setMobileOpen(true)"
-      >
+      <button #menuButton type="button" class="inline-flex size-11 items-center justify-center [&_svg]:w-[1.375rem]"
+        aria-haspopup="dialog" [attr.aria-label]="'NAVBAR.OPEN_MENU' | translate" (click)="setMobileOpen(true)">
         <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'menu' }" />
       </button>
     </div>
 
-    <nav
-      [id]="navigationId()"
-      class="hidden min-[72rem]:block"
-      [attr.aria-label]="'NAVBAR.PRIMARY' | translate"
-    >
+    <nav [id]="navigationId()" class="hidden min-[72rem]:block" [attr.aria-label]="'NAVBAR.PRIMARY' | translate">
       <ul
-        class="flex items-center gap-[clamp(1rem,2.25vw,2.5rem)] text-[0.6875rem] font-semibold tracking-[0.18em] whitespace-nowrap uppercase"
-      >
+        class="flex items-center gap-[clamp(1rem,2.25vw,2.5rem)] text-[0.6875rem] font-semibold tracking-[0.18em] whitespace-nowrap uppercase">
         @for (link of links(); track link.label; let index = $index) {
-          <li>
-            @if ('sections' in link) {
-              <div>
-                <button
-                  #groupButton
-                  type="button"
-                  class="flex min-h-[4.75rem] items-center gap-1.5 uppercase aria-expanded:text-[#801e3e] aria-expanded:[&_svg]:rotate-180 [&_svg]:w-3.5"
-                  [attr.aria-expanded]="openGroup() === link.label"
-                  [attr.aria-controls]="navigationId() + '-group-' + index"
-                  (click)="toggleGroup(link.label, groupButton)"
-                >
-                  {{ link.label | translate }}
-                  <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }" />
-                </button>
-                <div
-                  class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-y-contain border-b border-[#e9e6e7] bg-white text-sm font-normal tracking-normal whitespace-normal normal-case shadow-[0_12px_20px_rgb(14_14_15_/_7%)]"
-                  [id]="navigationId() + '-group-' + index"
-                  [hidden]="openGroup() !== link.label"
-                >
-                  <div
-                    class="mx-auto grid w-full max-w-[88rem] grid-cols-12 gap-8 px-[clamp(1.5rem,3.4vw,3rem)] py-12"
-                  >
-                    @for (section of link.sections; track section.label; let first = $first) {
-                      <div
-                        [class]="first ? 'col-span-4' : 'col-span-3 border-s border-[#e9e6e7] ps-8'"
-                      >
-                        <p class="text-xs font-semibold tracking-[0.14em] text-[#5c5759] uppercase">
-                          {{ section.label | translate }}
-                        </p>
-                        <ul class="mt-6" [class]="first ? 'space-y-1' : 'space-y-2'">
-                          @for (item of section.links; track item.label) {
-                            <li
-                              class="group/row transition-colors hover:text-[#801e3e] focus-within:text-[#801e3e]"
-                              [class]="
+        <li>
+          @if ('sections' in link) {
+          <div>
+            <button #groupButton type="button"
+              class="flex min-h-[4.75rem] items-center gap-1.5 uppercase aria-expanded:text-[#801e3e] aria-expanded:[&_svg]:rotate-180 [&_svg]:w-3.5"
+              [attr.aria-expanded]="openGroup() === link.label"
+              [attr.aria-controls]="navigationId() + '-group-' + index" (click)="toggleGroup(link.label, groupButton)">
+              {{ link.label | translate }}
+              <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }" />
+            </button>
+            <div
+              class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-y-contain border-b border-[#e9e6e7] bg-white text-sm font-normal tracking-normal whitespace-normal normal-case shadow-[0_12px_20px_rgb(14_14_15_/_7%)]"
+              [id]="navigationId() + '-group-' + index" [hidden]="openGroup() !== link.label">
+              <div class="mx-auto grid w-full max-w-[88rem] grid-cols-12 gap-8 px-[clamp(1.5rem,3.4vw,3rem)] py-12">
+                @for (section of link.sections; track section.label; let first = $first) {
+                <div [class]="first ? 'col-span-4' : 'col-span-3 border-s border-[#e9e6e7] ps-8'">
+                  <p class="text-xs font-semibold tracking-[0.14em] text-[#5c5759] uppercase">
+                    {{ section.label | translate }}
+                  </p>
+                  <ul class="mt-6" [class]="first ? 'space-y-1' : 'space-y-2'">
+                    @for (item of section.links; track item.label) {
+                    <li class="group/row transition-colors hover:text-[#801e3e] focus-within:text-[#801e3e]" [class]="
                                 first
                                   ? 'max-w-xs text-2xl font-semibold tracking-tight uppercase [&>*]:min-h-12'
                                   : '[&>*]:min-h-7'
-                              "
-                            >
-                              <ng-container
-                                *ngTemplateOutlet="
+                              ">
+                      <ng-container *ngTemplateOutlet="
                                   textLink;
                                   context: { $implicit: item, trailingIcon: first ? 'arrow' : null }
-                                "
-                              />
-                            </li>
-                          }
-                        </ul>
-                      </div>
+                                " />
+                    </li>
                     }
-                    @for (promo of desktopPromoSlots(); track $index; let index = $index) {
-                      <div [class]="index === 0 ? 'col-span-3' : 'col-span-2'">
-                        @if (promo) {
-                          <app-navigation-promo
-                            [promo]="promo"
-                            [compact]="index === 1"
-                            (selected)="close()"
-                          />
-                        } @else {
-                          <div
-                            aria-hidden="true"
-                            class="bg-[#f7f6f5]"
-                            [class.aspect-[4/5]]="index === 0"
-                            [class.aspect-[3/4]]="index === 1"
-                          ></div>
-                        }
-                      </div>
-                    }
-                  </div>
+                  </ul>
                 </div>
+                }
+                @for (promo of desktopPromoSlots(); track $index; let index = $index) {
+                <div [class]="index === 0 ? 'col-span-3' : 'col-span-2'">
+                  @if (promo) {
+                  <app-navigation-promo [promo]="promo" [compact]="index === 1" (selected)="close()" />
+                  } @else {
+                  <div aria-hidden="true" class="bg-[#f7f6f5]" [class.aspect-[4/5]]="index === 0"
+                    [class.aspect-[3/4]]="index === 1"></div>
+                  }
+                </div>
+                }
               </div>
-            } @else {
-              <ng-container *ngTemplateOutlet="textLink; context: { $implicit: link }" />
-            }
-          </li>
+            </div>
+          </div>
+          } @else {
+          <ng-container *ngTemplateOutlet="textLink; context: { $implicit: link }" />
+          }
+        </li>
         }
       </ul>
     </nav>
 
-    <a
-      class="flex flex-col items-center justify-self-center gap-1 leading-none whitespace-nowrap"
+    <a class="flex flex-col items-center justify-self-center gap-1 leading-none whitespace-nowrap"
       [routerLink]="brand().home"
-      [attr.aria-label]="'COMMON.HOME_LINK' | translate: { brand: (brand().nameKey | translate) }"
-      (click)="close()"
-    >
+      [attr.aria-label]="'COMMON.HOME_LINK' | translate: { brand: (brand().nameKey | translate) }" (click)="close()">
       <span class="text-[0.8125rem] font-medium text-[#801e3e]" lang="ar" dir="rtl">{{
         brand().arabic
-      }}</span>
+        }}</span>
       <span
         class="ps-[0.34em] text-[1.0625rem] font-bold tracking-[0.34em] max-[22.5rem]:ps-[0.26em] max-[22.5rem]:text-[0.9375rem] max-[22.5rem]:tracking-[0.26em] sm:text-[1.1875rem]"
-        lang="en"
-        dir="ltr"
-        >{{ brand().wordmark }}</span
-      >
+        lang="en" dir="ltr">{{ brand().wordmark }}</span>
     </a>
 
     <ul class="-me-2 flex items-center justify-self-end max-[22.5rem]:-me-3">
@@ -127,11 +85,9 @@
         <ng-container *ngTemplateOutlet="languageSelector" />
       </li>
       @for (action of actions(); track action.icon) {
-        <li [class.max-sm:hidden]="action.inMobileMenu">
-          <ng-container
-            *ngTemplateOutlet="actionControl; context: { $implicit: action, showLabel: false }"
-          />
-        </li>
+      <li [class.max-sm:hidden]="action.inMobileMenu">
+        <ng-container *ngTemplateOutlet="actionControl; context: { $implicit: action, showLabel: false }" />
+      </li>
       }
     </ul>
   </div>
@@ -140,237 +96,169 @@
 <!-- PrimeNG motion captures animation classes on creation. Key the drawer by
      direction so a language change cannot retain the previous exit animation. -->
 @for (direction of [languageService.direction()]; track direction) {
-  <p-drawer
-    [position]="direction === 'rtl' ? 'right' : 'left'"
-    appendTo="body"
-    [blockScroll]="true"
-    [visible]="mobileOpen()"
-    (visibleChange)="setMobileOpen($event)"
-    [pt]="{
+<p-drawer [position]="direction === 'rtl' ? 'right' : 'left'" appendTo="body" [blockScroll]="true"
+  [visible]="mobileOpen()" (visibleChange)="setMobileOpen($event)" [pt]="{
       root: {
         role: 'dialog',
         'aria-modal': 'true',
         'aria-labelledby': navigationId() + '-mobile-title',
       },
     }"
-    styleClass="w-3/4! max-w-80! rounded-none! border-0! bg-white! text-[#0e0e0f]! [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
-  >
-    <ng-template #headless>
-      <div
-        class="flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e9e6e7] px-4 py-2"
-      >
-        <h2
-          [id]="navigationId() + '-mobile-title'"
-          class="text-xs font-semibold tracking-[0.16em] uppercase"
-        >
-          {{ 'NAVBAR.MENU' | translate }}
-        </h2>
-        <div class="flex items-center gap-2">
-          <ng-container *ngTemplateOutlet="languageSelector" />
-          <button
-            type="button"
-            [attr.aria-label]="'NAVBAR.CLOSE_MENU' | translate"
-            class="-me-2 grid size-11 shrink-0 place-items-center hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
-            [pAutoFocus]="true"
-            (click)="setMobileOpen(false)"
-          >
-            <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'close' }" />
-          </button>
-        </div>
+  styleClass="w-3/4! max-w-80! rounded-none! border-0! bg-white! text-[#0e0e0f]! [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]">
+  <ng-template #headless>
+    <div
+      class="flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e9e6e7] px-4 py-2">
+      <h2 [id]="navigationId() + '-mobile-title'" class="text-xs font-semibold tracking-[0.16em] uppercase">
+        {{ 'NAVBAR.MENU' | translate }}
+      </h2>
+      <div class="flex items-center gap-2">
+        <ng-container *ngTemplateOutlet="languageSelector" />
+        <button type="button" [attr.aria-label]="'NAVBAR.CLOSE_MENU' | translate"
+          class="-me-2 grid size-11 shrink-0 place-items-center hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+          [pAutoFocus]="true" (click)="setMobileOpen(false)">
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'close' }" />
+        </button>
       </div>
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <nav
-          [attr.aria-label]="'NAVBAR.MOBILE' | translate"
-          class="px-5 pb-[max(2rem,env(safe-area-inset-bottom))] [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e]"
-        >
-          <ul>
-            @for (link of links(); track link.label; let index = $index) {
-              <li>
-                @if ('sections' in link) {
-                  <button
-                    type="button"
-                    class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-[#e9e6e7] text-start text-base font-semibold tracking-wide uppercase hover:text-[#801e3e] aria-expanded:[&_svg]:rotate-180 [&_svg]:w-[1.125rem]"
-                    [attr.aria-expanded]="mobileGroup() === link.label"
-                    [attr.aria-controls]="navigationId() + '-mobile-group-' + index"
-                    (click)="toggleMobileGroup(link.label)"
-                  >
-                    {{ link.label | translate }}
-                    <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }" />
-                  </button>
-                  <ul
-                    class="border-b border-[#e9e6e7] py-3 ps-4 text-sm"
-                    [id]="navigationId() + '-mobile-group-' + index"
-                    [hidden]="mobileGroup() !== link.label"
-                  >
-                    @for (item of link.sections[0]?.links ?? []; track item.label) {
-                      <li class="hover:text-[#801e3e]">
-                        <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item }" />
-                      </li>
-                    }
-                    @for (section of link.sections.slice(1); track section.label) {
-                      <li
-                        class="mt-4 border-t border-[#e4e1e2] pt-4 text-[11px] font-semibold tracking-widest text-[#636369] uppercase"
-                      >
-                        {{ section.label | translate }}
-                      </li>
-                      @for (item of section.links; track item.label) {
-                        <li class="hover:text-[#801e3e]">
-                          <ng-container
-                            *ngTemplateOutlet="textLink; context: { $implicit: item }"
-                          />
-                        </li>
-                      }
-                    }
-                  </ul>
-                } @else {
-                  <div
-                    class="border-b border-[#e9e6e7] text-base font-semibold tracking-wide uppercase hover:text-[#801e3e] [&>*]:min-h-14"
-                  >
-                    <ng-container
-                      *ngTemplateOutlet="
-                        textLink;
-                        context: { $implicit: link, trailingIcon: 'next' }
-                      "
-                    />
-                  </div>
-                }
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <nav [attr.aria-label]="'NAVBAR.MOBILE' | translate"
+        class="px-5 pb-[max(2rem,env(safe-area-inset-bottom))] [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e]">
+        <ul>
+          @for (link of links(); track link.label; let index = $index) {
+          <li>
+            @if ('sections' in link) {
+            <button type="button"
+              class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-[#e9e6e7] text-start text-base font-semibold tracking-wide uppercase hover:text-[#801e3e] aria-expanded:[&_svg]:rotate-180 [&_svg]:w-[1.125rem]"
+              [attr.aria-expanded]="mobileGroup() === link.label"
+              [attr.aria-controls]="navigationId() + '-mobile-group-' + index" (click)="toggleMobileGroup(link.label)">
+              {{ link.label | translate }}
+              <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }" />
+            </button>
+            <ul class="border-b border-[#e9e6e7] py-3 ps-4 text-sm" [id]="navigationId() + '-mobile-group-' + index"
+              [hidden]="mobileGroup() !== link.label">
+              @for (item of link.sections[0]?.links ?? []; track item.label) {
+              <li class="hover:text-[#801e3e]">
+                <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item }" />
               </li>
-            }
-          </ul>
-          <ul
-            class="mt-8 grid gap-3 text-xs font-semibold tracking-[0.14em] uppercase min-[25rem]:grid-cols-2 [&_:is(a,button)]:min-h-12 [&_:is(a,button)]:w-full [&_:is(a,button)]:border [&_:is(a,button)]:border-[#0e0e0f] [&_:is(a,button)]:uppercase [&_svg]:w-4"
-          >
-            @for (action of actions(); track action.icon) {
-              @if (action.inMobileMenu) {
-                <li>
-                  <ng-container
-                    *ngTemplateOutlet="
-                      actionControl;
-                      context: { $implicit: action, showLabel: true }
-                    "
-                  />
-                </li>
               }
-            }
-          </ul>
-          @if (mobileSupportLinks().length) {
-            <ul class="mt-8 space-y-1 text-sm text-[#5c5759]">
-              @for (link of mobileSupportLinks(); track link.label) {
-                <li class="hover:text-[#801e3e] [&>*]:min-h-10">
-                  <ng-container *ngTemplateOutlet="textLink; context: { $implicit: link }" />
-                </li>
+              @for (section of link.sections.slice(1); track section.label) {
+              <li
+                class="mt-4 border-t border-[#e4e1e2] pt-4 text-[11px] font-semibold tracking-widest text-[#636369] uppercase">
+                {{ section.label | translate }}
+              </li>
+              @for (item of section.links; track item.label) {
+              <li class="hover:text-[#801e3e]">
+                <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item }" />
+              </li>
+              }
               }
             </ul>
-          }
-          @if (mobilePromo(); as promo) {
-            <div class="mt-8">
-              <app-navigation-promo [promo]="promo" [mobile]="true" (selected)="close()" />
+            } @else {
+            <div
+              class="border-b border-[#e9e6e7] text-base font-semibold tracking-wide uppercase hover:text-[#801e3e] [&>*]:min-h-14">
+              <ng-container *ngTemplateOutlet="
+                        textLink;
+                        context: { $implicit: link, trailingIcon: 'next' }
+                      " />
             </div>
-          } @else {
-            <div aria-hidden="true" class="mt-8 aspect-[16/10] bg-[#f7f6f5]"></div>
+            }
+          </li>
           }
-        </nav>
-      </div>
-    </ng-template>
-  </p-drawer>
+        </ul>
+        <ul
+          class="mt-8 grid gap-3 text-xs font-semibold tracking-[0.14em] uppercase min-[25rem]:grid-cols-2 [&_:is(a,button)]:min-h-12 [&_:is(a,button)]:w-full [&_:is(a,button)]:border [&_:is(a,button)]:border-[#0e0e0f] [&_:is(a,button)]:uppercase [&_svg]:w-4">
+          @for (action of actions(); track action.icon) {
+          @if (action.inMobileMenu) {
+          <li>
+            <ng-container *ngTemplateOutlet="
+                      actionControl;
+                      context: { $implicit: action, showLabel: true }
+                    " />
+          </li>
+          }
+          }
+        </ul>
+        @if (mobileSupportLinks().length) {
+        <ul class="mt-8 space-y-1 text-sm text-[#5c5759]">
+          @for (link of mobileSupportLinks(); track link.label) {
+          <li class="hover:text-[#801e3e] [&>*]:min-h-10">
+            <ng-container *ngTemplateOutlet="textLink; context: { $implicit: link }" />
+          </li>
+          }
+        </ul>
+        }
+        @if (mobilePromo(); as promo) {
+        <div class="mt-8">
+          <app-navigation-promo [promo]="promo" [mobile]="true" (selected)="close()" />
+        </div>
+        } @else {
+        <div aria-hidden="true" class="mt-8 aspect-[16/10] bg-[#f7f6f5]"></div>
+        }
+      </nav>
+    </div>
+  </ng-template>
+</p-drawer>
 }
 
 <ng-template #languageSelector>
-  <div
-    class="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#e9e6e7] bg-[#faf8f9] p-0.5"
-    dir="ltr"
-    role="group"
-    [attr.aria-label]="'COMMON.LANGUAGE' | translate"
-  >
+  <div class="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#e9e6e7] bg-[#faf8f9] p-0.5"
+    dir="ltr" role="group" [attr.aria-label]="'COMMON.LANGUAGE' | translate">
     @for (language of languages; track language.code) {
-      <button
-        type="button"
-        class="grid min-h-10 min-w-10 cursor-pointer place-items-center rounded-full px-2 text-[0.6875rem] font-semibold tracking-wider text-[#5c5759] transition-colors hover:bg-[#f0e6ea] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] aria-pressed:bg-[#801e3e] aria-pressed:text-white aria-pressed:hover:bg-[#801e3e] aria-pressed:hover:text-white"
-        [attr.aria-label]="language.label + ' — ' + (language.nameKey | translate)"
-        [attr.aria-pressed]="languageService.language() === language.code"
-        (click)="changeLanguage(language.code)"
-      >
-        {{ language.label }}
-      </button>
+    <button type="button"
+      class="grid min-h-10 min-w-10 cursor-pointer place-items-center rounded-full px-2 text-[0.6875rem] font-semibold tracking-wider text-[#5c5759] transition-colors hover:bg-[#f0e6ea] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] aria-pressed:bg-[#801e3e] aria-pressed:text-white aria-pressed:hover:bg-[#801e3e] aria-pressed:hover:text-white"
+      [attr.aria-label]="language.label + ' — ' + (language.nameKey | translate)"
+      [attr.aria-pressed]="languageService.language() === language.code" (click)="changeLanguage(language.code)">
+      {{ language.label }}
+    </button>
     }
   </div>
 </ng-template>
 
 <ng-template #textLink let-link let-trailingIcon="trailingIcon">
   @if (link.route) {
-    <a
-      class="flex min-h-11 items-center justify-between gap-3 py-1"
-      [routerLink]="link.route"
-      routerLinkActive="text-[#801e3e]"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      (click)="close()"
-    >
-      <ng-container
-        *ngTemplateOutlet="
+  <a class="flex min-h-11 items-center justify-between gap-3 py-1" [routerLink]="link.route"
+    routerLinkActive="text-[#801e3e]" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }"
+    (click)="close()">
+    <ng-container *ngTemplateOutlet="
           textLinkContent;
           context: { label: link.label, trailingIcon: trailingIcon }
-        "
-      />
-    </a>
+        " />
+  </a>
   } @else {
-    <span
-      class="flex min-h-11 items-center justify-between gap-3 py-1"
-      role="link"
-      aria-disabled="true"
-    >
-      <ng-container
-        *ngTemplateOutlet="
+  <span class="flex min-h-11 items-center justify-between gap-3 py-1" role="link" aria-disabled="true">
+    <ng-container *ngTemplateOutlet="
           textLinkContent;
           context: { label: link.label, trailingIcon: trailingIcon }
-        "
-      />
-    </span>
+        " />
+  </span>
   }
 </ng-template>
 
 <ng-template #textLinkContent let-label="label" let-trailingIcon="trailingIcon">
   {{ label | translate }}
   @if (trailingIcon) {
-    <span
-      class="shrink-0 [&_svg]:w-[1.125rem] rtl:[&_svg]:-scale-x-100"
-      [class]="
+  <span class="shrink-0 [&_svg]:w-[1.125rem] rtl:[&_svg]:-scale-x-100" [class]="
         trailingIcon === 'arrow'
           ? 'opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100'
           : ''
-      "
-    >
-      <ng-container *ngTemplateOutlet="icon; context: { $implicit: trailingIcon }" />
-    </span>
+      ">
+    <ng-container *ngTemplateOutlet="icon; context: { $implicit: trailingIcon }" />
+  </span>
   }
 </ng-template>
 
 <ng-template #actionControl let-action let-showLabel="showLabel">
   @if (action.route) {
-    <a
-      class="inline-flex min-h-11 min-w-11 items-center justify-center gap-3"
-      [routerLink]="action.route"
-      [attr.aria-label]="action.label | translate: { count: action.count ?? 0 }"
-      (click)="close()"
-    >
-      <ng-container
-        *ngTemplateOutlet="actionContent; context: { $implicit: action, showLabel: showLabel }"
-      />
-    </a>
+  <a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-3" [routerLink]="action.route"
+    [attr.aria-label]="action.label | translate: { count: action.count ?? 0 }" (click)="close()">
+    <ng-container *ngTemplateOutlet="actionContent; context: { $implicit: action, showLabel: showLabel }" />
+  </a>
   } @else {
-    <button
-      #actionButton
-      type="button"
-      class="inline-flex min-h-11 min-w-11 items-center justify-center gap-3"
-      [disabled]="!action.onSelect"
-      [attr.aria-label]="action.label | translate: { count: action.count ?? 0 }"
-      [attr.aria-haspopup]="action.opensDialog ? 'dialog' : null"
-      (click)="close(); action.onSelect?.(actionButton)"
-    >
-      <ng-container
-        *ngTemplateOutlet="actionContent; context: { $implicit: action, showLabel: showLabel }"
-      />
-    </button>
+  <button #actionButton type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-3"
+    [disabled]="!action.onSelect" [attr.aria-label]="action.label | translate: { count: action.count ?? 0 }"
+    [attr.aria-haspopup]="action.opensDialog ? 'dialog' : null" (click)="close(); action.onSelect?.(actionButton)">
+    <ng-container *ngTemplateOutlet="actionContent; context: { $implicit: action, showLabel: showLabel }" />
+  </button>
   }
 </ng-template>
 
@@ -378,60 +266,49 @@
   <span class="relative inline-flex">
     <ng-container *ngTemplateOutlet="icon; context: { $implicit: action.icon }" />
     @if (action.count) {
-      <span
-        aria-hidden="true"
-        class="absolute -end-2 -top-2 min-w-4 bg-[#801e3e] px-1 text-center text-[10px] leading-4 text-white"
-        >{{ action.count }}</span
-      >
+    <span aria-hidden="true"
+      class="absolute -end-2 -top-2 min-w-4 bg-[#801e3e] px-1 text-center text-[10px] leading-4 text-white">{{
+      action.count }}</span>
     }
   </span>
   @if (showLabel) {
-    <span>{{ action.label | translate: { count: action.count ?? 0 } }}</span>
+  <span>{{ action.label | translate: { count: action.count ?? 0 } }}</span>
   }
 </ng-template>
 
 <ng-template #icon let-name>
-  <svg
-    class="w-5"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.4"
-  >
+  <svg class="w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
     @switch (name) {
-      @case ('search') {
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="m15.5 15.5 5.5 5.5" stroke-linecap="round" />
-      }
-      @case ('account') {
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke-linecap="round" />
-      }
-      @case ('heart') {
-        <path
-          d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"
-          stroke-linejoin="round"
-        />
-      }
-      @case ('bag') {
-        <path d="M5 8h14l-1 13H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2" stroke-linejoin="round" />
-      }
-      @case ('chevron') {
-        <path d="m6 9 6 6 6-6" />
-      }
-      @case ('next') {
-        <path d="m9 6 6 6-6 6" />
-      }
-      @case ('arrow') {
-        <path d="M4 12h16M14 6l6 6-6 6" />
-      }
-      @case ('menu') {
-        <path d="M3 7h18M3 12h18M3 17h12" />
-      }
-      @case ('close') {
-        <path d="m6 6 12 12M18 6 6 18" />
-      }
+    @case ('search') {
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.5 15.5 5.5 5.5" stroke-linecap="round" />
+    }
+    @case ('account') {
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke-linecap="round" />
+    }
+    @case ('heart') {
+    <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"
+      stroke-linejoin="round" />
+    }
+    @case ('bag') {
+    <path d="M5 8h14l-1 13H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2" stroke-linejoin="round" />
+    }
+    @case ('chevron') {
+    <path d="m6 9 6 6 6-6" />
+    }
+    @case ('next') {
+    <path d="m9 6 6 6-6 6" />
+    }
+    @case ('arrow') {
+    <path d="M4 12h16M14 6l6 6-6 6" />
+    }
+    @case ('menu') {
+    <path d="M3 7h18M3 12h18M3 17h12" />
+    }
+    @case ('close') {
+    <path d="m6 6 12 12M18 6 6 18" />
+    }
     }
   </svg>
 </ng-template>

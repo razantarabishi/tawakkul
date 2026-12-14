@@ -3,6 +3,7 @@ import { Measurements, RequestStatus, REQUEST_STATUSES } from './tailoring';
 
 export interface OrderRequestItem {
   readonly id: string;
+  readonly image_url: string | null;
   readonly product_name: Record<string, string>;
   readonly color_name: string;
   readonly size_name: string;
@@ -80,6 +81,7 @@ export function parseOrderRequests(value: unknown): OrderRequest[] {
         const item = objectValue(value);
         return {
           id: textValue(item['id']),
+          image_url: typeof item['image_url'] === 'string' ? item['image_url'] : null,
           product_name: Object.fromEntries(
             Object.entries(objectValue(item['product_name'])).map(([key, value]) => [
               key,

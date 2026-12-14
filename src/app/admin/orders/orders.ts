@@ -1,3 +1,4 @@
+import { CdkMenuModule } from '@angular/cdk/menu';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -11,20 +12,34 @@ import {
 import { FormControl, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
 import { FormFields } from '../../shared/components/form-fields/form-fields';
 import { FormField } from '../../shared/components/form-fields/form-field';
 import { Pagination, PaginationChange } from '../../shared/components/pagination/pagination';
 import { OrderRequest, OrderRequestItem } from '../../shared/models/order-request';
-import { allowedRequestStatuses, REQUEST_STATUSES } from '../../shared/models/tailoring';
+import {
+  allowedRequestStatuses,
+  REQUEST_STATUSES,
+  RequestStatus,
+} from '../../shared/models/tailoring';
 import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { OrderRequests } from '../../shared/services/order-requests';
 
 @Component({
   selector: 'app-orders',
-  imports: [DatePipe, RouterLink, TranslatePipe, TableModule, FormFields, Pagination],
+  imports: [
+    CdkMenuModule,
+    DatePipe,
+    RouterLink,
+    TranslatePipe,
+    TableModule,
+    DialogModule,
+    FormFields,
+    Pagination,
+  ],
   templateUrl: './orders.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +47,7 @@ export class Orders {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(OrderRequests);
+  private readonly translations = inject(TranslateService);
   private readonly notifications = inject(NotificationService);
   protected readonly language = inject(LanguageService);
   private readonly params = toSignal(this.route.paramMap, {
@@ -113,6 +129,32 @@ export class Orders {
           .includes(search),
     );
   });
+  protected readonly timeline = computed(() =>
+    (this.selected()?.items ?? [])
+      .flatMap((item) =>
+        item.history.map((event, index) => ({
+          ...event,
+          id: item.id + '-' + index,
+          item,
+        })),
+      )
+      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
+  );
+  protected readonly manageableItems = computed(() =>
+    (this.selected()?.items ?? []).filter(
+      (item) => item.status !== 'completed' && item.status !== 'cancelled',
+    ),
+  );
+  protected readonly orderEditing = signal(false);
+  protected readonly orderStatuses = computed(() => {
+    const items = this.manageableItems();
+    return REQUEST_STATUSES.filter(
+      (status) =>
+        items.length > 0 &&
+        items.every((item) => allowedRequestStatuses(item.status).includes(status)) &&
+        items.some((item) => item.status !== status),
+    );
+  });
   protected readonly editingId = signal<string | null>(null);
   protected readonly editing = computed(() =>
     this.selected()?.items.find((item) => item.id === this.editingId()),
@@ -136,10 +178,12 @@ export class Orders {
         placeholderKey: 'ORDERS.STATUS',
         control: this.statusControl,
         options: item
-          ? allowedRequestStatuses(item.status).map((value) => ({
-              value,
-              label: 'TAILOR.STATUS.' + value,
-            }))
+          ? (this.orderEditing() ? this.orderStatuses() : allowedRequestStatuses(item.status)).map(
+              (value) => ({
+                value,
+                label: 'TAILOR.STATUS.' + value,
+              }),
+            )
           : [],
       },
       {
@@ -161,6 +205,132 @@ export class Orders {
     });
   }
 
+  protected openOrder(order: OrderRequest, event: Event): void {
+    if (event.defaultPrevented) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('a,button,input,select,textarea')) return;
+    void this.router.navigate(['/admin/orders', order.id], { queryParams: this.listQuery() });
+  }
+  protected chooseOrderStatus(status: RequestStatus): void {
+    const item = this.manageableItems()[0];
+    if (!item || this.busy() || !this.orderStatuses().includes(status)) return;
+    this.edit(item);
+    this.orderEditing.set(true);
+    this.statusControl.setValue(status);
+  }
+  protected printOrder(): void {
+    window.print();
+  }
+  protected downloadOrder(): void {
+    const order = this.selected();
+    if (!order) return;
+    const label = (key: string): string => String(this.translations.instant('ORDERS.' + key));
+    const escape = (value: string): string =>
+      value.replace(
+        /[&<>"']/g,
+        (char) =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char,
+      );
+    const quote = order.checkout_quote;
+    const rows = order.items
+      .map(
+        (item) =>
+          '<tr><td>' +
+          escape(this.productName(item)) +
+          '</td><td>' +
+          escape(item.color_name + ' / ' + item.size_name) +
+          '</td><td>' +
+          item.quantity +
+          '</td><td>' +
+          escape(this.money(item.unit_price * item.quantity, item.currency)) +
+          '</td></tr>',
+      )
+      .join('');
+    const html =
+      '<!doctype html><html lang="' +
+      this.language.language() +
+      '" dir="' +
+      this.language.direction() +
+      '"><meta charset="utf-8"><title>' +
+      escape(label('ORDER')) +
+      ' #' +
+      order.reference +
+      '</title><body><h1>' +
+      escape(label('ORDER')) +
+      ' #' +
+      order.reference +
+      '</h1><p>' +
+      escape(order.customer_name) +
+      '<br>' +
+      escape(order.phone) +
+      '<br>' +
+      escape(order.checkout_contact?.['email'] ?? '') +
+      '</p><p>' +
+      escape(this.address(order)) +
+      '</p><table><thead><tr><th>' +
+      escape(label('ITEM')) +
+      '</th><th>' +
+      escape(label('SIZE')) +
+      '</th><th>' +
+      escape(label('QUANTITY')) +
+      '</th><th>' +
+      escape(label('TOTAL')) +
+      '</th></tr></thead><tbody>' +
+      rows +
+      '</tbody></table>' +
+      (quote
+        ? '<p>' +
+          escape(label('SUBTOTAL')) +
+          ': ' +
+          escape(this.money(quote.subtotal, quote.currency)) +
+          '<br>' +
+          escape(label('DELIVERY')) +
+          ': ' +
+          escape(this.money(quote.shipping, quote.currency)) +
+          '<br>' +
+          escape(label('DISCOUNT')) +
+          ': ' +
+          escape(this.money(quote.discount, quote.currency)) +
+          '<br><strong>' +
+          escape(label('TOTAL')) +
+          ': ' +
+          escape(this.money(quote.total, quote.currency)) +
+          '</strong></p>'
+        : '') +
+      '<p>' +
+      escape(label('PAYMENT_HINT')) +
+      '</p></body></html>';
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'order-' + order.reference + '.html';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+  protected manageOrder(): void {
+    const item = this.manageableItems()[0];
+    if (item) this.edit(item);
+  }
+  protected changeEditingItem(event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLSelectElement)) return;
+    const item = this.manageableItems().find((item) => item.id === target.value);
+    if (item) this.edit(item);
+  }
+  protected closeEditor(): void {
+    if (!this.busy()) {
+      this.editingId.set(null);
+      this.orderEditing.set(false);
+    }
+  }
+  protected customerInitials(name: string): string {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('');
+  }
   protected changePage(event: PaginationChange): void {
     if (this.busy()) return;
     void this.router.navigate(['/admin/orders'], {
@@ -207,6 +377,7 @@ export class Orders {
   }
   protected edit(item: OrderRequestItem): void {
     if (this.busy() || item.status === 'completed' || item.status === 'cancelled') return;
+    this.orderEditing.set(false);
     this.statusControl.setValue(item.status);
     this.noteControl.reset();
     this.editingId.set(item.id);
@@ -215,12 +386,19 @@ export class Orders {
     const item = this.editing();
     const status =
       item &&
-      allowedRequestStatuses(item.status).find((value) => value === this.statusControl.value);
+      (this.orderEditing() ? this.orderStatuses() : allowedRequestStatuses(item.status)).find(
+        (value) => value === this.statusControl.value,
+      );
     if (!item || !status || this.busy()) return;
     this.noteControl.markAsTouched();
     if (this.noteControl.invalid) return;
     const note = this.noteControl.value.trim();
-    if (status === item.status && !note) {
+    if (
+      (this.orderEditing() ? this.manageableItems() : [item]).every(
+        (target) => target.status === status,
+      ) &&
+      !note
+    ) {
       this.notifications.warn('ORDERS.NO_CHANGE');
       return;
     }
@@ -228,11 +406,16 @@ export class Orders {
     this.statusControl.disable();
     this.noteControl.disable();
     try {
-      await this.service.update(item.id, item.status, status, note);
+      const items = this.orderEditing() ? this.manageableItems() : [item];
+      for (const target of items) {
+        if (target.status !== status || note)
+          await this.service.update(target.id, target.status, status, note);
+      }
       this.editingId.set(null);
       this.data.reload();
       this.notifications.success('ORDERS.UPDATED');
     } catch {
+      this.data.reload();
       this.notifications.error('ORDERS.UPDATE_ERROR');
     } finally {
       this.statusControl.enable();
