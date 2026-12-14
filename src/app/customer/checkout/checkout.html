@@ -7,7 +7,11 @@
         ><i aria-hidden="true" class="pi pi-arrow-left rtl:rotate-180"></i
         >{{ 'CHECKOUT.BACK' | translate }}</a
       >
-      <a routerLink="/" [attr.aria-label]="'COMMON.BRAND_NAME' | translate" class="inline-flex min-h-11 items-center">
+      <a
+        routerLink="/"
+        [attr.aria-label]="'COMMON.BRAND_NAME' | translate"
+        class="inline-flex min-h-11 items-center"
+      >
         <img src="brand/tawakkul-logo.svg" alt="" class="h-10 w-auto sm:h-11" />
       </a>
       <span class="text-xs text-[#636369]"
@@ -78,7 +82,10 @@
             {{ 'CHECKOUT.REQUEST_HELP' | translate }}
           </p>
           @if (error()) {
-            <p role="alert" class="mb-4 border border-[#801e3e] p-4 text-[0.8125rem] text-[#801e3e]">
+            <p
+              role="alert"
+              class="mb-4 border border-[#801e3e] p-4 text-[0.8125rem] text-[#801e3e]"
+            >
               {{ error() | translate }}
             </p>
           }
@@ -133,8 +140,111 @@
               @if (step() === item.number) {
                 @switch (item.number) {
                   @case (1) {
+                    @if (profile.isLoading() || savedContact.isLoading()) {
+                      <p role="status" class="mb-4 text-xs text-[#636369]">
+                        {{ 'CHECKOUT.PROFILE_LOADING' | translate }}
+                      </p>
+                    } @else if (profile.error() || savedContact.error()) {
+                      <p role="alert" class="mb-4 text-xs text-[#801e3e]">
+                        {{ 'CHECKOUT.PROFILE_ERROR' | translate }}
+                        <button
+                          type="button"
+                          (click)="profile.reload(); savedContact.reload()"
+                          class="min-h-10 underline"
+                        >
+                          {{ 'KIDS.RETRY' | translate }}
+                        </button>
+                      </p>
+                    }
                     <form [formGroup]="contact" (ngSubmit)="next()">
-                      <app-form-fields #activeFields [fields]="contactFields" /><button
+                      <app-form-fields #activeFields [fields]="contactFields">
+                        <div class="min-w-0">
+                          <span
+                            aria-hidden="true"
+                            class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase"
+                            >{{ 'CHECKOUT.PHONE' | translate }}</span
+                          >
+                          <div class="flex min-w-0 items-start" dir="ltr">
+                            <p-select
+                              inputId="checkout-phone-country"
+                              formControlName="phoneCountry"
+                              [options]="phoneCountryOptions()"
+                              optionLabel="name"
+                              optionValue="isoCode"
+                              [filter]="true"
+                              filterBy="name,isoCode,dialCode"
+                              [loading]="phoneCountries.isLoading()"
+                              [readonly]="
+                                phoneCountries.isLoading() ||
+                                !!phoneCountries.error() ||
+                                submitting()
+                              "
+                              [placeholder]="'AUTH.COUNTRY.SELECT' | translate"
+                              [ariaLabel]="'AUTH.COUNTRY.LABEL' | translate"
+                              [ariaFilterLabel]="'AUTH.COUNTRY.SEARCH' | translate"
+                              [filterPlaceholder]="'AUTH.COUNTRY.SEARCH' | translate"
+                              [emptyMessage]="'AUTH.COUNTRY.EMPTY' | translate"
+                              [emptyFilterMessage]="'AUTH.COUNTRY.NO_MATCH' | translate"
+                              appendTo="body"
+                              styleClass="w-28! min-h-12! shrink-0! rounded-none! border-[#c9c5c7]! bg-white! text-[0.8125rem]! shadow-none! focus-within:border-[#801e3e]!"
+                              panelStyleClass="w-80! min-w-0! max-w-[calc(100vw-2rem)]!"
+                              [pt]="{
+                                label: { class: 'px-2! py-3!' },
+                                dropdown: { class: 'w-6!' },
+                                option: { class: 'min-h-11! whitespace-normal!' },
+                              }"
+                            >
+                              <ng-template #selectedItem let-country>
+                                <span class="flex items-center gap-1.5"
+                                  ><img
+                                    [src]="country.flagUrl"
+                                    alt=""
+                                    class="h-3.5 w-5 shrink-0 object-contain"
+                                  /><span>{{ country.dialCode }}</span></span
+                                >
+                              </ng-template>
+                              <ng-template #item let-country>
+                                <span class="flex min-w-0 items-center gap-3"
+                                  ><img
+                                    [src]="country.flagUrl"
+                                    alt=""
+                                    loading="lazy"
+                                    class="h-4 w-6 shrink-0 object-contain"
+                                  /><span class="min-w-0 flex-1">{{ country.name }}</span
+                                  ><span class="shrink-0 text-xs">{{
+                                    country.dialCode
+                                  }}</span></span
+                                >
+                              </ng-template>
+                            </p-select>
+                            <app-form-fields
+                              #phoneFieldsView
+                              [fields]="phoneFields"
+                              [columns]="1"
+                              class="min-w-0 flex-1"
+                            />
+                          </div>
+                          @if (phoneCountries.isLoading()) {
+                            <p role="status" class="mt-2 text-xs text-[#636369]">
+                              {{ 'AUTH.COUNTRY.LOADING' | translate }}
+                            </p>
+                          } @else if (phoneCountries.error() || !phoneCountryOptions().length) {
+                            <p role="alert" class="mt-2 text-xs text-[#801e3e]">
+                              {{ 'AUTH.COUNTRY.ERROR' | translate }}
+                              <button
+                                type="button"
+                                (click)="phoneCountries.reload()"
+                                class="min-h-10 underline"
+                              >
+                                {{ 'KIDS.RETRY' | translate }}
+                              </button>
+                            </p>
+                          }
+                          <p class="mt-2 text-xs leading-5 text-[#636369]">
+                            {{ 'CHECKOUT.PHONE_COUNTRY_HELP' | translate }}
+                          </p>
+                        </div> </app-form-fields
+                      ><button
                         type="submit"
                         class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase"
                       >
@@ -178,7 +288,10 @@
                         {{ 'CHECKOUT.DELIVERY_LOADING' | translate }}
                       </p>
                     } @else if (checkout.options.error() || !checkout.method()) {
-                      <div role="alert" class="border border-[#e4e1e2] p-4 text-[0.8125rem] text-[#801e3e]">
+                      <div
+                        role="alert"
+                        class="border border-[#e4e1e2] p-4 text-[0.8125rem] text-[#801e3e]"
+                      >
                         <p>{{ 'CHECKOUT.DELIVERY_UNAVAILABLE' | translate }}</p>
                         <button
                           type="button"
@@ -297,7 +410,9 @@
                         <p class="mt-1 wrap-anywhere text-[#636369]">
                           {{ contact.controls.email.value }}
                         </p>
-                        <p class="mt-1 text-[#636369]">{{ contact.controls.phone.value }}</p>
+                        <p dir="ltr" class="mt-1 text-start text-[#636369]">
+                          {{ internationalPhone() }}
+                        </p>
                       </div>
                       <div>
                         <h3 class="mb-2 text-[11px] font-semibold tracking-wider uppercase">

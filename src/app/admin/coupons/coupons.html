@@ -1,0 +1,153 @@
+<section aria-labelledby="coupons-title" class="min-w-0">
+  <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 id="coupons-title" class="text-2xl font-semibold">
+        {{ 'ADMIN.COUPONS.TITLE' | translate }}
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-[#777583]">
+        {{ 'ADMIN.COUPONS.INTRO' | translate }}
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="open(null)"
+      [disabled]="busy() || !content.hasValue() || content.isLoading()"
+      class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#811a3d] px-4 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ADMIN.COUPONS.ADD' | translate }}
+    </button>
+  </header>
+  <div class="mb-5 max-w-md">
+    <app-form-fields [fields]="searchFields" [columns]="1" size="sm" />
+  </div>
+  @if (content.isLoading()) {
+    <p role="status" class="mb-4 text-sm text-[#777583]">
+      {{ 'ADMIN.COUPONS.LOADING' | translate }}
+    </p>
+  }
+  @if (content.error()) {
+    <div role="alert" class="rounded-lg border border-[#e4e3e7] bg-white p-5 text-sm text-red-800">
+      <p>{{ 'ADMIN.COUPONS.' + message(content.error()) | translate }}</p>
+      <button type="button" (click)="content.reload()" class="mt-2 min-h-11 underline">
+        {{ 'KIDS.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (content.hasValue()) {
+    <div class="overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
+      <p-table [value]="rows()" [scrollable]="true" size="small">
+        <ng-template #header>
+          <tr>
+            @for (
+              key of ['CODE', 'PERCENTAGE', 'MINIMUM', 'STARTS', 'ENDS', 'STATUS', 'ACTIONS'];
+              track key
+            ) {
+              <th scope="col" class="min-w-32">{{ 'ADMIN.COUPONS.' + key | translate }}</th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template #body let-coupon>
+          <tr>
+            <td class="font-mono font-semibold">{{ coupon.code }}</td>
+            <td>{{ percentage(coupon.percentage) }}</td>
+            <td>{{ money(coupon.minimum, coupon.currency) }}</td>
+            <td>{{ date(coupon.startsAt) }}</td>
+            <td>
+              {{ coupon.endsAt ? date(coupon.endsAt) : ('ADMIN.COUPONS.NO_EXPIRY' | translate) }}
+            </td>
+            <td>
+              <span
+                class="inline-block rounded-full bg-[#f6edf0] px-3 py-1 text-xs text-[#811a3d]"
+                >{{ 'ADMIN.COUPONS.' + status(coupon) | translate }}</span
+              >
+            </td>
+            <td>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  (click)="open(coupon)"
+                  [disabled]="busy() || content.isLoading()"
+                  [attr.aria-label]="('ADMIN.COUPONS.EDIT' | translate) + ' ' + coupon.code"
+                  class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+                >
+                  {{ 'ADMIN.COUPONS.EDIT' | translate }}
+                </button>
+                <button
+                  type="button"
+                  (click)="toggle(coupon)"
+                  [disabled]="busy() || content.isLoading()"
+                  [attr.aria-label]="
+                    ('ADMIN.COUPONS.' + (coupon.active ? 'STOP' : 'ENABLE') | translate) +
+                    ' ' +
+                    coupon.code
+                  "
+                  class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+                >
+                  {{ 'ADMIN.COUPONS.' + (coupon.active ? 'STOP' : 'ENABLE') | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage
+          ><tr>
+            <td colspan="7" class="p-6! text-center text-sm text-[#777583]">
+              {{ 'ADMIN.COUPONS.EMPTY' | translate }}
+            </td>
+          </tr></ng-template
+        >
+      </p-table>
+      <app-pagination
+        [page]="query().page"
+        [pageSize]="query().size"
+        [totalItems]="total()"
+        [loading]="content.isLoading() || busy()"
+        (pageChange)="pageChanged($event)"
+      />
+    </div>
+  }
+</section>
+<p-dialog
+  [visible]="dialog()"
+  (visibleChange)="close()"
+  (onHide)="restoreFocus()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!busy()"
+  [closeOnEscape]="!busy()"
+  [dismissableMask]="false"
+  appendTo="body"
+  [header]="'ADMIN.COUPONS.' + (editing() ? 'EDIT' : 'ADD') | translate"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  styleClass="w-[calc(100vw-2rem)]! max-w-xl! max-h-[90dvh]!"
+>
+  <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="busy()">
+    <p class="mb-5 text-xs leading-6 text-[#777583]">
+      {{ 'ADMIN.COUPONS.SCHEDULE_HELP' | translate }}
+    </p>
+    <app-form-fields #editorFormFields [fields]="editorFields()" size="sm" />
+    @if (error()) {
+      <p role="alert" class="mt-4 text-sm text-red-800">
+        {{ 'ADMIN.COUPONS.' + error() | translate }}
+      </p>
+    }
+    <div class="mt-6 flex justify-end gap-2 border-t border-[#e4e3e7] pt-4">
+      <button
+        type="button"
+        (click)="close()"
+        [disabled]="busy()"
+        class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      >
+        {{ 'ADMIN.CATALOG.CANCEL' | translate }}
+      </button>
+      <button
+        type="submit"
+        [disabled]="busy()"
+        class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      >
+        {{ 'ADMIN.COUPONS.' + (busy() ? 'SAVING' : 'SAVE') | translate }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

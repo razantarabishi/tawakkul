@@ -68,6 +68,24 @@ export class CheckoutState {
   readonly methodId = signal('');
   readonly coupon = signal('');
   readonly applying = signal(false);
+  readonly codeError = signal('');
+  async savedContact(signal: AbortSignal): Promise<CheckoutContact | null> {
+    const data = await this.request('get_saved_checkout_contact', {}, signal);
+    if (data === null) return null;
+    const value = record(data);
+    return {
+      name: text(value['name']),
+      email: text(value['email']),
+      phone: text(value['phone']),
+      address: text(value['address']),
+      apartment: text(value['apartment']),
+      city: text(value['city']),
+      region: text(value['region']),
+      postal: text(value['postal']),
+      country: text(value['country']),
+      notes: '',
+    };
+  }
   readonly method = computed<CheckoutMethod | undefined>(() => {
     const methods = this.options.hasValue() ? this.options.value().methods : [];
     return methods.find((method) => method.id === this.methodId()) ?? methods[0];
@@ -118,7 +136,12 @@ export class CheckoutState {
   );
   async applyCode(code: string): Promise<void> {
     const method = this.method();
-    if (!method || this.applying() || this.bag.pending()) return;
+    if (this.applying() || this.bag.pending()) return;
+    this.codeError.set('');
+    if (!method) {
+      this.codeError.set('CHECKOUT.UNAVAILABLE');
+      return;
+    }
     this.applying.set(true);
     const key = this.bag.requestKey();
     try {
@@ -129,12 +152,13 @@ export class CheckoutState {
           p_code: code.trim().toUpperCase(),
         }),
       );
-      if (key !== this.bag.requestKey()) return;
+      if (key !== this.bag.requestKey() || method.id !== this.method()?.id) return;
       this.coupon.set(result.code);
       this.notifications.success(
         code.trim() ? 'CHECKOUT.COUPON_APPLIED' : 'CHECKOUT.COUPON_REMOVED',
       );
     } catch (error) {
+      this.codeError.set(this.errorKey(error));
       this.notifications.error(this.errorKey(error));
     } finally {
       this.applying.set(false);

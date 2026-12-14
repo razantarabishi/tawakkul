@@ -65,15 +65,29 @@
       </button>
     </div>
   }
-  <form (ngSubmit)="apply()" class="mt-6 flex items-end gap-0">
-    <app-form-fields [fields]="fields" [columns]="1" class="flex-1" /><button
+  <form
+    [formGroup]="form"
+    (ngSubmit)="apply()"
+    class="mt-6 flex items-end gap-0"
+    [attr.aria-busy]="checkout.applying()"
+  >
+    <app-form-fields [fields]="fields" [columns]="1" class="min-w-0 flex-1" /><button
       type="submit"
       [disabled]="checkout.applying() || bag.pending() || !checkout.method()"
       class="min-h-12 bg-[#0e0e0f] px-5 text-[11px] font-semibold tracking-wider text-white uppercase disabled:opacity-40"
     >
-      {{ 'CHECKOUT.APPLY' | translate }}
+      {{ (checkout.applying() ? 'CHECKOUT.APPLYING' : 'CHECKOUT.APPLY') | translate }}
     </button>
   </form>
+  @if (checkout.codeError()) {
+    <p role="alert" class="mt-2 text-xs leading-5 text-[#801e3e]">
+      {{ checkout.codeError() | translate }}
+    </p>
+  } @else if (checkout.coupon()) {
+    <p role="status" class="mt-2 text-xs leading-5 text-[#636369]">
+      {{ 'CHECKOUT.COUPON_APPLIED' | translate }}
+    </p>
+  }
   @if (checkout.coupon()) {
     <button
       type="button"

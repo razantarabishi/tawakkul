@@ -12,6 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Select } from 'primeng/select';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth';
@@ -24,10 +26,19 @@ import { CartState } from '../cart/cart-state';
 import { OrderSummary } from '../cart/order-summary/order-summary';
 import { CheckoutQuote, CheckoutState } from './checkout-state';
 import { BagItems } from '../cart/bag-items/bag-items';
+import { ProfileService } from '../account/profile.service';
 const required = [Validators.required, Validators.pattern(/.*\S.*/)];
 @Component({
   selector: 'app-checkout',
-  imports: [RouterLink, TranslatePipe, ReactiveFormsModule, FormFields, OrderSummary, BagItems],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    ReactiveFormsModule,
+    FormFields,
+    OrderSummary,
+    BagItems,
+    Select,
+  ],
   templateUrl: './checkout.html',
   providers: [CountriesService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +51,32 @@ export class Checkout {
   private readonly notifications = inject(NotificationService);
   private readonly countriesService = inject(CountriesService);
   private readonly language = inject(LanguageService);
+  private readonly profileService = inject(ProfileService);
+  private readonly userId = computed(() => this.auth.user()?.id);
+  protected readonly profile = resource({
+    params: () => this.userId(),
+    loader: ({ params, abortSignal }) => this.profileService.load(params, abortSignal),
+  });
+  protected readonly savedContact = resource({
+    params: () => this.userId(),
+    loader: async ({ params, abortSignal }) => ({
+      owner: params,
+      contact: await this.checkout.savedContact(abortSignal),
+    }),
+  });
+  protected readonly phoneCountries = resource({
+    loader: ({ abortSignal }) => this.countriesService.phoneCountries(abortSignal),
+  });
+  protected readonly phoneCountryOptions = computed(() => {
+    const locale = this.language.language();
+    const names = new Intl.DisplayNames([locale], { type: 'region' });
+    return (this.phoneCountries.hasValue() ? this.phoneCountries.value() : [])
+      .map((country) => ({
+        ...country,
+        name: locale === 'en' ? country.name : (names.of(country.isoCode) ?? country.name),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, locale));
+  });
   protected readonly countries = resource({
     loader: ({ abortSignal }) => this.countriesService.activeCountries(abortSignal),
   });
@@ -55,6 +92,7 @@ export class Checkout {
   });
   private readonly document = inject(DOCUMENT);
   private readonly activeFields = viewChild<FormFields>('activeFields');
+  private readonly phoneFieldsView = viewChild<FormFields>('phoneFieldsView');
   protected readonly step = signal(1);
   protected readonly completed = signal(0);
   protected readonly submitting = signal(false);
@@ -68,14 +106,18 @@ export class Checkout {
   protected readonly contact = this.fb.group({
     name: ['', [...required, Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    phone: [
-      '',
-      [
-        Validators.required,
-        Validators.pattern(/^\+?[0-9][0-9 ()-]{5,38}$/),
-        Validators.maxLength(40),
-      ],
-    ],
+    phoneCountry: [''],
+    phone: ['', [Validators.required, Validators.maxLength(40)]],
+  });
+  private readonly contactValue = toSignal(this.contact.valueChanges, {
+    initialValue: this.contact.getRawValue(),
+  });
+  protected readonly internationalPhone = computed(() => {
+    const values = this.contactValue();
+    const phone = (values.phone ?? '').trim();
+    if (phone.startsWith('+')) return '+' + phone.replace(/\D/g, '');
+    const country = this.phoneCountryOptions().find((item) => item.isoCode === values.phoneCountry);
+    return (country?.dialCode ?? '') + phone.replace(/\D/g, '');
   });
   protected readonly address = this.fb.group({
     address: ['', [...required, Validators.maxLength(200)]],
@@ -108,6 +150,8 @@ export class Checkout {
       maxLength: 254,
       hintKey: 'CHECKOUT.EMAIL_HINT',
     },
+  ];
+  protected readonly phoneFields: readonly FormField[] = [
     {
       kind: 'input',
       id: 'checkout-phone',
@@ -115,9 +159,11 @@ export class Checkout {
       placeholderKey: 'CHECKOUT.PHONE_PLACEHOLDER',
       control: this.contact.controls.phone,
       type: 'tel',
-      autocomplete: 'tel',
+      autocomplete: 'tel-national',
       maxLength: 40,
-      hintKey: 'CHECKOUT.PHONE_HINT',
+      hideLabel: true,
+      direction: 'ltr',
+      errorKey: 'CHECKOUT.PHONE_INVALID',
     },
   ];
   protected readonly addressFields = computed<readonly FormField[]>(() => [
@@ -202,6 +248,30 @@ export class Checkout {
     { number: 5, title: 'CHECKOUT.REVIEW' },
   ];
   constructor() {
+    this.contact.controls.phone.addValidators((control) => {
+      const value: unknown = control.value;
+      if (typeof value !== 'string' || !value.trim()) return { required: true };
+      if (!/^\+?[0-9][0-9 ()-]*$/.test(value.trim())) return { phone: true };
+      const country = untracked(() =>
+        this.phoneCountryOptions().find(
+          (item) => item.isoCode === this.contact.controls.phoneCountry.value,
+        ),
+      );
+      const number = value.trim().startsWith('+')
+        ? '+' + value.replace(/\D/g, '')
+        : (country?.dialCode ?? '') + value.replace(/\D/g, '');
+      return !/^\+[1-9][0-9]{6,14}$/.test(number) ||
+        (!!country && value.trim().startsWith('+') && !number.startsWith(country.dialCode))
+        ? { phone: true }
+        : null;
+    });
+    this.contact.controls.phoneCountry.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.contact.controls.phone.updateValueAndValidity();
+    });
+    effect(() => {
+      this.phoneCountryOptions();
+      untracked(() => this.contact.controls.phone.updateValueAndValidity());
+    });
     let owner = this.auth.user()?.id ?? null;
     effect(() => {
       const next = this.auth.user()?.id ?? null;
@@ -216,6 +286,55 @@ export class Checkout {
           this.error.set('');
         });
       }
+    });
+    effect(() => {
+      const user = this.auth.user();
+      const profile = this.profile.hasValue() ? this.profile.value() : null;
+      const profileReady = !this.profile.isLoading();
+      const savedValue = this.savedContact.hasValue() ? this.savedContact.value() : null;
+      const saved = savedValue?.owner === user?.id ? savedValue?.contact : null;
+      const countries = this.phoneCountryOptions();
+      if (!user || this.submitting() || this.confirmation()) return;
+      untracked(() => {
+        if (!this.contact.controls.email.dirty && !this.contact.controls.email.value)
+          this.contact.controls.email.setValue(user.email ?? '');
+        if (profile && profile.id !== user.id) return;
+        if (profileReady && !this.contact.controls.name.dirty && !this.contact.controls.name.value)
+          this.contact.controls.name.setValue(
+            [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || saved?.name || '',
+          );
+        const savedPhone = profile?.phone || saved?.phone;
+        if (
+          !this.contact.controls.phone.dirty &&
+          !this.contact.controls.phoneCountry.dirty &&
+          savedPhone
+        ) {
+          const number = savedPhone.replace(/[ ()-]/g, '');
+          const matches = countries.filter((country) => number.startsWith(country.dialCode));
+          const longest = Math.max(0, ...matches.map((country) => country.dialCode.length));
+          const best = matches.filter((country) => country.dialCode.length === longest);
+          // Shared calling codes do not identify a country. Keep the saved
+          // international number intact rather than guessing the flag.
+          this.contact.patchValue(
+            best.length === 1
+              ? { phoneCountry: best[0].isoCode, phone: number.slice(longest) }
+              : { phoneCountry: '', phone: number },
+          );
+        }
+        if (saved) {
+          for (const key of [
+            'address',
+            'apartment',
+            'city',
+            'region',
+            'postal',
+            'country',
+          ] as const) {
+            const control = this.address.controls[key];
+            if (!control.dirty && !control.value) control.setValue(saved[key]);
+          }
+        }
+      });
     });
   }
   @HostListener('window:beforeunload', ['$event'])
@@ -275,6 +394,8 @@ export class Checkout {
     form?.markAllAsTouched();
     if (form?.invalid) {
       this.activeFields()?.focusInvalid();
+      if (current === 1 && this.contact.controls.phone.invalid)
+        this.phoneFieldsView()?.focusInvalid();
       this.notifications.warn('CHECKOUT.REQUIRED');
       return;
     }
@@ -318,7 +439,9 @@ export class Checkout {
     this.address.disable();
     try {
       const result = await this.checkout.submit({
-        ...this.contact.getRawValue(),
+        name: this.contact.controls.name.value,
+        email: this.contact.controls.email.value,
+        phone: this.internationalPhone(),
         ...this.address.getRawValue(),
       });
       if ((this.auth.user()?.id ?? null) !== owner || this.bag.requestKey() !== revision) return;

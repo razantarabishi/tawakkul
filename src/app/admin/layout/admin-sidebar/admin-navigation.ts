@@ -24,6 +24,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     counter: 'customSizing',
   },
   { key: 'INVENTORY', icon: 'pi-box', route: '/admin/inventory' },
+  { key: 'COUPONS', icon: 'pi-ticket', route: '/admin/coupons' },
   {
     key: 'STOREFRONT_CONTENT',
     icon: 'pi-desktop',
@@ -63,6 +64,7 @@ export const ADMIN_NAVIGATION_SECTIONS = [
         'CATEGORIES_COLLECTIONS',
         'CUSTOM_SIZING',
         'INVENTORY',
+        'COUPONS',
       ].includes(item.key),
     ),
   },
