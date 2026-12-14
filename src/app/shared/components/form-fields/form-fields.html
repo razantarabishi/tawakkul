@@ -47,7 +47,7 @@
       class="block min-h-28 w-full min-w-0 resize-y border border-[#c9c5c7] bg-white px-3 py-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"></textarea>
     }
     @case ('select') {
-    <p-select [inputId]="field.id" [formControl]="field.control" [options]="field.translatedOptions" optionLabel="label"
+    <p-select #select [inputId]="field.id" [formControl]="field.control" [options]="field.translatedOptions" optionLabel="label"
       optionValue="value" optionDisabled="disabled"
       [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : undefined"
       [filter]="field.filter ?? false" [loading]="field.loading ?? false"
@@ -72,7 +72,39 @@
                 class:
                   'min-h-11! whitespace-normal! wrap-anywhere aria-selected:bg-[#f6edf0]! aria-selected:text-[#801e3e]!',
               },
-            }" />
+            }">
+      <ng-template #item let-option>
+        <span class="flex min-w-0 items-center gap-2">
+          @if (option.swatch) {
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 shrink-0 border border-[#c9c5c7]">
+            <rect width="16" height="16" [attr.fill]="option.swatch" />
+          </svg>
+          }
+          <span class="min-w-0 wrap-anywhere">{{ option.label }}</span>
+        </span>
+      </ng-template>
+      <ng-template #selectedItem let-option>
+        <span class="flex min-w-0 items-center gap-2">
+          @if (option.swatch) {
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 shrink-0 border border-[#c9c5c7]">
+            <rect width="16" height="16" [attr.fill]="option.swatch" />
+          </svg>
+          }
+          <span class="min-w-0 wrap-anywhere">{{ option.label }}</span>
+        </span>
+      </ng-template>
+      @if (field.actionLabelKey) {
+      <ng-template #footer>
+        <div class="border-t border-[#e4e3e7] p-1">
+          <button type="button" (click)="select.hide(true); selectAction.emit(field.id)"
+            [disabled]="field.control.disabled || field.readOnly || field.loading"
+            class="flex min-h-11 w-full items-center gap-2 rounded px-3 text-start text-sm font-medium text-[#811a3d] hover:bg-[#f6edf0] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50">
+            <i class="pi pi-plus" aria-hidden="true"></i>{{ field.actionLabelKey | translate }}
+          </button>
+        </div>
+      </ng-template>
+      }
+    </p-select>
     }
     @case ('number') {
     <input type="number" [id]="field.id" [formControl]="field.control" [attr.min]="field.min ?? null"

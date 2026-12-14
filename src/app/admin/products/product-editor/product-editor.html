@@ -153,7 +153,13 @@
                 >{{ 'ADMIN.PRODUCT_EDITOR.ADD_VARIANT' | translate }}
               </button>
             </div>
-            <p-table [value]="variants.controls" [scrollable]="true" size="small">
+            <p-table [value]="variants.controls" [scrollable]="true" size="small"
+              [pt]="{
+                tableContainer: { class: 'overflow-visible! lg:overflow-auto!' },
+                table: { class: 'block! w-full! lg:table!' },
+                thead: { class: 'hidden! lg:table-header-group!' },
+                tbody: { class: 'grid! gap-4! px-4! pb-4! lg:table-row-group! lg:p-0!' },
+              }">
               <ng-template #header
                 ><tr>
                   @for (
@@ -167,55 +173,62 @@
                 </tr></ng-template
               >
               <ng-template #body let-variant let-index="rowIndex"
-                ><tr>
-                  <td class="min-w-40">
+                ><tr class="grid grid-cols-1 gap-4 rounded-lg border border-[#e4e3e7] p-4 sm:grid-cols-2 lg:table-row lg:rounded-none lg:border-0 lg:p-0">
+                  <td class="block min-w-0! border-0! p-0! sm:col-span-2 lg:table-cell lg:min-w-40! lg:p-2!">
+                    <span aria-hidden="true" class="mb-2 block text-xs font-semibold tracking-wider uppercase lg:hidden">{{ 'ADMIN.PRODUCT_EDITOR.SKU' | translate }}</span>
                     <app-form-fields
                       [fields]="variantFields(variant, 'sku')"
                       [columns]="1"
                       size="sm"
                     />
                   </td>
-                  <td class="min-w-28">
+                  <td class="block min-w-0! border-0! p-0! lg:table-cell lg:min-w-44! lg:p-2!">
+                    <span aria-hidden="true" class="mb-2 block text-xs font-semibold tracking-wider uppercase lg:hidden">{{ 'ADMIN.PRODUCT_EDITOR.COLOR' | translate }}</span>
                     <app-form-fields
                       [fields]="variantFields(variant, 'color')"
+                      (selectAction)="openColor(variant)"
                       [columns]="1"
                       size="sm"
                     />
                   </td>
-                  <td class="min-w-28">
+                  <td class="block min-w-0! border-0! p-0! lg:table-cell lg:min-w-36! lg:p-2!">
+                    <span aria-hidden="true" class="mb-2 block text-xs font-semibold tracking-wider uppercase lg:hidden">{{ 'ADMIN.PRODUCT_EDITOR.SIZE' | translate }}</span>
                     <app-form-fields
                       [fields]="variantFields(variant, 'size')"
                       [columns]="1"
                       size="sm"
                     />
                   </td>
-                  <td class="min-w-28">
+                  <td class="block min-w-0! border-0! p-0! sm:col-span-2 lg:table-cell lg:min-w-32! lg:p-2!">
+                    <span aria-hidden="true" class="mb-2 block text-xs font-semibold tracking-wider uppercase lg:hidden">{{ 'ADMIN.PRODUCT_EDITOR.PRICE' | translate }}</span>
                     <app-form-fields
                       [fields]="variantFields(variant, 'price')"
                       [columns]="1"
                       size="sm"
                     />
                   </td>
-                  <td class="min-w-28">
+                  <td class="flex min-w-0! items-center justify-between gap-3 border-0! p-0! lg:table-cell lg:min-w-28! lg:p-2!">
+                    <span aria-hidden="true" class="text-sm lg:hidden">{{ 'ADMIN.PRODUCT_EDITOR.IN_STOCK' | translate }}</span>
                     <app-form-fields
                       [fields]="variantFields(variant, 'inStock')"
                       [columns]="1"
                       size="sm"
                     />
                   </td>
-                  <td class="min-w-28">
+                  <td class="flex min-w-0! items-center justify-between gap-3 border-0! p-0! lg:table-cell lg:min-w-28! lg:p-2!">
+                    <span aria-hidden="true" class="text-sm lg:hidden">{{ 'ADMIN.PRODUCT_EDITOR.ENABLED' | translate }}</span>
                     <app-form-fields
                       [fields]="variantFields(variant, 'enabled')"
                       [columns]="1"
                       size="sm"
                     />
                   </td>
-                  <td>
+                  <td class="block min-w-0! border-0! p-0! sm:col-span-2 lg:table-cell lg:p-2!">
                     <button
                       type="button"
                       (click)="removeVariant(index)"
                       [disabled]="saving() || variants.length <= 1"
-                      class="min-h-11 px-3 text-xs text-red-800 disabled:opacity-40"
+                      class="min-h-11 w-full rounded-md border border-[#e4e3e7] px-3 text-xs text-red-800 disabled:opacity-40 lg:w-auto lg:border-0"
                     >
                       {{ 'ADMIN.PRODUCT_EDITOR.REMOVE' | translate }}
                     </button>
@@ -300,3 +313,48 @@
     </form>
   }
 </section>
+<p-dialog
+  [visible]="colorDialog()"
+  (visibleChange)="closeColor()"
+  (onHide)="restoreColorFocus()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!savingColor()"
+  [closeOnEscape]="!savingColor()"
+  [dismissableMask]="false"
+  appendTo="body"
+  [header]="'ADMIN.PRODUCT_EDITOR.ADD_COLOR' | translate"
+  [closeAriaLabel]="'ADMIN.CATALOG.CLOSE' | translate"
+  styleClass="w-[calc(100vw-2rem)]! max-w-md! max-h-[90dvh]!"
+>
+  <form [formGroup]="colorForm" (ngSubmit)="saveColor()" [attr.aria-busy]="savingColor()">
+    <app-form-fields [fields]="colorFields" [columns]="1" size="sm" />
+    <div class="mt-5">
+      <p id="new-color-picker-label" class="mb-2 text-xs font-semibold tracking-wider uppercase">
+        {{ 'ADMIN.PRODUCT_EDITOR.COLOR_PICKER' | translate }}
+      </p>
+      <p-colorpicker [formControl]="pickerColor" [inline]="true" format="hex"
+        role="group" aria-labelledby="new-color-picker-label" />
+      <p class="mt-2 text-xs leading-5 text-[#777583]">
+        {{ 'ADMIN.PRODUCT_EDITOR.COLOR_HELP' | translate }}
+      </p>
+    </div>
+    @if (colorError()) {
+      <p role="alert" class="mt-4 text-sm text-red-800">
+        {{ 'ADMIN.PRODUCT_EDITOR.' + colorError() | translate }}
+      </p>
+    }
+    <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-[#e4e3e7] pt-4">
+      <button type="button" (click)="closeColor()" [disabled]="savingColor()"
+        class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50">
+        {{ 'ADMIN.CATALOG.CANCEL' | translate }}
+      </button>
+      <button type="submit" [disabled]="savingColor()"
+        class="min-h-11 rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-50">
+        {{ 'ADMIN.PRODUCT_EDITOR.' + (savingColor() ? 'SAVING' : 'SAVE_COLOR') | translate }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

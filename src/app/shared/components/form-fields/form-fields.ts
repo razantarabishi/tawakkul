@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  output,
 } from '@angular/core';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -28,6 +29,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormFields {
+  readonly selectAction = output<string>();
   readonly fields = input.required<readonly FormField[]>();
   readonly columns = input<1 | 2>(2);
   readonly size = input<FormFieldSize>('md');
