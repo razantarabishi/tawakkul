@@ -6,6 +6,7 @@ import {
   AdminProduct,
   ProductInput,
   parseOptions,
+  parseColorOptions,
   parseProduct,
   parseProducts,
 } from './product.model';
@@ -22,7 +23,11 @@ export class ProductsService {
   private readonly media = inject(AdminMedia);
 
   async options(signal: AbortSignal) {
-    return parseOptions(await this.request('get_admin_product_options', {}, signal));
+    const [options, colors] = await Promise.all([
+      this.request('get_admin_product_options', {}, signal),
+      this.request('manage_catalog_options', { p_kind: 'colors', p_option: null }, signal),
+    ]);
+    return { ...parseOptions(options), colors: parseColorOptions(colors) };
   }
   async list(search: string, status: string, page: number, size: number, signal: AbortSignal) {
     return parseProducts(
@@ -36,6 +41,15 @@ export class ProductsService {
   async detail(id: string, signal: AbortSignal): Promise<AdminProduct | null> {
     const value = await this.request('get_admin_product', { p_id: id }, signal);
     return value === null ? null : parseProduct(value);
+  }
+  async addColor(id: string, name: string, hexCode: string) {
+    const colors = parseColorOptions(await this.request('manage_catalog_options', {
+      p_kind: 'colors',
+      p_option: { id, name: name.trim(), hex_code: hexCode, is_active: true },
+    }));
+    const color = colors.find((option) => option.id === id);
+    if (!color) throw new ProductError('SAVE_ERROR');
+    return color;
   }
   async save(
     id: string,
@@ -67,7 +81,8 @@ export class ProductsService {
     const query = this.client.rpc(name, args);
     const { data, error } = await (signal ? query.abortSignal(signal) : query);
     if (error) {
-      if (error.code === '23505') throw new ProductError('DUPLICATE');
+      if (error.code === '23505' || error.message.includes('Option name already exists'))
+        throw new ProductError('DUPLICATE');
       if (error.code === '40001') throw new ProductError('CONFLICT');
       if (error.code === '42501') throw new ProductError('ACCESS_ERROR');
       if (error.message.includes('PRODUCT_PUBLISH_REQUIREMENTS'))

@@ -40,6 +40,7 @@ export interface TextareaField extends FieldBase {
 }
 
 export interface SelectFieldOption {
+  readonly swatch?: string | null;
   readonly value: string;
   /** A translation key, or already-localized text supplied by a data service. */
   readonly label: string;
@@ -48,6 +49,7 @@ export interface SelectFieldOption {
 }
 
 export interface SelectField extends FieldBase {
+  readonly actionLabelKey?: string;
   readonly readOnly?: boolean;
   readonly kind: 'select';
   readonly control: FormControl<string>;

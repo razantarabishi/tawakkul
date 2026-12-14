@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
@@ -29,6 +30,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormFields {
+  readonly selectAction = output<string>();
   protected readonly visiblePasswords = signal<ReadonlySet<string>>(new Set());
 
   hidePasswords(): void {
