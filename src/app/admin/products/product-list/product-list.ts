@@ -1,3 +1,4 @@
+import { TableSearch } from '../../../shared/components/table-search/table-search';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,7 +25,15 @@ import { LocalizedText } from '../product.model';
 
 @Component({
   selector: 'app-product-list',
-  imports: [TranslatePipe, RouterLink, FormFields, Pagination, TableModule, ImagePlaceholder],
+  imports: [
+    TableSearch,
+    TranslatePipe,
+    RouterLink,
+    FormFields,
+    Pagination,
+    TableModule,
+    ImagePlaceholder,
+  ],
   providers: [ProductsService],
   templateUrl: './product-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

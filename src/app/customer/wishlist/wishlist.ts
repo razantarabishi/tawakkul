@@ -1,3 +1,4 @@
+import { Pagination } from '../../shared/components/pagination/pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +28,7 @@ import { ProductQuickView } from '../catalog/product-quick-view/product-quick-vi
 
 @Component({
   selector: 'app-wishlist',
-  imports: [RouterLink, TranslatePipe, ProductCard, ProductQuickView],
+  imports: [Pagination, RouterLink, TranslatePipe, ProductCard, ProductQuickView],
   templateUrl: './wishlist.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -71,8 +72,6 @@ export class Wishlist {
   protected readonly totalPages = computed(() =>
     this.saved.hasValue() ? Math.max(1, Math.ceil(this.saved.value().total / 12)) : 1,
   );
-  protected readonly previousPage = (value: number) => Math.max(1, value - 1);
-  protected readonly nextPage = (value: number) => value + 1;
   constructor() {
     effect(() => {
       if (!this.saved.isLoading() && this.saved.hasValue() && this.page() > this.totalPages())

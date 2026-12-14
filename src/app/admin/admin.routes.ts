@@ -2,19 +2,28 @@ import { Routes } from '@angular/router';
 import { CustomerCareService } from '../shared/services/customer-care.service';
 import { managerCanActivateChild } from '../core/guards/manager-guard';
 import { AdminMedia } from './shared/services/admin-media';
+import { AdminCounts } from './shared/services/admin-counts';
+import { AdminPdf } from './shared/services/admin-pdf';
 import { collectionEditorCanDeactivate } from './catalog-management/collection-editor/collection-editor-guard';
 import { kidsEditorCanDeactivate } from './storefront-content/kids-editor/kids-editor-guard';
 import { careEditorCanDeactivate } from './customer-care/care-editor-guard';
 import { storyEditorCanDeactivate } from './storefront-content/story-editor/story-editor-guard';
 import { sizeGuidesCanDeactivate } from './size-guides/size-guides-guard';
+import { homeEditorCanDeactivate } from './storefront-content/home-editor/home-editor-guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
-    providers: [AdminMedia, CustomerCareService],
+    providers: [AdminMedia, CustomerCareService, AdminCounts, AdminPdf],
     canActivateChild: [managerCanActivateChild],
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
+      {
+        path: 'storefront-content/home',
+        canDeactivate: [homeEditorCanDeactivate],
+        loadComponent: () =>
+          import('./storefront-content/home-editor/home-editor').then((m) => m.HomeEditor),
+      },
       {
         path: 'customer-care/size-guide',
         canDeactivate: [sizeGuidesCanDeactivate],
@@ -48,6 +57,10 @@ export const ADMIN_ROUTES: Routes = [
         path: 'colors-sizes',
         redirectTo: 'custom-sizing',
         pathMatch: 'full',
+      },
+      {
+        path: 'customers',
+        loadComponent: () => import('./customers/customers').then((m) => m.Customers),
       },
       {
         path: 'orders',

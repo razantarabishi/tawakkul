@@ -2,20 +2,20 @@
   class="text-[#0e0e0f] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-[#801e3e] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4 [&_button:focus-visible]:outline-[#801e3e]"
 >
   @if (content.isLoading()) {
-    <div role="status" class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12">
+    <div role="status" class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12">
       <span class="sr-only">{{ 'HOME_PAGE.LOADING' | translate }}</span>
-      <div aria-hidden="true" class="grid gap-8 lg:grid-cols-2">
+      <div aria-hidden="true" class="grid gap-6 lg:grid-cols-2">
         <div class="h-72 bg-[#f7f6f5] motion-safe:animate-pulse"></div>
         <div class="aspect-[4/5] bg-[#f7f6f5] motion-safe:animate-pulse"></div>
       </div>
     </div>
   } @else if (content.error()) {
-    <div role="alert" class="mx-auto max-w-xl px-5 py-24 text-center">
-      <h1 class="text-2xl font-semibold">{{ 'HOME_PAGE.ERROR' | translate }}</h1>
+    <div role="alert" class="mx-auto max-w-xl px-5 py-16 text-center">
+      <h1 class="text-xl font-semibold">{{ 'HOME_PAGE.ERROR' | translate }}</h1>
       <p class="mt-4 text-[#636369]">{{ 'HOME_PAGE.ERROR_DETAIL' | translate }}</p>
       <button
         type="button"
-        class="mt-8 min-h-12 border px-8 text-xs font-medium tracking-widest uppercase"
+        class="mt-6 min-h-12 border px-8 text-xs font-medium tracking-widest uppercase"
         (click)="content.reload()"
       >
         {{ 'HOME_PAGE.RETRY' | translate }}
@@ -24,11 +24,11 @@
   } @else if (content.hasValue()) {
     @if (content.value(); as page) {
       @if (!page.sections.length) {
-        <div class="px-5 py-24 text-center">
-          <h1 class="text-2xl font-semibold">{{ 'HOME_PAGE.EMPTY' | translate }}</h1>
+        <div class="px-5 py-16 text-center">
+          <h1 class="text-xl font-semibold">{{ 'HOME_PAGE.EMPTY' | translate }}</h1>
           <a
             routerLink="/shop"
-            class="mt-8 inline-flex min-h-12 items-center border px-8 text-xs tracking-widest uppercase"
+            class="mt-6 inline-flex min-h-12 items-center border px-8 text-xs tracking-widest uppercase"
             >{{ 'HOME_PAGE.SHOP' | translate }}</a
           >
         </div>
@@ -43,7 +43,12 @@
                   class="absolute right-6 top-6 z-10 hidden text-[0.625rem] font-semibold tracking-[0.3em] text-white uppercase [writing-mode:vertical-rl] lg:block"
                   >{{ 'HOME_PAGE.NO_BOUNDARIES' | translate }}</span
                 >
-                <app-home-image [media]="media(section, 'main')" shape="hero" [eager]="true" />
+                <app-home-image
+                  class="lg:h-full"
+                  [media]="media(section, 'main')"
+                  shape="hero"
+                  [eager]="true"
+                />
                 @if (section.secondaryRoute) {
                   <a
                     [routerLink]="section.secondaryRoute"
@@ -61,7 +66,7 @@
                 }
               </div>
               <div
-                class="flex flex-col px-5 py-10 sm:px-10 lg:px-[clamp(2rem,3.4vw,4rem)] lg:py-14"
+                class="flex flex-col px-5 py-7 sm:px-10 lg:justify-center lg:px-[clamp(2rem,3.4vw,4rem)] lg:py-10"
               >
                 <p
                   class="flex items-center gap-3 text-[0.625rem] font-medium tracking-[0.2em] text-[#801e3e] uppercase"
@@ -74,10 +79,10 @@
                     {{ language.formatInteger(page.sections.length) }}</span
                   >
                 </p>
-                <div class="mt-8 lg:mt-auto lg:pt-24">
+                <div class="mt-6 lg:mt-8">
                   <h1
                     id="home-hero-title"
-                    class="text-[clamp(3rem,5.4vw,6.5rem)] leading-[0.9] font-bold tracking-[-0.055em] uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
+                    class="text-[clamp(2.4rem,4.32vw,5.2rem)] leading-[0.9] font-bold tracking-[-0.055em] uppercase [font-family:'Be_Vietnam_Pro',sans-serif] rtl:leading-[1.15]"
                   >
                     @for (line of section.title; track $index) {
                       <span class="block">
@@ -88,11 +93,11 @@
                       </span>
                     }
                   </h1>
-                  <p class="mt-10 text-xl leading-[1.4] whitespace-pre-line text-[#2b2b2e]">
+                  <p class="mt-7 text-lg leading-[1.4] whitespace-pre-line text-[#2b2b2e]">
                     {{ section.body }}
                   </p>
                 </div>
-                <div class="mt-10 flex flex-col gap-3 sm:flex-row lg:flex-wrap">
+                <div class="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-wrap">
                   @if (section.primaryRoute) {
                     <a
                       [routerLink]="section.primaryRoute"
@@ -112,31 +117,31 @@
           @case ('intro') {
             <section
               aria-labelledby="home-intro-title"
-              class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-32"
+              class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12 lg:py-20"
             >
               <app-home-heading [section]="section" scale="intro" />
-              <div class="mt-12 grid gap-10 lg:grid-cols-[6fr_5fr] lg:gap-[11%]">
+              <div class="mt-8 grid gap-7 lg:grid-cols-[6fr_5fr] lg:gap-[11%]">
                 <div class="relative">
                   <app-home-image [media]="media(section, 'main')" /><span
                     aria-hidden="true"
                     class="absolute end-6 -bottom-6 h-16 w-11 bg-[#801e3e] [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] lg:-end-5"
                   ></span>
                 </div>
-                <div class="flex flex-col justify-end lg:pt-24">
+                <div class="flex flex-col justify-end lg:pt-16">
                   <app-home-image
-                    class="mb-12 hidden max-w-[17.5rem] lg:block"
+                    class="mb-8 hidden max-w-[17.5rem] lg:block"
                     [media]="media(section, 'secondary')"
                     shape="square"
                   />
                   <p
-                    class="text-xl leading-[1.6] [font-family:'Be_Vietnam_Pro',sans-serif] lg:text-2xl"
+                    class="text-lg leading-[1.6] [font-family:'Be_Vietnam_Pro',sans-serif] lg:text-xl"
                   >
                     {{ section.body }}
                   </p>
                   @if (section.primaryRoute) {
                     <a
                       [routerLink]="section.primaryRoute"
-                      class="mt-10 inline-flex min-h-11 items-center self-start text-[0.625rem] font-medium tracking-[0.16em] uppercase underline underline-offset-8 hover:text-[#801e3e]"
+                      class="mt-7 inline-flex min-h-11 items-center self-start text-[0.625rem] font-medium tracking-[0.16em] uppercase underline underline-offset-8 hover:text-[#801e3e]"
                       >{{ section.primaryLabel }}</a
                     >
                   }
@@ -146,8 +151,8 @@
           }
           @case ('collections') {
             <section aria-labelledby="home-collections-title" class="bg-[#f7f6f5]">
-              <div class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-32">
-                <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12 lg:py-20">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                   <app-home-heading [section]="section" />
                   @if (section.primaryRoute) {
                     <a
@@ -160,7 +165,7 @@
                 </div>
                 @if (page.collections.length) {
                   <ul
-                    class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-6 lg:mt-16 lg:grid-cols-12"
+                    class="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-6 lg:mt-10 lg:grid-cols-12"
                   >
                     @for (collection of page.collections; track collection.id; let index = $index) {
                       <li
@@ -169,11 +174,11 @@
                           index === 0
                             ? 'md:col-span-3 lg:col-span-7'
                             : index === 1
-                              ? 'md:col-span-3 md:pt-24 lg:col-span-5 lg:pt-40'
+                              ? 'md:col-span-3 md:pt-16 lg:col-span-5 lg:pt-28'
                               : index === 3
-                                ? 'md:col-span-2 lg:col-span-4 lg:-mt-24'
+                                ? 'md:col-span-2 lg:col-span-4 lg:-mt-16'
                                 : index === 4
-                                  ? 'md:col-span-2 lg:col-span-4 lg:mt-16'
+                                  ? 'md:col-span-2 lg:col-span-4 lg:mt-10'
                                   : 'md:col-span-2 lg:col-span-4'
                         "
                       >
@@ -193,19 +198,19 @@
                           </p>
                           <div class="mt-2 flex items-start justify-between gap-4">
                             <h3
-                              class="text-xl leading-[1.2] font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif] lg:text-2xl"
+                              class="text-lg leading-[1.2] font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif] lg:text-xl"
                             >
                               {{ collection.title }}
                             </h3>
                             <i class="pi pi-arrow-right rtl:rotate-180" aria-hidden="true"></i>
                           </div>
-                          <p class="mt-2 text-sm text-[#636369]">{{ collection.subtitle }}</p></a
+                          <p class="mt-2 text-[0.8125rem] text-[#636369]">{{ collection.subtitle }}</p></a
                         >
                       </li>
                     }
                   </ul>
                 } @else {
-                  <p class="mt-12 text-[#636369]">
+                  <p class="mt-8 text-[#636369]">
                     {{ 'HOME_PAGE.COLLECTIONS_EMPTY' | translate }}
                   </p>
                 }
@@ -215,22 +220,22 @@
           @case ('signature') {
             <section
               aria-labelledby="home-signature-title"
-              class="mx-auto max-w-[88rem] px-5 pt-20 sm:px-8 lg:px-12 lg:pt-32"
+              class="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:px-12 lg:pt-20"
             >
-              <div class="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-20">
+              <div class="grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-12">
                 <app-home-heading [section]="section" />
-                <p class="max-w-md text-base leading-[1.65] text-[#2b2b2e]">{{ section.body }}</p>
+                <p class="max-w-md text-sm leading-[1.65] text-[#2b2b2e]">{{ section.body }}</p>
               </div>
               @if (page.products.length) {
-                <ul class="mt-12 grid gap-8 md:grid-cols-3 lg:mt-16">
+                <ul class="mt-8 grid gap-6 md:grid-cols-3 lg:mt-10">
                   @for (product of page.products; track product.id; let index = $index) {
-                    <li class="min-w-0" [class]="index % 3 === 1 ? 'md:pt-16' : ''">
+                    <li class="min-w-0" [class]="index % 3 === 1 ? 'md:pt-10' : ''">
                       <app-product-card [product]="product" (opened)="openProduct($event)" />
                     </li>
                   }
                 </ul>
               } @else {
-                <p class="mt-12 border-y border-[#e4e1e2] py-8 text-[#636369]">
+                <p class="mt-8 border-y border-[#e4e1e2] py-6 text-[#636369]">
                   {{ 'HOME_PAGE.PRODUCTS_EMPTY' | translate }}
                 </p>
               }
@@ -239,10 +244,10 @@
           @case ('anatomy') {
             <section
               aria-labelledby="home-anatomy-title"
-              class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
+              class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12 lg:py-18"
             >
               <div
-                class="grid gap-10 border-t border-[#e4e1e2] pt-12 lg:grid-cols-[5fr_7fr] lg:gap-[8%] lg:pt-24"
+                class="grid gap-7 border-t border-[#e4e1e2] pt-8 lg:grid-cols-[5fr_7fr] lg:gap-[8%] lg:pt-16"
               >
                 <div>
                   <p class="text-[0.625rem] font-medium tracking-[0.16em] text-[#801e3e] uppercase">
@@ -250,21 +255,21 @@
                   </p>
                   <h2
                     id="home-anatomy-title"
-                    class="mt-5 text-[2rem] leading-[1.1] font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
+                    class="mt-4 text-[1.7rem] leading-[1.1] font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
                   >
                     @for (line of section.title; track $index) {
                       <span class="block">{{ line }}</span>
                     }
                   </h2>
-                  <p class="mt-5 text-base leading-[1.65]">{{ section.body }}</p>
+                  <p class="mt-4 text-sm leading-[1.65]">{{ section.body }}</p>
                   @if (section.primaryRoute) {
                     <a
                       [routerLink]="section.primaryRoute"
-                      class="mt-8 inline-flex min-h-12 items-center border px-8 text-[0.625rem] font-medium tracking-[0.16em] uppercase hover:text-[#801e3e]"
+                      class="mt-6 inline-flex min-h-12 items-center border px-8 text-[0.625rem] font-medium tracking-[0.16em] uppercase hover:text-[#801e3e]"
                       >{{ section.primaryLabel }}</a
                     >
                   }
-                  <p class="mt-8 text-xs text-[#636369]">{{ section.note }}</p>
+                  <p class="mt-6 text-xs text-[#636369]">{{ section.note }}</p>
                 </div>
                 @if (media(section, 'main'); as image) {
                   <app-home-annotated-image [media]="image" />
@@ -274,34 +279,34 @@
           }
           @case ('sport') {
             <section aria-labelledby="home-sport-title" class="bg-[#0e0e0f] text-white">
-              <div class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-32">
+              <div class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12 lg:py-20">
                 <app-home-heading [section]="section" scale="large" [dark]="true" />
-                <div class="mt-12 grid gap-6 md:grid-cols-3 lg:mt-20">
+                <div class="mt-8 grid gap-4 md:grid-cols-3 lg:mt-12">
                   <app-home-image
                     class="md:col-span-2"
                     [media]="media(section, 'main')"
                     shape="landscape"
                   /><app-home-image [media]="media(section, 'secondary')" />
                 </div>
-                <div class="mt-12 grid gap-10 lg:grid-cols-[7fr_4fr] lg:gap-[11%]">
+                <div class="mt-8 grid gap-7 lg:grid-cols-[7fr_4fr] lg:gap-[11%]">
                   <ol>
                     @for (item of section.items; track item.id; let index = $index) {
-                      <li class="flex items-baseline gap-5 border-b border-white/15 py-4">
+                      <li class="flex items-baseline gap-4 border-b border-white/15 py-4">
                         <span class="text-xs text-white/45">{{
                           language.formatInteger(index + 1)
                         }}</span><span
-                          class="text-[clamp(1.75rem,3vw,3rem)] leading-none font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
+                          class="text-[clamp(1.4rem,2.4vw,2.4rem)] leading-none font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
                           >{{ item.label }}</span
                         >
                       </li>
                     }
                   </ol>
                   <div class="self-end">
-                    <p class="text-base leading-[1.65] text-white/75">{{ section.body }}</p>
+                    <p class="text-sm leading-[1.65] text-white/75">{{ section.body }}</p>
                     @if (section.primaryRoute) {
                       <a
                         [routerLink]="section.primaryRoute"
-                        class="mt-8 inline-flex min-h-14 items-center border border-white px-8 text-xs font-medium tracking-widest uppercase hover:bg-white hover:text-[#0e0e0f]"
+                        class="mt-6 inline-flex min-h-14 items-center border border-white px-8 text-xs font-medium tracking-widest uppercase hover:bg-white hover:text-[#0e0e0f]"
                         >{{ section.primaryLabel }}</a
                       >
                     }
@@ -316,15 +321,15 @@
           @case ('kids') {
             <section aria-labelledby="home-kids-title" class="grid bg-[#f7f6f5] lg:grid-cols-2">
               <app-home-image [media]="media(section, 'main')" />
-              <div class="flex flex-col justify-center px-5 py-16 sm:px-10 lg:px-16">
+              <div class="flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-16">
                 <app-home-heading [section]="section" />
-                <p class="mt-8 max-w-lg text-base leading-[1.65] text-[#2b2b2e]">
+                <p class="mt-6 max-w-lg text-sm leading-[1.65] text-[#2b2b2e]">
                   {{ section.body }}
                 </p>
                 @if (section.primaryRoute) {
                   <a
                     [routerLink]="section.primaryRoute"
-                    class="mt-10 inline-flex min-h-14 items-center justify-center self-start bg-[#0e0e0f] px-8 text-xs font-medium tracking-[0.12em] text-white uppercase hover:bg-[#801e3e]"
+                    class="mt-7 inline-flex min-h-14 items-center justify-center self-start bg-[#0e0e0f] px-8 text-xs font-medium tracking-[0.12em] text-white uppercase hover:bg-[#801e3e]"
                     >{{ section.primaryLabel }}</a
                   >
                 }
@@ -347,23 +352,23 @@
               </div>
               <div class="absolute inset-0 -z-10 bg-black/35" aria-hidden="true"></div>
               <div
-                class="mx-auto flex min-h-[40rem] max-w-[88rem] flex-col justify-end px-5 py-20 text-white sm:px-8 lg:min-h-[50rem] lg:px-12 lg:py-24"
+                class="mx-auto flex min-h-[40rem] max-w-[88rem] flex-col justify-end px-5 py-12 text-white sm:px-8 lg:min-h-[50rem] lg:px-12 lg:py-16"
               >
                 <app-home-heading [section]="section" scale="large" [dark]="true" />
-                <p class="mt-8 max-w-md text-base leading-[1.65]">{{ section.body }}</p>
+                <p class="mt-6 max-w-md text-sm leading-[1.65]">{{ section.body }}</p>
               </div>
             </section>
           }
           @case ('newsletter') {
             <section
               aria-labelledby="home-newsletter-title"
-              class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12 lg:py-32"
+              class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12 lg:py-20"
             >
-              <div class="grid gap-10 lg:grid-cols-2 lg:gap-24">
+              <div class="grid gap-7 lg:grid-cols-2 lg:gap-16">
                 <app-home-heading [section]="section" />
                 <div class="self-end">
-                  <p class="text-base leading-[1.65] text-[#2b2b2e]">{{ section.body }}</p>
-                  <div class="mt-8 flex items-center gap-4 border-b border-[#0e0e0f] pb-3">
+                  <p class="text-sm leading-[1.65] text-[#2b2b2e]">{{ section.body }}</p>
+                  <div class="mt-6 flex items-center gap-4 border-b border-[#0e0e0f] pb-3">
                     <input
                       type="email"
                       disabled
@@ -395,11 +400,11 @@
         }
       }
     } @else {
-      <div class="px-5 py-24 text-center">
-        <h1 class="text-2xl font-semibold">{{ 'HOME_PAGE.EMPTY' | translate }}</h1>
+      <div class="px-5 py-16 text-center">
+        <h1 class="text-xl font-semibold">{{ 'HOME_PAGE.EMPTY' | translate }}</h1>
         <a
           routerLink="/shop"
-          class="mt-8 inline-flex min-h-12 items-center border px-8 text-xs tracking-widest uppercase"
+          class="mt-6 inline-flex min-h-12 items-center border px-8 text-xs tracking-widest uppercase"
           >{{ 'HOME_PAGE.SHOP' | translate }}</a
         >
       </div>

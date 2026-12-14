@@ -9,11 +9,14 @@
     [brand]="brand"
     [links]="navigation()"
     [actions]="actions()"
+    [signedIn]="!!auth.user()"
+    [signingOut]="signingOut()"
+    (signOutRequested)="signOut()"
     [promos]="navigationPromos.hasValue() ? navigationPromos.value() : []"
     [mobileSupportLinks]="mobileSupportLinks"
   />
 
-  <main class="flex-1">
+  <main class="flex-1 text-sm">
     <router-outlet />
   </main>
 

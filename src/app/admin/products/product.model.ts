@@ -3,6 +3,7 @@ export interface LocalizedText {
   readonly ar: string;
 }
 export interface ProductOption {
+  readonly swatch?: string | null;
   readonly id: string;
   readonly label: string;
   readonly active: boolean;
@@ -139,6 +140,20 @@ export function parseOptions(value: unknown): ProductOptions {
       };
     }),
   };
+}
+export function parseColorOptions(value: unknown): ProductOption[] {
+  return array(value).map((item) => {
+    const row = object(item);
+    const swatch = nullable(row['hex_code']);
+    if (swatch !== null && !/^#[0-9a-f]{6}$/i.test(swatch))
+      throw new Error('Invalid color swatch.');
+    return {
+      id: text(row['id']),
+      label: text(row['name']),
+      active: bool(row['is_active']),
+      swatch,
+    };
+  });
 }
 export function parseProduct(value: unknown): AdminProduct {
   const row = object(value);

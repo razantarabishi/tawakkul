@@ -7,6 +7,8 @@ import {
   effect,
   inject,
   input,
+  output,
+  signal,
 } from '@angular/core';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -28,6 +30,22 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormFields {
+  readonly selectAction = output<string>();
+  protected readonly visiblePasswords = signal<ReadonlySet<string>>(new Set());
+
+  hidePasswords(): void {
+    this.visiblePasswords.set(new Set());
+  }
+
+  protected togglePassword(id: string): void {
+    this.visiblePasswords.update((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   readonly fields = input.required<readonly FormField[]>();
   readonly columns = input<1 | 2>(2);
   readonly size = input<FormFieldSize>('md');

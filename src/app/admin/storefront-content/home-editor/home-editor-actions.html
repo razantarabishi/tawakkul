@@ -1,0 +1,30 @@
+<div class="inline-flex shrink-0 gap-1">
+  @if (reorderable()) {
+    <button
+      type="button"
+      (click)="moved.emit(-1)"
+      [disabled]="first()"
+      [attr.aria-label]="'ADMIN.HOME_EDITOR.UP' | translate"
+      class="grid size-11 place-items-center rounded-md hover:bg-[#f8f0f3] disabled:opacity-30"
+    >
+      <i aria-hidden="true" class="pi pi-arrow-up"></i>
+    </button>
+    <button
+      type="button"
+      (click)="moved.emit(1)"
+      [disabled]="last()"
+      [attr.aria-label]="'ADMIN.HOME_EDITOR.DOWN' | translate"
+      class="grid size-11 place-items-center rounded-md hover:bg-[#f8f0f3] disabled:opacity-30"
+    >
+      <i aria-hidden="true" class="pi pi-arrow-down"></i>
+    </button>
+  }
+  <button
+    type="button"
+    (click)="removed.emit()"
+    [attr.aria-label]="'ADMIN.HOME_EDITOR.REMOVE' | translate"
+    class="grid size-11 place-items-center rounded-md text-[#811a3d] hover:bg-[#f8f0f3]"
+  >
+    <i aria-hidden="true" class="pi pi-trash"></i>
+  </button>
+</div>

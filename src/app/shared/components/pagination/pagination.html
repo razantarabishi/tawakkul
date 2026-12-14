@@ -5,16 +5,19 @@
   [class.opacity-60]="loading()"
   class="flex min-w-0 flex-row items-center justify-between gap-2 border-t border-[#e4e3e7] bg-white px-2 py-3 sm:px-5"
 >
-  <p-select
-    [options]="sizes()"
-    [ngModel]="pageSize()"
-    [ngModelOptions]="{ standalone: true }"
-    (ngModelChange)="changeSize($event)"
-    [disabled]="loading()"
-    [ariaLabel]="'PAGINATION.ROWS_PER_PAGE' | translate"
-    appendTo="body"
-    styleClass="w-20! shrink-0! min-h-11! text-sm! sm:w-24!"
-  />
+  @if (sizes().length > 1) {
+    <p-select
+      [options]="sizes()"
+      [ngModel]="pageSize()"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="changeSize($event)"
+      [disabled]="loading()"
+      [ariaLabel]="'PAGINATION.ROWS_PER_PAGE' | translate"
+      appendTo="body"
+      styleClass="w-22! shrink-0! min-h-11! text-sm! sm:w-24!"
+      [pt]="{ label: { class: 'px-2! tabular-nums' }, dropdown: { class: 'w-8! shrink-0!' } }"
+    />
+  }
   @if (hasNextPage() !== null) {
     <div class="ms-auto flex shrink-0 items-center justify-end gap-1 sm:gap-1.5">
       <button
@@ -22,7 +25,7 @@
         (click)="navigate(1)"
         [disabled]="loading() || page() === 1"
         [attr.aria-label]="'PAGINATION.FIRST' | translate"
-        class="grid h-11 w-8 place-items-center sm:w-10 rounded-lg bg-white text-[#636369] transition-colors hover:border-[#801e3e] hover:bg-[#f8f0f3] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:opacity-35"
+        class="hidden h-11 w-10 place-items-center rounded-lg bg-white text-[#636369] transition-colors hover:bg-[#f8f0f3] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:opacity-35 sm:grid"
       >
         <i aria-hidden="true" class="pi pi-angle-double-left text-sm rtl:rotate-180"></i>
       </button>
@@ -49,14 +52,6 @@
       >
         <i aria-hidden="true" class="pi pi-angle-right text-sm rtl:rotate-180"></i>
       </button>
-      <button
-        type="button"
-        disabled
-        [attr.aria-label]="'PAGINATION.LAST' | translate"
-        class="grid h-11 w-8 place-items-center sm:w-10 rounded-lg bg-white text-[#636369] opacity-35"
-      >
-        <i aria-hidden="true" class="pi pi-angle-double-right text-sm rtl:rotate-180"></i>
-      </button>
     </div>
   } @else {
     <p-paginator
@@ -79,6 +74,7 @@
       [rows]="pageSize()"
       [totalRecords]="totalItems()"
       [pageLinkSize]="viewport()?.matches ? 1 : 3"
+      [showFirstLastIcon]="!viewport()?.matches"
       [locale]="language.language()"
       (onPageChange)="change($event)"
       [pt]="{

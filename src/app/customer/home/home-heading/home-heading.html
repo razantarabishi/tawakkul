@@ -1,20 +1,20 @@
 <p
-  class="mb-7 flex items-center gap-3 text-[0.625rem] leading-relaxed font-medium tracking-[0.2em] uppercase"
+  class="mb-5 flex items-center gap-3 text-[0.625rem] leading-relaxed font-medium tracking-[0.2em] uppercase"
   [class]="dark() ? 'text-white/65' : 'text-[#801e3e]'"
 >
   <span class="h-px w-8 shrink-0 bg-current" aria-hidden="true"></span>{{ section().eyebrow }}
 </p>
 <h2
   [id]="'home-' + section().key + '-title'"
-  class="break-words leading-[0.98] font-bold tracking-[-0.045em] uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
+  class="break-words leading-[0.98] font-bold tracking-[-0.045em] uppercase [font-family:'Be_Vietnam_Pro',sans-serif] rtl:leading-[1.2]"
   [class]="
     section().key === 'fabric'
-      ? 'text-[clamp(2.125rem,6vw,5rem)] lg:[@media(max-height:800px)]:text-[4rem]'
+      ? 'text-[clamp(1.7rem,4.8vw,4rem)] lg:[@media(max-height:800px)]:text-[3.4rem]'
       : scale() === 'intro'
-        ? 'text-[clamp(2.625rem,7.5vw,8.75rem)]'
+        ? 'text-[clamp(2.1rem,6vw,7rem)]'
         : scale() === 'large'
-          ? 'text-[clamp(2.625rem,7.5vw,8.75rem)]'
-          : 'text-[clamp(2.125rem,6vw,5rem)]'
+          ? 'text-[clamp(2.1rem,6vw,7rem)]'
+          : 'text-[clamp(1.7rem,4.8vw,4rem)]'
   "
 >
   @for (line of section().title; track $index) {

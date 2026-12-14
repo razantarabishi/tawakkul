@@ -15,20 +15,31 @@
           loading="lazy"
           decoding="async"
           class="size-full object-cover"
+          [class.opacity-80]="!product().available"
+          [class.grayscale-30]="!product().available"
         />
       }
     </a>
-    @if (!product().available || product().badge || product().isNewArrival) {
-      <span
-        class="pointer-events-none absolute start-3 top-3 max-w-[75%] bg-white px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
-        >{{
-          !product().available
-            ? ('CATALOG.SOLD_OUT' | translate)
-            : (product().badge ?? ('CATALOG.NEW_BADGE' | translate))
-        }}</span
-      >
-    }
-    <app-wishlist-button [productId]="product().id" class="absolute end-1.5 top-1.5" />
+    <div
+      class="pointer-events-none absolute inset-x-1 top-1 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-1 md:inset-x-1.5 md:top-1.5"
+    >
+      @if (!product().available || product().badge || product().isNewArrival) {
+        <span
+          class="col-start-1 row-start-1 mt-1 min-w-0 justify-self-start rounded-md px-2 py-1.5 text-[0.5625rem] leading-snug font-semibold tracking-[0.06em] text-balance uppercase md:mt-1.5 md:ms-1.5 md:px-2.5 md:py-1.5 md:tracking-[0.12em] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          [class]="product().available ? 'bg-white text-[#0e0e0f]' : 'bg-[#f2f0ef] text-[#5c5759]'"
+        >
+          {{
+            !product().available
+              ? ('CATALOG.SOLD_OUT' | translate)
+              : (product().badge ?? ('CATALOG.NEW_BADGE' | translate))
+          }}
+        </span>
+      }
+      <app-wishlist-button
+        [productId]="product().id"
+        class="pointer-events-auto col-start-2 row-start-1"
+      />
+    </div>
     <button
       type="button"
       (click)="opened.emit(product())"
@@ -37,10 +48,10 @@
       {{ 'CATALOG.QUICK_VIEW' | translate }}
     </button>
   </div>
-  <div class="pt-4">
+  <div class="pt-4" [class.text-[#5c5759]]="!product().available">
     <div class="flex items-start justify-between gap-3">
       <h2
-        class="min-w-0 text-[13px] leading-snug font-semibold tracking-[0.06em] uppercase sm:text-sm [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        class="min-w-0 text-[13px] leading-snug font-semibold tracking-[0.06em] uppercase sm:text-[0.8125rem] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
         <a
           [routerLink]="['/product', product().slug ?? product().id]"
@@ -50,7 +61,7 @@
           {{ product().name }}
         </a>
       </h2>
-      <p class="shrink-0 text-[13px] sm:text-sm">
+      <p class="shrink-0 text-[13px] sm:text-[0.8125rem]">
         @if (product().priceVaries) {
           {{ 'CATALOG.FROM' | translate }}
         }
@@ -90,8 +101,5 @@
     >
       {{ 'CATALOG.QUICK_VIEW_MOBILE' | translate }}
     </button>
-    @if (!product().available) {
-      <p class="mt-2 text-xs text-[#801e3e]">{{ 'CATALOG.SOLD_OUT' | translate }}</p>
-    }
   </div>
 </article>

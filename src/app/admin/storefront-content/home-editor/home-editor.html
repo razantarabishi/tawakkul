@@ -1,0 +1,596 @@
+<section
+  class="min-w-0 space-y-5 pb-28 sm:pb-8 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#811a3d] [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-[#811a3d]"
+>
+  <h1 class="sr-only">{{ 'ADMIN.HOME_EDITOR.TITLE' | translate }}</h1>
+  @if (state.isLoading()) {
+    <p role="status" class="rounded-xl border border-[#e4e3e7] bg-white p-6">
+      {{ 'ADMIN.CARE.LOADING' | translate }}
+    </p>
+  } @else if (state.error()) {
+    <div class="rounded-xl border border-[#e8c4d0] bg-white p-6">
+      <p role="alert" class="text-sm leading-relaxed text-[#811a3d]">
+        {{ loadError() | translate }}
+      </p>
+      <button type="button" (click)="state.reload()" class="mt-3 min-h-11 underline">
+        {{ 'KIDS.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (state.hasValue()) {
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save(false)"
+      novalidate
+      class="space-y-5"
+      [attr.aria-busy]="saving() || uploads() > 0"
+    >
+      <fieldset [disabled]="saving() || uploads() > 0" class="min-w-0 space-y-5">
+        <legend class="sr-only">{{ 'ADMIN.HOME_EDITOR.TITLE' | translate }}</legend>
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 sm:sticky sm:top-16 sm:z-20 sm:bg-[#f7f7f9] sm:py-2"
+        >
+          <div
+            role="group"
+            [attr.aria-label]="'COMMON.LANGUAGE' | translate"
+            class="inline-flex shrink-0 rounded-lg border border-[#e4e3e7] bg-white p-1"
+          >
+            @for (language of locales; track language) {
+              <button
+                type="button"
+                (click)="locale.set(language)"
+                [attr.aria-pressed]="locale() === language"
+                class="min-h-11 rounded-md px-4 text-sm text-[#777583] aria-pressed:bg-[#f8f0f3] aria-pressed:font-semibold aria-pressed:text-[#811a3d]"
+              >
+                {{ 'ADMIN.CONTENT_EDITOR.' + language | translate }}
+              </button>
+            }
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              routerLink="/"
+              target="_blank"
+              rel="noopener"
+              [attr.aria-label]="'ADMIN.HOME_EDITOR.VIEW' | translate"
+              [title]="'ADMIN.HOME_EDITOR.VIEW' | translate"
+              class="grid size-11 shrink-0 place-items-center rounded-md border border-[#e4e3e7] bg-white text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+              ><i aria-hidden="true" class="pi pi-external-link"></i
+            ></a>
+            <button
+              type="button"
+              (click)="loadSavedText()"
+              [disabled]="editingSaved()"
+              [title]="
+                (editingSaved()
+                  ? 'ADMIN.CONTENT_EDITOR.SAVED_TEXT_LOADED'
+                  : 'ADMIN.CONTENT_EDITOR.LOAD_SAVED_TEXT'
+                ) | translate
+              "
+              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 text-sm text-[#811a3d] disabled:opacity-50"
+            >
+              <i
+                aria-hidden="true"
+                class="pi"
+                [class.pi-check]="editingSaved()"
+                [class.pi-file-edit]="!editingSaved()"
+              ></i>
+              <span class="hidden sm:inline">{{
+                (editingSaved()
+                  ? 'ADMIN.CONTENT_EDITOR.SAVED_TEXT_LOADED'
+                  : 'ADMIN.CONTENT_EDITOR.LOAD_SAVED_TEXT'
+                ) | translate
+              }}</span>
+              <span class="sm:hidden">{{
+                (editingSaved()
+                  ? 'ADMIN.CONTENT_EDITOR.LOADED_SHORT'
+                  : 'ADMIN.CONTENT_EDITOR.LOAD_TEXT_SHORT'
+                ) | translate
+              }}</span>
+            </button>
+            <button
+              type="button"
+              (click)="save(true)"
+              class="hidden min-h-11 items-center rounded-md border border-[#e4e3e7] bg-white px-4 text-sm sm:inline-flex"
+            >
+              {{ 'ADMIN.PRODUCT_EDITOR.SAVE_DRAFT' | translate }}
+            </button>
+            <button
+              type="submit"
+              class="hidden min-h-11 items-center rounded-md bg-[#811a3d] px-5 text-sm font-semibold text-white sm:inline-flex"
+            >
+              {{ (saving() ? 'ADMIN.CARE.SAVING' : 'ADMIN.PRODUCT_EDITOR.PUBLISH') | translate }}
+            </button>
+          </div>
+        </div>
+        @if (error()) {
+          <p
+            role="alert"
+            class="rounded-lg border border-[#e8c4d0] bg-[#f8f0f3] p-4 text-sm text-[#811a3d]"
+          >
+            {{ 'ADMIN.HOME_EDITOR.' + error() | translate }}
+          </p>
+        }
+        @if (success()) {
+          <p role="status" class="rounded-lg border border-[#e4e3e7] bg-white p-4 text-sm">
+            {{ 'ADMIN.HOME_EDITOR.SAVED' | translate }}
+          </p>
+        }
+        <div
+          class="flex min-w-0 gap-2 border-b border-[#e4e3e7]"
+          role="group"
+          [attr.aria-label]="'ADMIN.HOME_EDITOR.TITLE' | translate"
+        >
+          <button
+            type="button"
+            (click)="activeView.set('sections')"
+            [attr.aria-pressed]="activeView() === 'sections'"
+            class="flex min-h-12 items-center gap-2 border-b-2 border-transparent px-3 text-sm text-[#777583] aria-pressed:border-[#811a3d] aria-pressed:text-[#811a3d]"
+          >
+            {{ 'ADMIN.HOME_EDITOR.SECTIONS' | translate
+            }}<span class="rounded-md bg-white px-1.5 text-xs">{{ sections.length }}</span>
+          </button>
+          <button
+            type="button"
+            (click)="activeView.set('featured')"
+            [attr.aria-pressed]="activeView() === 'featured'"
+            class="min-h-12 border-b-2 border-transparent px-3 text-sm text-[#777583] aria-pressed:border-[#811a3d] aria-pressed:text-[#811a3d]"
+          >
+            <span class="sm:hidden">{{ 'ADMIN.HOME_EDITOR.FEATURED_SHORT' | translate }}</span><span
+              class="hidden sm:inline"
+              >{{ 'ADMIN.HOME_EDITOR.FEATURED' | translate }}</span
+            >
+          </button>
+        </div>
+        @if (activeView() === 'sections') {
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-semibold">{{ 'ADMIN.HOME_EDITOR.SECTIONS' | translate }}</h2>
+            <button
+              type="button"
+              (click)="addingSection.set(!addingSection())"
+              [disabled]="!selectedLayout.value"
+              [attr.aria-expanded]="addingSection()"
+              class="min-h-11 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm disabled:opacity-40"
+            >
+              <i aria-hidden="true" class="pi pi-plus me-2"></i
+              >{{ 'ADMIN.HOME_EDITOR.ADD_SECTION' | translate }}
+            </button>
+          </div>
+          @if (addingSection()) {
+            <div
+              class="flex flex-wrap items-end gap-3 rounded-xl border border-[#e4e3e7] bg-white p-4"
+            >
+              <label class="grid min-w-0 flex-1 gap-2 text-xs font-semibold"
+                ><span>{{ 'ADMIN.HOME_EDITOR.ADD_SECTION' | translate }}</span>
+                <select
+                  [formControl]="selectedLayout"
+                  class="min-h-11 w-full rounded-md border border-[#c9c5c7] bg-white px-3 text-sm font-normal"
+                >
+                  <option value="" disabled>
+                    {{ 'ADMIN.HOME_EDITOR.CHOOSE_LAYOUT' | translate }}
+                  </option>
+                  @for (key of sectionKeys; track key) {
+                    <option [value]="key" [disabled]="hasLayout(key)">
+                      {{ 'ADMIN.HOME_EDITOR.SECTION.' + key | translate }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                (click)="addSection()"
+                [disabled]="!canAddSection()"
+                class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm text-[#811a3d] disabled:opacity-40"
+              >
+                <i aria-hidden="true" class="pi pi-plus me-2"></i
+                >{{ 'ADMIN.HOME_EDITOR.ADD' | translate }}
+              </button>
+              <p class="w-full text-xs leading-relaxed text-[#777583]">
+                {{ 'ADMIN.HOME_EDITOR.LAYOUT_HELP' | translate }}
+              </p>
+            </div>
+          }
+          @for (
+            section of sections.controls;
+            track section;
+            let index = $index;
+            let first = $first;
+            let last = $last
+          ) {
+            <article class="min-w-0 overflow-hidden rounded-xl border border-[#e4e3e7] bg-white">
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e4e3e7] bg-[#faf9fb] px-4 py-2"
+              >
+                <h2 class="text-sm font-semibold">
+                  {{ 'ADMIN.HOME_EDITOR.SECTION.' + section.controls.key.value | translate }}
+                </h2>
+                <app-home-editor-actions
+                  [first]="first"
+                  [last]="last"
+                  (moved)="move(sections, index, $event, section)"
+                  (removed)="remove(sections, index)"
+                />
+              </div>
+              <details
+                class="group"
+                [open]="first || invalidSection() === section.controls.key.value"
+              >
+                <summary
+                  class="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm text-[#811a3d] [&::-webkit-details-marker]:hidden"
+                >
+                  {{ 'ADMIN.HOME_EDITOR.EDIT_SECTION' | translate
+                  }}<i
+                    aria-hidden="true"
+                    class="pi pi-angle-down transition-transform group-open:rotate-180"
+                  ></i>
+                </summary>
+                <div class="space-y-5 border-t border-[#e4e3e7] p-4 sm:p-5">
+                  <label class="flex min-h-11 items-center gap-3 text-sm"
+                    ><input
+                      type="checkbox"
+                      [formControl]="section.controls.visible"
+                      class="size-4 accent-[#811a3d]"
+                    />{{ 'ADMIN.HOME_EDITOR.VISIBLE' | translate }}</label
+                  >
+                  <app-form-fields
+                    [fields]="
+                      fields(
+                        section.controls[locale()],
+                        sectionFields(section),
+                        section.controls.key.value + '-' + locale()
+                      )
+                    "
+                    size="sm"
+                  />
+                  @if (hasPrimary(section)) {
+                    <label class="grid gap-2 text-xs font-semibold"
+                      ><span>{{ 'ADMIN.HOME_EDITOR.PRIMARY_ROUTE' | translate }}</span
+                      ><input
+                        type="text"
+                        [formControl]="section.controls.primaryRoute"
+                        [placeholder]="placeholder(section.controls.primaryRoute)"
+                        dir="ltr"
+                        class="min-h-11 min-w-0 rounded-md border border-[#c9c5c7] px-3 text-sm font-normal"
+                      />
+                      @if (
+                        section.controls.primaryRoute.touched &&
+                        section.controls.primaryRoute.invalid
+                      ) {
+                        <span class="text-[#811a3d]">{{
+                          'ADMIN.HOME_EDITOR.ROUTE_ERROR' | translate
+                        }}</span>
+                      }
+                    </label>
+                  }
+                  @if (section.controls.key.value === 'hero') {
+                    <label class="grid gap-2 text-xs font-semibold"
+                      ><span>{{ 'ADMIN.HOME_EDITOR.SECONDARY_ROUTE' | translate }}</span
+                      ><input
+                        type="text"
+                        [formControl]="section.controls.secondaryRoute"
+                        [placeholder]="placeholder(section.controls.secondaryRoute)"
+                        dir="ltr"
+                        class="min-h-11 min-w-0 rounded-md border border-[#c9c5c7] px-3 text-sm font-normal"
+                      />
+                      @if (
+                        section.controls.secondaryRoute.touched &&
+                        section.controls.secondaryRoute.invalid
+                      ) {
+                        <span class="text-[#811a3d]">{{
+                          'ADMIN.HOME_EDITOR.ROUTE_ERROR' | translate
+                        }}</span>
+                      }
+                    </label>
+                  }
+                  @for (
+                    media of section.controls.media.controls;
+                    track media;
+                    let mediaIndex = $index;
+                    let mediaFirst = $first;
+                    let mediaLast = $last
+                  ) {
+                    <div class="min-w-0 rounded-lg border border-[#e4e3e7] p-3 sm:p-4">
+                      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-semibold">
+                          {{ 'ADMIN.HOME_EDITOR.SLOT.' + media.controls.slot.value | translate }}
+                        </h3>
+                        <app-home-editor-actions
+                          [reorderable]="section.controls.key.value === 'fabric'"
+                          [first]="mediaFirst"
+                          [last]="mediaLast"
+                          (moved)="move(section.controls.media, mediaIndex, $event, media)"
+                          (removed)="remove(section.controls.media, mediaIndex)"
+                        />
+                      </div>
+                      <label class="mb-3 flex min-h-11 items-center gap-3 text-sm"
+                        ><input
+                          type="checkbox"
+                          [formControl]="media.controls.visible"
+                          class="size-4 accent-[#811a3d]"
+                        />{{ 'ADMIN.HOME_EDITOR.VISIBLE' | translate }}</label
+                      >
+                      <app-admin-image-upload
+                        [control]="media.controls.url"
+                        [fieldId]="media.controls.id.value"
+                        labelKey="ADMIN.HOME_EDITOR.IMAGE"
+                        [disabled]="saving()"
+                        (busy)="uploading($event)"
+                      />
+                      <div class="mt-4" [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'">
+                        <app-form-fields
+                          [fields]="
+                            fields(
+                              media.controls[locale()],
+                              media.controls.slot.value.startsWith('tile-')
+                                ? ['alt', 'title', 'body']
+                                : ['alt'],
+                              media.controls.id.value + '-' + locale()
+                            )
+                          "
+                          size="sm"
+                        />
+                      </div>
+                      @if (
+                        section.controls.key.value === 'anatomy' ||
+                        media.controls.slot.value.startsWith('figure-')
+                      ) {
+                        @for (
+                          annotation of media.controls.annotations.controls;
+                          track annotation;
+                          let ai = $index;
+                          let af = $first;
+                          let al = $last
+                        ) {
+                          <div class="mt-4 rounded-lg border border-[#e4e3e7] bg-[#faf9fb] p-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <h4 class="text-xs font-semibold">
+                                {{ 'ADMIN.HOME_EDITOR.ANNOTATION' | translate }}
+                              </h4>
+                              <app-home-editor-actions
+                                [first]="af"
+                                [last]="al"
+                                (moved)="move(media.controls.annotations, ai, $event, annotation)"
+                                (removed)="remove(media.controls.annotations, ai)"
+                              />
+                            </div>
+                            <label class="my-2 flex min-h-11 items-center gap-3 text-sm"
+                              ><input
+                                type="checkbox"
+                                [formControl]="annotation.controls.visible"
+                                class="size-4 accent-[#811a3d]"
+                              />{{ 'ADMIN.HOME_EDITOR.VISIBLE' | translate }}</label
+                            >
+                            <app-form-fields
+                              [fields]="
+                                fields(
+                                  annotation.controls[locale()],
+                                  ['title', 'body'],
+                                  annotation.controls.id.value + '-' + locale()
+                                )
+                              "
+                              size="sm"
+                            />
+                            <label class="mt-3 grid gap-2 text-xs font-semibold"
+                              ><span>{{ 'ADMIN.HOME_EDITOR.POSITION' | translate }}</span
+                              ><select
+                                [formControl]="annotation.controls.position"
+                                class="min-h-11 w-full rounded-md border border-[#c9c5c7] bg-white px-3 text-sm font-normal"
+                              >
+                                @for (position of positions; track position) {
+                                  <option [value]="position">
+                                    {{ 'ADMIN.HOME_EDITOR.POSITION_LABEL.' + position | translate }}
+                                  </option>
+                                }
+                              </select></label
+                            >
+                          </div>
+                        }
+                        <button
+                          type="button"
+                          (click)="addAnnotation(media)"
+                          [disabled]="media.controls.annotations.length >= 4"
+                          class="mt-3 min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs text-[#811a3d] disabled:opacity-40"
+                        >
+                          <i aria-hidden="true" class="pi pi-plus me-2"></i
+                          >{{ 'ADMIN.HOME_EDITOR.ADD_ANNOTATION' | translate }}
+                        </button>
+                      }
+                    </div>
+                  }
+                  <div class="flex flex-wrap gap-2">
+                    @for (slot of missingSlots(section); track slot) {
+                      <button
+                        type="button"
+                        (click)="addMedia(section, slot)"
+                        class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs text-[#811a3d]"
+                      >
+                        <i aria-hidden="true" class="pi pi-plus me-2"></i
+                        >{{ 'ADMIN.HOME_EDITOR.SLOT.' + slot | translate }}
+                      </button>
+                    }
+                  </div>
+                  @if (section.controls.key.value === 'sport') {
+                    <div class="space-y-3">
+                      <h3 class="text-sm font-semibold">
+                        {{ 'ADMIN.HOME_EDITOR.ITEMS' | translate }}
+                      </h3>
+                      @for (
+                        item of section.controls.items.controls;
+                        track item;
+                        let ii = $index;
+                        let fi = $first;
+                        let li = $last
+                      ) {
+                        <div class="rounded-lg border border-[#e4e3e7] p-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="flex min-h-11 items-center gap-3 text-sm"
+                              ><input
+                                type="checkbox"
+                                [formControl]="item.controls.visible"
+                                class="size-4 accent-[#811a3d]"
+                              />{{ 'ADMIN.HOME_EDITOR.VISIBLE' | translate }}</label
+                            ><app-home-editor-actions
+                              [first]="fi"
+                              [last]="li"
+                              (moved)="move(section.controls.items, ii, $event, item)"
+                              (removed)="remove(section.controls.items, ii)"
+                            />
+                          </div>
+                          <app-form-fields
+                            [fields]="
+                              fields(
+                                item.controls[locale()],
+                                ['label'],
+                                item.controls.id.value + '-' + locale()
+                              )
+                            "
+                            [columns]="1"
+                            size="sm"
+                          />
+                        </div>
+                      }
+                      <button
+                        type="button"
+                        (click)="addItem(section)"
+                        [disabled]="section.controls.items.length >= 20"
+                        class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm disabled:opacity-40"
+                      >
+                        {{ 'ADMIN.HOME_EDITOR.ADD_ITEM' | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </details>
+            </article>
+          } @empty {
+            <p class="rounded-xl border border-[#e4e3e7] bg-white p-5 text-sm text-[#777583]">
+              {{ 'ADMIN.HOME_EDITOR.EMPTY' | translate }}
+            </p>
+          }
+        } @else {
+          <section
+            class="min-w-0 rounded-xl border border-[#e4e3e7] bg-white p-4 sm:p-5"
+            aria-labelledby="home-featured-title"
+          >
+            <h2 id="home-featured-title" class="text-lg font-semibold">
+              {{ 'ADMIN.HOME_EDITOR.FEATURED' | translate }}
+            </h2>
+            <p class="mt-2 text-xs leading-relaxed text-[#777583]">
+              {{ 'ADMIN.HOME_EDITOR.FEATURED_HELP' | translate }}
+            </p>
+            <div
+              class="my-4 flex flex-wrap gap-2"
+              role="group"
+              [attr.aria-label]="'ADMIN.HOME_EDITOR.FEATURED' | translate"
+            >
+              <button
+                type="button"
+                (click)="choiceKind.set('products')"
+                [attr.aria-pressed]="choiceKind() === 'products'"
+                class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm aria-pressed:bg-[#f8f0f3] aria-pressed:text-[#811a3d]"
+              >
+                {{ 'ADMIN.SIDEBAR.PRODUCTS' | translate }}
+              </button>
+              <button
+                type="button"
+                (click)="choiceKind.set('collections')"
+                [attr.aria-pressed]="choiceKind() === 'collections'"
+                class="min-h-11 rounded-md border border-[#e4e3e7] px-4 text-sm aria-pressed:bg-[#f8f0f3] aria-pressed:text-[#811a3d]"
+              >
+                {{ 'ADMIN.CATALOG.COLLECTIONS' | translate }}
+              </button>
+            </div>
+            <ul class="mb-4 divide-y divide-[#e4e3e7]">
+              @for (
+                entry of selection().controls;
+                track entry;
+                let ci = $index;
+                let cf = $first;
+                let cl = $last
+              ) {
+                <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <label class="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-sm"
+                    ><input
+                      type="checkbox"
+                      [formControl]="entry.controls.visible"
+                      class="size-4 shrink-0 accent-[#811a3d]"
+                    /><span class="wrap-anywhere">{{
+                      name(entry.controls.name.value)
+                    }}</span></label
+                  ><app-home-editor-actions
+                    [first]="cf"
+                    [last]="cl"
+                    (moved)="move(selection(), ci, $event, entry)"
+                    (removed)="remove(selection(), ci)"
+                  />
+                </li>
+              }
+            </ul>
+            <label class="grid gap-2 text-xs font-semibold"
+              ><span>{{ 'ADMIN.HOME_EDITOR.SEARCH_CHOICES' | translate }}</span
+              ><input
+                type="search"
+                [formControl]="choiceSearch"
+                maxlength="120"
+                class="min-h-11 w-full rounded-md border border-[#c9c5c7] px-3 text-sm font-normal"
+            /></label>
+            @if (choices.isLoading()) {
+              <p role="status" class="py-4 text-sm">{{ 'ADMIN.CARE.LOADING' | translate }}</p>
+            } @else if (choices.error()) {
+              <div class="py-3">
+                <p role="alert" class="text-sm text-[#811a3d]">
+                  {{ 'ADMIN.HOME_EDITOR.CHOICES_ERROR' | translate }}
+                </p>
+                <button type="button" (click)="choices.reload()" class="min-h-11 underline">
+                  {{ 'KIDS.RETRY' | translate }}
+                </button>
+              </div>
+            } @else if (choices.hasValue()) {
+              <ul
+                class="mt-3 max-h-72 divide-y divide-[#e4e3e7] overflow-y-auto rounded-lg border border-[#e4e3e7] px-3"
+              >
+                @for (choice of choices.value(); track choice.id) {
+                  <li class="flex items-center justify-between gap-3 py-2">
+                    <span class="min-w-0 text-sm wrap-anywhere">{{
+                      name(choice.name)
+                    }}</span><button
+                      type="button"
+                      (click)="addChoice(choice)"
+                      [disabled]="selected(choice) || limitReached()"
+                      class="min-h-11 shrink-0 rounded-md px-3 text-sm text-[#811a3d] disabled:opacity-40"
+                    >
+                      {{
+                        (selected(choice) ? 'ADMIN.HOME_EDITOR.SELECTED' : 'ADMIN.HOME_EDITOR.ADD')
+                          | translate
+                      }}
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="py-4 text-sm text-[#777583]">
+                    {{ 'ADMIN.HOME_EDITOR.NO_CHOICES' | translate }}
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </fieldset>
+      <div
+        class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-[#e4e3e7] bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden"
+      >
+        <button
+          type="button"
+          (click)="save(true)"
+          [disabled]="saving() || uploads() > 0"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-sm disabled:opacity-50"
+        >
+          {{ 'ADMIN.PRODUCT_EDITOR.SAVE_DRAFT' | translate }}
+        </button>
+        <button
+          type="submit"
+          [disabled]="saving() || uploads() > 0"
+          class="min-h-11 rounded-md bg-[#811a3d] px-3 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {{ (saving() ? 'ADMIN.CARE.SAVING' : 'ADMIN.PRODUCT_EDITOR.PUBLISH') | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

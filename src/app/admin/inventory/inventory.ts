@@ -1,3 +1,4 @@
+import { TableSearch } from '../../shared/components/table-search/table-search';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -13,6 +14,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Dialog } from 'primeng/dialog';
+import { Popover } from 'primeng/popover';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { FormFields } from '../../shared/components/form-fields/form-fields';
 import { FormField } from '../../shared/components/form-fields/form-field';
@@ -21,16 +23,26 @@ import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { InventoryData, InventoryQuery, InventoryRow, InventoryText } from './inventory.model';
 import { InventoryError, InventoryService } from './inventory.service';
+import { AdminPdf } from '../shared/services/admin-pdf';
 
 @Component({
   selector: 'app-inventory',
-  imports: [TranslatePipe, ReactiveFormsModule, FormFields, Pagination, Dialog],
+  imports: [
+    TableSearch,
+    TranslatePipe,
+    ReactiveFormsModule,
+    FormFields,
+    Pagination,
+    Dialog,
+    Popover,
+  ],
   providers: [InventoryService],
   templateUrl: './inventory.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Inventory {
   private readonly service = inject(InventoryService);
+  protected readonly pdf = inject(AdminPdf);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
@@ -59,10 +71,59 @@ export class Inventory {
     loader: ({ params, abortSignal }) => this.service.list(params, abortSignal),
   });
   protected readonly data = signal<InventoryData | null>(null);
-  protected readonly rows = computed(() =>
-    this.content.error() ? [] : (this.data()?.items ?? []),
+  private readonly localOrder = signal<{ sort: string; ascending: boolean } | null>(null);
+  private readonly silentSort = signal(false);
+  protected readonly order = computed(
+    () => this.localOrder() ?? { sort: this.query().sort, ascending: this.query().ascending },
   );
-  protected readonly loading = computed(() => this.content.isLoading());
+  protected readonly rows = computed(() => {
+    if (this.content.error()) return [];
+    const rows = this.data()?.items ?? [];
+    const order = this.localOrder();
+    if (!order) return rows;
+    const value = (row: InventoryRow): string | number | null => {
+      switch (order.sort) {
+        case 'product':
+          return row.name.en;
+        case 'sku':
+          return row.sku;
+        case 'available':
+          return row.available;
+        case 'reserved':
+          return row.reserved;
+        case 'physical':
+          return row.physical;
+        case 'adjustment':
+          return row.delta;
+        default:
+          return row.updatedAt === null ? null : Date.parse(row.updatedAt);
+      }
+    };
+    return [...rows].sort((a, b) => {
+      const left = value(a),
+        right = value(b);
+      if (left === null && right !== null) return 1;
+      if (right === null && left !== null) return -1;
+      const difference =
+        typeof left === 'number' && typeof right === 'number'
+          ? left - right
+          : typeof left === 'string' && typeof right === 'string'
+            ? left.localeCompare(right, 'en')
+            : 0;
+      const secondary =
+        difference === 0 &&
+        this.query().view === 'history' &&
+        a.updatedAt !== null &&
+        b.updatedAt !== null
+          ? Date.parse(a.updatedAt) - Date.parse(b.updatedAt)
+          : 0;
+      return (
+        (order.ascending ? difference || secondary : -(difference || secondary)) ||
+        a.id.localeCompare(b.id)
+      );
+    });
+  });
+  protected readonly loading = computed(() => this.content.isLoading() && !this.silentSort());
   protected readonly loadError = computed(() => {
     const error = this.content.error();
     return 'ADMIN.INVENTORY.' + (error instanceof InventoryError ? error.key : 'REQUEST_ERROR');
@@ -74,7 +135,6 @@ export class Inventory {
   protected readonly adjusting = signal<readonly InventoryRow[]>([]);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
-  protected readonly columnsOpen = signal(false);
   protected readonly visibleColumns = new FormControl(
     ['sku', 'reserved', 'physical', 'status', 'updated'],
     { nonNullable: true },
@@ -113,6 +173,7 @@ export class Inventory {
   protected readonly adjustmentFields: readonly FormField[] = [
     {
       kind: 'select',
+      truncateSelection: true,
       id: 'inventory-mode',
       labelKey: 'ADMIN.INVENTORY.MODE',
       control: this.form.controls.mode,
@@ -132,6 +193,7 @@ export class Inventory {
     },
     {
       kind: 'select',
+      truncateSelection: true,
       id: 'inventory-reason',
       labelKey: 'ADMIN.INVENTORY.REASON',
       control: this.form.controls.reason,
@@ -194,6 +256,7 @@ export class Inventory {
   protected readonly stockFields: readonly FormField[] = [
     {
       kind: 'select',
+      truncateSelection: true,
       id: 'inventory-stock',
       labelKey: 'ADMIN.INVENTORY.STOCK',
       control: this.stock,
@@ -206,6 +269,7 @@ export class Inventory {
   protected readonly directionFields: readonly FormField[] = [
     {
       kind: 'select',
+      truncateSelection: true,
       id: 'inventory-direction',
       labelKey: 'ADMIN.INVENTORY.DIRECTION',
       control: this.direction,
@@ -218,6 +282,7 @@ export class Inventory {
   protected readonly productFields = computed<readonly FormField[]>(() => [
     {
       kind: 'select',
+      truncateSelection: true,
       id: 'inventory-product',
       labelKey: 'ADMIN.INVENTORY.PRODUCT',
       control: this.product,
@@ -231,6 +296,7 @@ export class Inventory {
   protected readonly staffFields = computed<readonly FormField[]>(() => [
     {
       kind: 'select',
+      truncateSelection: true,
       id: 'inventory-staff',
       labelKey: 'ADMIN.INVENTORY.STAFF',
       control: this.staff,
@@ -255,11 +321,17 @@ export class Inventory {
   });
   constructor() {
     effect(() => {
-      if (this.content.hasValue()) this.data.set(this.content.value());
+      if (this.content.hasValue()) {
+        this.data.set(this.content.value());
+        this.localOrder.set(null);
+      }
+      if (!this.content.isLoading()) this.silentSort.set(false);
     });
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const view = params.get('view') ?? 'overview';
       if (['overview', 'low', 'history'].includes(view) && view !== this.query().view) {
+        this.localOrder.set(null);
+        this.silentSort.set(false);
         this.stock.setValue('all', { emitEvent: false });
         this.direction.setValue('all', { emitEvent: false });
         this.query.update((q) => ({
@@ -291,7 +363,10 @@ export class Inventory {
   }
   private filter(patch: Partial<InventoryQuery>): void {
     this.selected.set([]);
-    this.query.update((q) => ({ ...q, ...patch, page: 1 }));
+    const order = this.order();
+    this.localOrder.set(null);
+    this.silentSort.set(false);
+    this.query.update((q) => ({ ...q, ...order, ...patch, page: 1 }));
   }
   protected view(view: string): void {
     if (!this.saving())
@@ -303,16 +378,26 @@ export class Inventory {
   }
   protected changePage(event: PaginationChange): void {
     this.selected.set([]);
-    this.query.update((q) => ({ ...q, page: event.page, size: event.pageSize }));
+    const order = this.order();
+    this.localOrder.set(null);
+    this.silentSort.set(false);
+    this.query.update((q) => ({ ...q, ...order, page: event.page, size: event.pageSize }));
   }
   protected sort(sort: string): void {
     this.selected.set([]);
-    this.query.update((q) => ({
-      ...q,
-      sort,
-      ascending: q.sort === sort ? !q.ascending : true,
-      page: 1,
-    }));
+    const previous = this.order();
+    const order = { sort, ascending: previous.sort === sort ? !previous.ascending : true };
+    const data = this.data();
+    const complete =
+      !this.content.isLoading() &&
+      !this.content.error() &&
+      data !== null &&
+      data.total === data.items.length &&
+      this.query().page === 1;
+    this.localOrder.set(order);
+    if (complete) return;
+    this.silentSort.set(true);
+    this.query.update((q) => ({ ...q, ...order, page: 1 }));
   }
   protected toggle(id: string): void {
     this.selected.update((ids) =>
@@ -323,7 +408,7 @@ export class Inventory {
     this.selected.set(this.allSelected() ? [] : this.rows().map((row) => row.id));
   }
   protected open(row?: InventoryRow): void {
-    if (this.loading() || this.saving()) return;
+    if (this.content.isLoading() || this.saving()) return;
     const rows = row ? [row] : this.rows().filter((row) => this.selected().includes(row.id));
     if (!rows.length) return;
     this.form.reset({
@@ -375,7 +460,9 @@ export class Inventory {
       );
       this.adjusting.set([]);
       this.selected.set([]);
-      this.content.reload();
+      const order = this.order();
+      this.localOrder.set(null);
+      this.query.update((query) => ({ ...query, ...order }));
       this.notifications.success('ADMIN.INVENTORY.SAVED');
     } catch (error) {
       this.error.set(
@@ -408,14 +495,14 @@ export class Inventory {
     return value === null ? '—' : new Intl.NumberFormat(this.language.language()).format(value);
   }
   protected ariaSort(key: string): 'ascending' | 'descending' | 'none' {
-    return this.query().sort === key
-      ? this.query().ascending
+    return this.order().sort === key
+      ? this.order().ascending
         ? 'ascending'
         : 'descending'
       : 'none';
   }
-  protected exportPage(): void {
-    if (this.loading() || !this.rows().length) return;
+  protected async exportPage(): Promise<void> {
+    if (this.content.isLoading() || !this.rows().length) return;
     const history = this.query().view === 'history';
     const keys = history
       ? ['PRODUCT', 'VARIANT', 'SKU', 'PREVIOUS', 'ADJUSTMENT', 'NEW', 'REASON', 'STAFF', 'UPDATED']
@@ -444,21 +531,17 @@ export class Inventory {
             this.date(row.updatedAt),
           ],
     );
-    const csv = [keys.map((key) => this.translate.instant('ADMIN.INVENTORY.' + key)), ...values]
-      .map((row) =>
-        row
-          .map((value) => {
-            const text = String(value ?? '');
-            return '"' + (/^[=+\-@\t\r]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"';
-          })
-          .join(','),
-      )
-      .join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = 'inventory-' + this.query().view + '-page-' + this.query().page + '.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await this.pdf.download({
+      filename: 'inventory-' + this.query().view + '-page-' + this.query().page + '.pdf',
+      title: this.translate.instant('ADMIN.SIDEBAR.INVENTORY'),
+      subtitle: this.translate.instant('ADMIN.PDF.INVENTORY_SCOPE', { page: this.query().page }),
+      landscape: true,
+      sections: [
+        {
+          columns: keys.map((key) => this.translate.instant('ADMIN.INVENTORY.' + key)),
+          rows: values,
+        },
+      ],
+    });
   }
 }

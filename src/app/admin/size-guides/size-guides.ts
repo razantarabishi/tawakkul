@@ -119,6 +119,7 @@ export class SizeGuides {
   protected readonly error = signal('');
   protected readonly success = signal(false);
   protected readonly languages = ['en', 'ar'] as const;
+  protected readonly measurementLanguage = signal(this.language.language());
   protected readonly columns = new FormArray<ReturnType<typeof column>>([]);
   protected readonly rows = new FormArray<ReturnType<typeof row>>([]);
   protected readonly form = fb.group({

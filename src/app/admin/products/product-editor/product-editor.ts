@@ -22,11 +22,13 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TableModule } from 'primeng/table';
+import { Dialog } from 'primeng/dialog';
+import { ColorPicker } from 'primeng/colorpicker';
 import { LanguageService } from '../../../shared/services/language.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
-import { AdminProduct, ProductImage, ProductVariant, LocalizedText } from '../product.model';
+import { AdminProduct, ProductImage, ProductVariant, LocalizedText, ProductOption } from '../product.model';
 import { ProductError, ProductsService } from '../products.service';
 import { createProductPageForm } from '../product-page-content';
 import { ProductContentFields } from './product-content-fields';
@@ -81,6 +83,8 @@ type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled
     FormFields,
     TableModule,
     ProductContentFields,
+    Dialog,
+    ColorPicker,
   ],
   providers: [ProductsService],
   templateUrl: './product-editor.html',
@@ -144,7 +148,7 @@ export class ProductEditor {
       multiple: true,
     },
   ]);
-  private readonly variantFieldCache = new WeakMap<
+  private variantFieldCache = new WeakMap<
     ReturnType<typeof variantGroup>,
     Readonly<Record<VariantFieldKey, readonly FormField[]>>
   >();
@@ -165,6 +169,83 @@ export class ProductEditor {
   protected readonly options = computed(() =>
     this.state.hasValue() ? this.state.value().options : null,
   );
+  private readonly createdColors = signal<readonly ProductOption[]>([]);
+  private readonly colors = computed(() => {
+    const colors = new Map((this.options()?.colors ?? []).map((color) => [color.id, color]));
+    for (const color of this.createdColors()) colors.set(color.id, color);
+    return [...colors.values()].sort((a, b) => a.label.localeCompare(b.label));
+  });
+  protected readonly colorDialog = signal(false);
+  protected readonly savingColor = signal(false);
+  protected readonly colorError = signal('');
+  protected readonly colorForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)]],
+    hexCode: ['#801e3e', [Validators.required, Validators.pattern(/^#[0-9a-f]{6}$/i)]],
+  });
+  protected readonly pickerColor = new FormControl('801e3e', { nonNullable: true });
+  protected readonly colorFields: readonly FormField[] = [
+    { kind: 'input', id: 'new-color-name', labelKey: 'ADMIN.PRODUCT_EDITOR.COLOR_NAME',
+      control: this.colorForm.controls.name, maxLength: 80 },
+    { kind: 'input', id: 'new-color-hex', labelKey: 'ADMIN.PRODUCT_EDITOR.COLOR_HEX',
+      control: this.colorForm.controls.hexCode, direction: 'ltr', maxLength: 7,
+      errorKey: 'ADMIN.PRODUCT_EDITOR.COLOR_HEX_INVALID' },
+  ];
+  private colorTarget: ReturnType<typeof variantGroup> | null = null;
+  private colorRequestId = '';
+
+  protected openColor(variant: ReturnType<typeof variantGroup>): void {
+    if (this.saving() || this.savingColor() || this.colorDialog()) return;
+    this.colorTarget = variant;
+    this.colorRequestId = crypto.randomUUID();
+    this.colorError.set('');
+    this.colorForm.reset({ name: '', hexCode: '#801e3e' });
+    this.colorDialog.set(true);
+  }
+  protected closeColor(): void {
+    if (!this.savingColor()) this.colorDialog.set(false);
+  }
+  protected restoreColorFocus(): void {
+    if (this.colorTarget) {
+      this.document.getElementById('variant-color-' + this.colorTarget.controls.id.value)?.focus();
+      this.colorTarget = null;
+    }
+  }
+  protected async saveColor(): Promise<void> {
+    if (this.savingColor() || !this.colorTarget) return;
+    this.colorError.set('');
+    this.colorForm.markAllAsTouched();
+    if (this.colorForm.invalid) {
+      this.document.getElementById(this.colorForm.controls.name.invalid ? 'new-color-name' : 'new-color-hex')?.focus();
+      return;
+    }
+    const { name, hexCode } = this.colorForm.getRawValue();
+    if (this.colors().some((color) => color.label.trim().toLowerCase() === name.trim().toLowerCase())) {
+      this.colorError.set('COLOR_DUPLICATE');
+      return;
+    }
+    this.savingColor.set(true);
+    this.colorForm.disable();
+    this.pickerColor.disable();
+    try {
+      const color = await this.service.addColor(this.colorRequestId, name, hexCode);
+      this.createdColors.update((colors) => [...colors, color]);
+      this.variantFieldCache = new WeakMap();
+      if (this.variants.controls.includes(this.colorTarget)) {
+        this.colorTarget.controls.colorId.setValue(color.id);
+        this.colorTarget.controls.colorId.markAsDirty();
+      }
+      this.colorDialog.set(false);
+      this.notifications.success('ADMIN.PRODUCT_EDITOR.COLOR_ADDED');
+    } catch (error) {
+      this.colorError.set(error instanceof ProductError && error.key === 'DUPLICATE'
+        ? 'COLOR_DUPLICATE' : error instanceof ProductError && error.key === 'ACCESS_ERROR'
+          ? 'ACCESS_ERROR' : 'COLOR_SAVE_ERROR');
+    } finally {
+      this.colorForm.enable();
+      this.pickerColor.enable();
+      this.savingColor.set(false);
+    }
+  }
   protected readonly generalFields: readonly FormField[] = [
     {
       kind: 'input',
@@ -287,13 +368,15 @@ export class ProductEditor {
             kind: 'select',
             id: 'variant-color-' + id,
             labelKey: 'ADMIN.PRODUCT_EDITOR.COLOR',
+            actionLabelKey: 'ADMIN.PRODUCT_EDITOR.ADD_COLOR',
             control: variant.controls.colorId,
             hideLabel: true,
             options: [
               { value: '', label: 'ADMIN.PRODUCT_EDITOR.NONE' },
-              ...(this.options()?.colors ?? []).map((option) => ({
+              ...this.colors().map((option) => ({
                 value: option.id,
                 label: option.label,
+                swatch: option.swatch,
                 disabled: !option.active,
               })),
             ],
@@ -353,6 +436,12 @@ export class ProductEditor {
     return fields[key];
   }
   constructor() {
+    this.pickerColor.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.colorForm.controls.hexCode.setValue('#' + value);
+    });
+    this.colorForm.controls.hexCode.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      if (/^#[0-9a-f]{6}$/i.test(value)) this.pickerColor.setValue(value.slice(1), { emitEvent: false });
+    });
     this.uploadControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((files) => {
       if (files.length) void this.upload(files);
     });
@@ -498,7 +587,7 @@ export class ProductEditor {
     }
   }
   protected async save(publish: boolean): Promise<void> {
-    if (this.saving() || this.uploading() || !this.state.hasValue()) return;
+    if (this.saving() || this.uploading() || this.colorDialog() || this.savingColor() || !this.state.hasValue()) return;
     this.errorKey.set('');
     this.form.markAllAsTouched();
     if (this.form.invalid || !this.variants.length) {
@@ -603,7 +692,7 @@ export class ProductEditor {
     return error instanceof ProductError ? error.key : 'LOAD_ERROR';
   }
   canLeave(): boolean {
-    if (this.saving() || this.uploading()) return false;
+    if (this.saving() || this.uploading() || this.savingColor()) return false;
     return (
       !this.form.dirty || window.confirm(this.translate.instant('ADMIN.PRODUCT_EDITOR.UNSAVED'))
     );

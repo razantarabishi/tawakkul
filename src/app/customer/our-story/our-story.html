@@ -1,5 +1,5 @@
 <article class="text-[#0e0e0f] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]">
-  <div class="mx-auto w-full max-w-[88rem] px-5 pt-6 sm:px-8 lg:px-12">
+  <div class="mx-auto w-full max-w-[88rem] px-5 pt-4 sm:px-8 lg:px-12">
     <nav [attr.aria-label]="'SUPPORT.BREADCRUMB' | translate">
       <ol class="flex flex-wrap items-center gap-2 text-xs">
         <li>
@@ -16,18 +16,18 @@
   </div>
 
   @if (story.isLoading()) {
-    <div class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12" aria-busy="true">
-      <h1 class="text-3xl font-bold uppercase">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
-      <p role="status" class="mt-5 text-sm text-[#5c5759]">{{ 'STORY.LOADING' | translate }}</p>
-      <div aria-hidden="true" class="mt-10 h-40 bg-[#f2f0ef]"></div>
+    <div class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12" aria-busy="true">
+      <h1 class="text-2xl font-bold uppercase">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
+      <p role="status" class="mt-4 text-[0.8125rem] text-[#5c5759]">{{ 'STORY.LOADING' | translate }}</p>
+      <div aria-hidden="true" class="mt-7 h-40 bg-[#f2f0ef]"></div>
     </div>
   } @else if (story.error()) {
-    <div class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12">
-      <h1 class="text-3xl font-bold uppercase">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
-      <p role="alert" class="mt-5 text-sm text-[#5c5759]">{{ 'STORY.ERROR' | translate }}</p>
+    <div class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12">
+      <h1 class="text-2xl font-bold uppercase">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
+      <p role="alert" class="mt-4 text-[0.8125rem] text-[#5c5759]">{{ 'STORY.ERROR' | translate }}</p>
       <button
         type="button"
-        class="mt-6 min-h-12 bg-[#0e0e0f] px-7 py-3 text-xs font-semibold tracking-widest text-white uppercase hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+        class="mt-4 min-h-12 bg-[#0e0e0f] px-7 py-3 text-xs font-semibold tracking-widest text-white uppercase hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
         (click)="story.reload()"
       >
         {{ 'STORY.RETRY' | translate }}
@@ -35,16 +35,16 @@
     </div>
   } @else if (story.value(); as page) {
     <header
-      class="mx-auto w-full max-w-[88rem] px-5 pt-10 pb-16 sm:px-8 lg:px-12 lg:pt-16 lg:pb-24"
+      class="mx-auto w-full max-w-[88rem] px-5 pt-7 pb-10 sm:px-8 lg:px-12 lg:pt-10 lg:pb-16"
     >
       <p
-        class="mb-10 flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.18em] text-[#801e3e] uppercase"
+        class="mb-7 flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.18em] text-[#801e3e] uppercase"
       >
         <span aria-hidden="true" class="h-px w-8 bg-current"></span
         >{{ 'NAVBAR.OUR_STORY' | translate }}
       </p>
       <h1
-        class="text-[clamp(2.75rem,7.5vw,9rem)] leading-[0.92] font-bold tracking-[-0.03em] wrap-break-word uppercase rtl:leading-[1.3]"
+        class="text-[clamp(2.2rem,6vw,7.2rem)] leading-[0.92] font-bold tracking-[-0.03em] wrap-break-word uppercase rtl:leading-[1.3]"
       >
         @for (line of page.titleLines; track $index; let index = $index) {
           <span class="block" [class.md:ps-[14%]]="index === 1">{{ line }}</span>
@@ -58,7 +58,7 @@
       @switch (section.layout) {
         @case ('vision') {
           <section
-            class="mx-auto grid w-full max-w-[88rem] gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 lg:px-12 lg:py-32"
+            class="mx-auto grid w-full max-w-[88rem] gap-7 px-5 py-12 sm:px-8 md:grid-cols-12 lg:px-12 lg:py-20"
           >
             <h2
               class="text-[0.6875rem] font-semibold tracking-[0.18em] text-[#801e3e] uppercase md:col-span-3"
@@ -67,13 +67,13 @@
             </h2>
             <div class="md:col-span-8 md:col-start-5">
               @if (section.body) {
-                <p class="text-[clamp(1.5rem,2.5vw,2.75rem)] leading-[1.2] tracking-[-0.025em]">
+                <p class="text-[clamp(1.2rem,2vw,2.2rem)] leading-[1.2] tracking-[-0.025em]">
                   {{ section.body }}
                 </p>
               }
               @if (section.note) {
                 <p
-                  class="mt-10 max-w-xl border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-xs leading-relaxed text-[#5c5759]"
+                  class="mt-7 max-w-xl border-s-2 border-[#801e3e] bg-[#f6edf0] px-4 py-3 text-xs leading-relaxed text-[#5c5759]"
                 >
                   {{ section.note }}
                 </p>
@@ -82,24 +82,24 @@
           </section>
         }
         @case ('gallery') {
-          <section class="bg-[#0e0e0f] py-24 text-white lg:py-36">
+          <section class="bg-[#0e0e0f] py-16 text-white lg:py-24">
             <div class="mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12">
               <p class="text-[0.6875rem] font-semibold tracking-[0.18em] text-white/50 uppercase">
                 {{ section.label }}
               </p>
               <h2
-                class="mt-10 text-[clamp(2rem,4vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.03em] wrap-break-word uppercase rtl:leading-[1.3]"
+                class="mt-7 text-[clamp(1.6rem,3.2vw,3.6rem)] leading-[0.95] font-bold tracking-[-0.03em] wrap-break-word uppercase rtl:leading-[1.3]"
               >
                 @for (line of section.titleLines; track $index; let index = $index) {
                   <span class="block" [class.text-white/40]="index > 0">{{ line }}</span>
                 }
               </h2>
-              <div class="mt-16 grid gap-6 md:grid-cols-3">
+              <div class="mt-10 grid gap-4 md:grid-cols-3">
                 @for (image of section.images; track $index; let index = $index) {
                   <app-story-image
                     [image]="image"
                     shape="gallery"
-                    [class.md:mt-16]="index % 3 === 1"
+                    [class.md:mt-10]="index % 3 === 1"
                   />
                 }
               </div>
@@ -108,7 +108,7 @@
         }
         @default {
           <section
-            class="mx-auto grid w-full max-w-[88rem] items-center gap-10 px-5 py-16 sm:px-8 md:grid-cols-12 md:gap-8 lg:px-12 lg:py-28"
+            class="mx-auto grid w-full max-w-[88rem] items-center gap-7 px-5 py-10 sm:px-8 md:grid-cols-12 md:gap-6 lg:px-12 lg:py-18"
           >
             <app-story-image
               [image]="section.images[0]"
@@ -124,27 +124,27 @@
               "
             >
               <p
-                class="mb-6 flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.18em] text-[#801e3e] uppercase"
+                class="mb-4 flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.18em] text-[#801e3e] uppercase"
               >
                 <span aria-hidden="true" class="h-px w-8 shrink-0 bg-current"></span
                 >{{ section.label }}
               </p>
               <h2
-                class="text-[clamp(1.875rem,3vw,3.5rem)] leading-none font-bold tracking-[-0.03em] wrap-break-word uppercase rtl:leading-[1.3]"
+                class="text-[clamp(1.5rem,2.4vw,2.8rem)] leading-none font-bold tracking-[-0.03em] wrap-break-word uppercase rtl:leading-[1.3]"
               >
                 @for (line of section.titleLines; track $index) {
                   <span class="block">{{ line }}</span>
                 }
               </h2>
               @if (section.body) {
-                <p class="mt-6 text-base leading-[1.7] text-[#5c5759]">{{ section.body }}</p>
+                <p class="mt-4 text-sm leading-[1.7] text-[#5c5759]">{{ section.body }}</p>
               }
               @if (section.ctaLabel && section.ctaRoute) {
                 <a
                   [routerLink]="section.ctaRoute"
                   role="link"
                   [attr.aria-disabled]="section.ctaRoute ? null : 'true'"
-                  class="mt-8 inline-flex min-h-14 max-w-full items-center justify-center bg-[#0e0e0f] px-7 py-4 text-center text-xs font-semibold tracking-[0.12em] text-white uppercase hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+                  class="mt-6 inline-flex min-h-14 max-w-full items-center justify-center bg-[#0e0e0f] px-7 py-4 text-center text-xs font-semibold tracking-[0.12em] text-white uppercase hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
                   >{{ section.ctaLabel }}</a
                 >
               }
@@ -155,15 +155,12 @@
     }
 
     <section
-      class="mx-auto w-full max-w-[88rem] border-t border-[#e5e0e2] px-5 py-24 text-center sm:px-8 lg:px-12 lg:py-36"
+      class="mx-auto w-full max-w-[88rem] border-t border-[#e5e0e2] px-5 py-16 text-center sm:px-8 lg:px-12 lg:py-24"
       [attr.aria-label]="'COMMON.BRAND_NAME' | translate"
     >
-      <span
-        aria-hidden="true"
-        class="mx-auto block h-14 w-10 bg-[#801e3e] [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)]"
-      ></span>
+      <img src="brand/tawakkul-logo.svg" alt="" loading="lazy" class="mx-auto h-16 w-auto" />
       <p
-        class="mx-auto mt-10 max-w-5xl text-4xl leading-[0.95] font-bold tracking-tight wrap-break-word uppercase sm:text-6xl lg:text-8xl rtl:leading-[1.3]"
+        class="mx-auto mt-7 max-w-5xl text-3xl leading-[0.95] font-bold tracking-tight wrap-break-word uppercase sm:text-5xl lg:text-6xl rtl:leading-[1.3]"
       >
         @for (line of page.closingLines; track $index) {
           <span class="block">{{ line }}</span>
@@ -171,9 +168,9 @@
       </p>
     </section>
   } @else {
-    <div class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:px-12">
-      <h1 class="text-3xl font-bold uppercase">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
-      <p class="mt-5 text-sm text-[#5c5759]">{{ 'STORY.EMPTY' | translate }}</p>
+    <div class="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 lg:px-12">
+      <h1 class="text-2xl font-bold uppercase">{{ 'NAVBAR.OUR_STORY' | translate }}</h1>
+      <p class="mt-4 text-[0.8125rem] text-[#5c5759]">{{ 'STORY.EMPTY' | translate }}</p>
     </div>
   }
 </article>

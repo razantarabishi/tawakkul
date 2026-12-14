@@ -1,3 +1,4 @@
+import { TableSearch } from '../../shared/components/table-search/table-search';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,7 +15,6 @@ import { Dialog } from 'primeng/dialog';
 import { DOCUMENT } from '@angular/common';
 import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
-import { FormFields } from '../../shared/components/form-fields/form-fields';
 import { FormField } from '../../shared/components/form-fields/form-field';
 import { ImagePlaceholder } from '../../shared/components/image-placeholder/image-placeholder';
 import { AdminCategory, AdminCollection, CatalogText } from './catalog-management.model';
@@ -24,11 +24,11 @@ import { CategoryEditor } from './category-editor/category-editor';
 @Component({
   selector: 'app-catalog-management',
   imports: [
+    TableSearch,
     TranslatePipe,
     RouterLink,
     ReactiveFormsModule,
     Dialog,
-    FormFields,
     ImagePlaceholder,
     CategoryEditor,
   ],

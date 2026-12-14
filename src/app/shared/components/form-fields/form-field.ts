@@ -27,6 +27,7 @@ export interface TextField extends FieldBase {
   readonly maxLength?: number;
   readonly icon?: string;
   readonly endText?: string;
+  readonly passwordToggle?: boolean;
 }
 
 export interface TextareaField extends FieldBase {
@@ -39,6 +40,7 @@ export interface TextareaField extends FieldBase {
 }
 
 export interface SelectFieldOption {
+  readonly swatch?: string | null;
   readonly value: string;
   /** A translation key, or already-localized text supplied by a data service. */
   readonly label: string;
@@ -47,6 +49,8 @@ export interface SelectFieldOption {
 }
 
 export interface SelectField extends FieldBase {
+  readonly truncateSelection?: boolean;
+  readonly actionLabelKey?: string;
   readonly readOnly?: boolean;
   readonly kind: 'select';
   readonly control: FormControl<string>;

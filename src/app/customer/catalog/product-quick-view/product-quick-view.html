@@ -13,7 +13,7 @@
   styleClass="!m-4 !max-h-[92dvh] !w-5xl !max-w-[calc(100vw-2rem)] !rounded-none !border-0 !bg-white !text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]"
 >
   @if (product(); as item) {
-    <div class="grid gap-6 pb-3 md:grid-cols-2 md:gap-10">
+    <div class="grid gap-4 pb-3 md:grid-cols-2 md:gap-7">
       <div>
         <div class="relative aspect-[3/4] bg-[#f7f6f5]">
           @if (imageUrl(); as url) {
@@ -21,7 +21,7 @@
           }
           @if (item.badge || item.isNewArrival) {
             <span
-              class="absolute start-3 top-3 bg-white px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+              class="absolute start-3 top-3 rounded-md bg-white/95 px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
               >{{ item.badge ?? ('CATALOG.NEW_BADGE' | translate) }}</span
             >
           }
@@ -48,29 +48,29 @@
       </div>
       <div>
         <h2
-          class="mb-3 break-words text-[clamp(1.375rem,2.4vw,2rem)] leading-[1.1] font-semibold tracking-[-0.015em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          class="mb-3 break-words text-[clamp(1.1rem,1.92vw,1.6rem)] leading-[1.1] font-semibold tracking-[-0.015em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
         >
           {{ item.name }}
         </h2>
         @if (detail.hasValue() && detail.value(); as full) {
           <app-product-options idPrefix="quick-view-product" [detail]="full" />
         } @else {
-          <p class="mt-2 text-xl">
+          <p class="mt-2 text-lg">
             @if (item.priceVaries) {
               {{ 'CATALOG.FROM' | translate }}
             }
             {{ price() }}
           </p>
-          <p class="mt-5 text-sm leading-[1.65] whitespace-pre-line text-[#2b2b2e]">
+          <p class="mt-4 text-[0.8125rem] leading-[1.65] whitespace-pre-line text-[#2b2b2e]">
             {{ item.description }}
           </p>
-          <p class="mt-5 text-sm">{{ item.sizes.join(' · ') }}</p>
+          <p class="mt-4 text-[0.8125rem]">{{ item.sizes.join(' · ') }}</p>
           @if (detail.isLoading()) {
-            <p class="mt-5 text-xs text-[#636369]" role="status">
+            <p class="mt-4 text-xs text-[#636369]" role="status">
               {{ 'CATALOG.LOADING' | translate }}
             </p>
           } @else if (detail.error()) {
-            <p class="mt-5 text-xs leading-relaxed text-[#636369]" role="status">
+            <p class="mt-4 text-xs leading-relaxed text-[#636369]" role="status">
               {{ 'WOMEN.PRODUCT_ERROR' | translate }}
             </p>
           }
@@ -79,7 +79,7 @@
           [routerLink]="['/product', item.slug ?? item.id]"
           [queryParams]="collection() ? { collection: collection() } : null"
           (click)="closed.emit()"
-          class="mt-6 inline-flex min-h-11 items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase hover:text-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          class="mt-4 inline-flex min-h-11 items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase hover:text-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
           >{{ 'WOMEN.FULL_DETAILS' | translate
           }}<i aria-hidden="true" class="pi pi-arrow-right text-xs rtl:rotate-180"></i
         ></a>

@@ -18,14 +18,36 @@
       <i class="pi pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#82787d]" [class]="field.icon"
         aria-hidden="true"></i>
       }
-      <input [id]="field.id" [type]="field.type ?? 'text'" [formControl]="field.control"
+      <input [id]="field.id" [type]="field.type === 'password' && field.passwordToggle && visiblePasswords().has(field.id) ? 'text' : field.type ?? 'text'" [formControl]="field.control"
         [attr.autocomplete]="field.autocomplete ?? null" [attr.maxlength]="field.maxLength ?? null"
         [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
         [readOnly]="field.readOnly ?? false" [required]="required(field)" [attr.dir]="field.direction ?? null"
         [attr.aria-invalid]="invalid(field)" [attr.aria-describedby]="describedBy(field)"
         [class]="controlSizeClass(field)" [class.ps-10]="!!field.icon" [class.pe-20]="!!field.endText"
+        [class.pe-12]="field.type === 'password' && !!field.passwordToggle"
         class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right" />
-      @if (field.endText) {
+      @if (field.type === 'password' && field.passwordToggle) {
+              <button
+                type="button"
+                [disabled]="field.control.disabled"
+                (click)="togglePassword(field.id)"
+                [attr.aria-controls]="field.id"
+                [attr.aria-pressed]="visiblePasswords().has(field.id)"
+                [attr.aria-label]="
+                  (visiblePasswords().has(field.id) ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD')
+                    | translate
+                "
+                class="absolute inset-y-0 end-0 grid w-12 place-items-center text-[#717078] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed"
+              >
+                <i
+                  aria-hidden="true"
+                  class="pi"
+                  [class.pi-eye]="!visiblePasswords().has(field.id)"
+                  [class.pi-eye-slash]="visiblePasswords().has(field.id)"
+                ></i>
+              </button>
+            }
+            @if (field.endText) {
       <span aria-hidden="true"
         class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded border border-[#e4e3e7] bg-[#faf9fb] px-1.5 py-0.5 font-mono text-[10px] text-[#777583]">{{
         field.endText }}</span>
@@ -47,7 +69,7 @@
       class="block min-h-28 w-full min-w-0 resize-y border border-[#c9c5c7] bg-white px-3 py-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right"></textarea>
     }
     @case ('select') {
-    <p-select [inputId]="field.id" [formControl]="field.control" [options]="field.translatedOptions" optionLabel="label"
+    <p-select #select [inputId]="field.id" [formControl]="field.control" [options]="field.translatedOptions" optionLabel="label"
       optionValue="value" optionDisabled="disabled"
       [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : undefined"
       [filter]="field.filter ?? false" [loading]="field.loading ?? false"
@@ -59,9 +81,12 @@
               selectSizeClass(field)
             " panelStyleClass="max-w-[calc(100vw-2rem)]! rounded-none! text-sm!" [pt]="{
               root: { class: invalid(field) ? 'border-[#801e3e]!' : '', dir: field.direction },
+              dropdown: { class: field.truncateSelection ? 'w-8! shrink-0!' : '' },
               label: {
                 class:
-                  fieldSize(field) === 'sm'
+                  field.truncateSelection
+                    ? 'px-2! py-2.5! whitespace-nowrap! overflow-hidden!'
+                    : fieldSize(field) === 'sm'
                     ? 'px-3! py-2.5! whitespace-normal! wrap-anywhere'
                     : 'px-3! py-3! whitespace-normal! wrap-anywhere',
                 'aria-required': required(field),
@@ -72,7 +97,39 @@
                 class:
                   'min-h-11! whitespace-normal! wrap-anywhere aria-selected:bg-[#f6edf0]! aria-selected:text-[#801e3e]!',
               },
-            }" />
+            }">
+      <ng-template #item let-option>
+        <span class="flex min-w-0 items-center gap-2">
+          @if (option.swatch) {
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 shrink-0 border border-[#c9c5c7]">
+            <rect width="16" height="16" [attr.fill]="option.swatch" />
+          </svg>
+          }
+          <span class="min-w-0 wrap-anywhere">{{ option.label }}</span>
+        </span>
+      </ng-template>
+      <ng-template #selectedItem let-option>
+        <span class="flex min-w-0 items-center gap-2">
+          @if (option.swatch) {
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 shrink-0 border border-[#c9c5c7]">
+            <rect width="16" height="16" [attr.fill]="option.swatch" />
+          </svg>
+          }
+          <span class="min-w-0" [class.truncate]="field.truncateSelection" [class.wrap-anywhere]="!field.truncateSelection" [title]="field.truncateSelection ? option.label : null">{{ option.label }}</span>
+        </span>
+      </ng-template>
+      @if (field.actionLabelKey) {
+      <ng-template #footer>
+        <div class="border-t border-[#e4e3e7] p-1">
+          <button type="button" (click)="select.hide(true); selectAction.emit(field.id)"
+            [disabled]="field.control.disabled || field.readOnly || field.loading"
+            class="flex min-h-11 w-full items-center gap-2 rounded px-3 text-start text-sm font-medium text-[#811a3d] hover:bg-[#f6edf0] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50">
+            <i class="pi pi-plus" aria-hidden="true"></i>{{ field.actionLabelKey | translate }}
+          </button>
+        </div>
+      </ng-template>
+      }
+    </p-select>
     }
     @case ('number') {
     <input type="number" [id]="field.id" [formControl]="field.control" [attr.min]="field.min ?? null"

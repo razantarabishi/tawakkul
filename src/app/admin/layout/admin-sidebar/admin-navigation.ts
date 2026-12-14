@@ -1,7 +1,10 @@
+import type { AdminCountKey } from '../../shared/services/admin-counts';
+
 export interface AdminDestination {
   readonly key: string;
   readonly icon: string;
   readonly route: string | null;
+  readonly counter?: AdminCountKey;
 }
 export interface AdminNavigationItem extends AdminDestination {
   readonly children?: readonly AdminDestination[];
@@ -10,17 +13,23 @@ export interface AdminNavigationItem extends AdminDestination {
 // Only assign routes when the corresponding Admin feature is implemented.
 export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { key: 'DASHBOARD', icon: 'pi-objects-column', route: '/admin/dashboard' },
-  { key: 'PRODUCTS', icon: 'pi-tag', route: '/admin/products' },
-  { key: 'ORDERS', icon: 'pi-shopping-bag', route: '/admin/orders' },
+  { key: 'PRODUCTS', icon: 'pi-tag', route: '/admin/products', counter: 'products' },
+  { key: 'CUSTOMERS', icon: 'pi-users', route: '/admin/customers', counter: 'customers' },
+  { key: 'ORDERS', icon: 'pi-shopping-bag', route: '/admin/orders', counter: 'orders' },
   { key: 'CATEGORIES_COLLECTIONS', icon: 'pi-th-large', route: '/admin/categories-collections' },
-  { key: 'CUSTOM_SIZING', icon: 'pi-sliders-h', route: '/admin/custom-sizing' },
+  {
+    key: 'CUSTOM_SIZING',
+    icon: 'pi-sliders-h',
+    route: '/admin/custom-sizing',
+    counter: 'customSizing',
+  },
   { key: 'INVENTORY', icon: 'pi-box', route: '/admin/inventory' },
   {
     key: 'STOREFRONT_CONTENT',
     icon: 'pi-desktop',
     route: null,
     children: [
-      // { key: 'HOME', icon: 'pi-home', route: null },
+      { key: 'HOME', icon: 'pi-home', route: '/admin/storefront-content/home' },
       { key: 'KIDS', icon: 'pi-heart', route: '/admin/storefront-content/kids' },
       { key: 'STORY', icon: 'pi-book', route: '/admin/storefront-content/story' },
     ],
@@ -47,9 +56,14 @@ export const ADMIN_NAVIGATION_SECTIONS = [
   {
     key: 'COMMERCE',
     items: ADMIN_NAVIGATION.filter((item) =>
-      ['PRODUCTS', 'ORDERS', 'CATEGORIES_COLLECTIONS', 'CUSTOM_SIZING', 'INVENTORY'].includes(
-        item.key,
-      ),
+      [
+        'PRODUCTS',
+        'CUSTOMERS',
+        'ORDERS',
+        'CATEGORIES_COLLECTIONS',
+        'CUSTOM_SIZING',
+        'INVENTORY',
+      ].includes(item.key),
     ),
   },
   {

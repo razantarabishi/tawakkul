@@ -69,15 +69,10 @@
       </ul>
     </nav>
 
-    <a class="flex flex-col items-center justify-self-center gap-1 leading-none whitespace-nowrap"
+    <a class="flex min-h-11 items-center justify-self-center"
       [routerLink]="brand().home"
       [attr.aria-label]="'COMMON.HOME_LINK' | translate: { brand: (brand().nameKey | translate) }" (click)="close()">
-      <span class="text-[0.8125rem] font-medium text-[#801e3e]" lang="ar" dir="rtl">{{
-        brand().arabic
-        }}</span>
-      <span
-        class="ps-[0.34em] text-[1.0625rem] font-bold tracking-[0.34em] max-[22.5rem]:ps-[0.26em] max-[22.5rem]:text-[0.9375rem] max-[22.5rem]:tracking-[0.26em] sm:text-[1.1875rem]"
-        lang="en" dir="ltr">{{ brand().wordmark }}</span>
+      <img src="brand/tawakkul-logo.svg" alt="" class="h-10 w-auto sm:h-11 min-[72rem]:h-12" />
     </a>
 
     <ul class="-me-2 flex items-center justify-self-end max-[22.5rem]:-me-3">
@@ -187,6 +182,17 @@
           }
         </ul>
         }
+        @if (signedIn()) {
+          <button
+            type="button"
+            (click)="close(); signOutRequested.emit()"
+            [disabled]="signingOut()"
+            class="mt-3 flex min-h-11 w-full items-center gap-3 text-sm text-[#801e3e] focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:opacity-50"
+          >
+            <i aria-hidden="true" class="pi pi-sign-out rtl:rotate-180"></i>
+            {{ (signingOut() ? 'AUTH.SUBMITTING' : 'AUTH.SIGN_OUT') | translate }}
+          </button>
+        }
         @if (mobilePromo(); as promo) {
         <div class="mt-8">
           <app-navigation-promo [promo]="promo" [mobile]="true" (selected)="close()" />
@@ -267,7 +273,7 @@
     <ng-container *ngTemplateOutlet="icon; context: { $implicit: action.icon }" />
     @if (action.count) {
     <span aria-hidden="true"
-      class="absolute -end-2 -top-2 min-w-4 bg-[#801e3e] px-1 text-center text-[10px] leading-4 text-white">{{
+      class="absolute -end-2 -top-2 min-w-5 rounded-md bg-[#801e3e] px-1.5 text-center text-[10px] leading-4 text-white">{{
       action.count }}</span>
     }
   </span>

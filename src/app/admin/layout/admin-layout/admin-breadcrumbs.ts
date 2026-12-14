@@ -11,6 +11,9 @@ export function adminBreadcrumbs(
   const home: AdminBreadcrumb = { key: 'COMMON.HOME', route: '/admin/dashboard' };
   const section = segments[1];
   const child = segments[2];
+  if (section === 'storefront-content' && child === 'home') {
+    return [home, { key: 'ADMIN.SIDEBAR.STOREFRONT_CONTENT' }, { key: 'ADMIN.SIDEBAR.HOME' }];
+  }
   if (section === 'customer-care') {
     const labels: Readonly<Record<string, string>> = {
       faq: 'FAQ',
@@ -26,6 +29,7 @@ export function adminBreadcrumbs(
     ];
   }
   if (section === 'custom-sizing') return [home, { key: 'TAILOR.ADMIN_TITLE' }];
+  if (section === 'customers') return [home, { key: 'ADMIN.CUSTOMER_LIST.TITLE' }];
   if (section === 'orders')
     return child
       ? [home, { key: 'ORDERS.TITLE', route: '/admin/orders' }, { key: 'ORDERS.DETAIL' }]

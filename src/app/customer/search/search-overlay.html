@@ -20,7 +20,7 @@
     <h2 id="storefront-search-title" class="sr-only">{{ 'NAVBAR.SEARCH' | translate }}</h2>
     <div class="min-h-0 flex-auto overflow-y-auto overscroll-contain">
       <div
-        class="mx-auto w-full max-w-[88rem] px-5 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-8 lg:px-12 lg:pb-16 [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e]"
+        class="mx-auto w-full max-w-[88rem] px-5 pt-4 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-6 lg:px-12 lg:pb-10 [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e]"
       >
         <form
           role="search"
@@ -53,13 +53,13 @@
         </form>
 
         @if (submitted()) {
-          <p role="status" class="mt-5 text-sm text-[#5c5759]">
+          <p role="status" class="mt-4 text-[0.8125rem] text-[#5c5759]">
             {{ 'CUSTOMER.SEARCH.UNAVAILABLE' | translate }}
           </p>
         }
 
-        <div class="grid gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
-          <div class="min-w-0 space-y-8">
+        <div class="grid gap-7 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
+          <div class="min-w-0 space-y-6">
             <section aria-labelledby="search-recent-title">
               <div class="flex min-h-5 items-center justify-between gap-4">
                 <h2
@@ -83,7 +83,7 @@
                   <li>
                     <button
                       type="button"
-                      class="flex min-h-9 max-w-full items-center gap-3 text-start text-sm hover:text-[#801e3e]"
+                      class="flex min-h-9 max-w-full items-center gap-3 text-start text-[0.8125rem] hover:text-[#801e3e]"
                       (click)="search(term)"
                     >
                       <i class="pi pi-clock shrink-0 text-xs text-[#717078]" aria-hidden="true"></i
@@ -91,7 +91,7 @@
                     </button>
                   </li>
                 } @empty {
-                  <li class="py-2 text-sm text-[#717078]">
+                  <li class="py-2 text-[0.8125rem] text-[#717078]">
                     {{ 'CUSTOMER.SEARCH.NO_RECENT' | translate }}
                   </li>
                 }
@@ -110,7 +110,7 @@
                   <li>
                     <button
                       type="button"
-                      class="min-h-9 border border-[#e5e0e2] px-4 py-1.5 text-sm transition-colors hover:border-[#801e3e] hover:text-[#801e3e]"
+                      class="min-h-9 border border-[#e5e0e2] px-4 py-1.5 text-[0.8125rem] transition-colors hover:border-[#801e3e] hover:text-[#801e3e]"
                       (click)="selectSuggestion('CUSTOMER.SEARCH.QUERIES.' + suggestion)"
                     >
                       {{ 'CUSTOMER.SEARCH.QUERIES.' + suggestion | translate }}
@@ -133,7 +133,7 @@
                     @if (collection.route) {
                       <a
                         [routerLink]="collection.route"
-                        class="flex min-h-10 items-center justify-between gap-4 py-2 text-sm font-semibold uppercase hover:text-[#801e3e]"
+                        class="flex min-h-10 items-center justify-between gap-4 py-2 text-[0.8125rem] font-semibold uppercase hover:text-[#801e3e]"
                         (click)="setVisible(false)"
                         ><span>{{ collection.label | translate }}</span
                         ><i
@@ -144,7 +144,7 @@
                     } @else {
                       <button
                         type="button"
-                        class="flex min-h-10 w-full items-center justify-between gap-4 py-2 text-start text-sm font-semibold uppercase hover:text-[#801e3e]"
+                        class="flex min-h-10 w-full items-center justify-between gap-4 py-2 text-start text-[0.8125rem] font-semibold uppercase hover:text-[#801e3e]"
                         (click)="selectSuggestion(collection.label)"
                       >
                         <span>{{ collection.label | translate }}</span><i
@@ -167,7 +167,7 @@
               {{ 'CUSTOMER.SEARCH.TRENDING' | translate }}
             </h2>
             @if (trendingItems().length) {
-              <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+              <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4">
                 @for (item of trendingItems(); track item.id) {
                   <li class="min-w-0">
                     <a
@@ -180,7 +180,7 @@
                         loading="lazy"
                         class="aspect-[3/4] w-full bg-[#f2f0ef] object-cover"
                       />
-                      <h3 class="mt-2 text-sm font-medium uppercase">{{ item.name }}</h3>
+                      <h3 class="mt-2 text-[0.8125rem] font-medium uppercase">{{ item.name }}</h3>
                       <p class="mt-1 text-xs text-[#5c5759]">{{ item.priceText }}</p></a
                     >
                   </li>
@@ -192,7 +192,7 @@
                   <div class="aspect-[3/4] bg-[#f2f0ef]"></div>
                 }
               </div>
-              <p class="mt-4 text-sm text-[#717078]">
+              <p class="mt-4 text-[0.8125rem] text-[#717078]">
                 {{ 'CUSTOMER.SEARCH.NO_TRENDING' | translate }}
               </p>
             }
