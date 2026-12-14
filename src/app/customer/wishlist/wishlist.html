@@ -51,7 +51,9 @@
     </p>
   } @else if (saved.error()) {
     <div class="p-6">
-      <p role="alert" class="text-[0.8125rem] text-[#801e3e]">{{ 'CUSTOMER.WISHLIST.ERROR' | translate }}</p>
+      <p role="alert" class="text-[0.8125rem] text-[#801e3e]">
+        {{ 'CUSTOMER.WISHLIST.ERROR' | translate }}
+      </p>
       <button type="button" (click)="saved.reload()" class="mt-3 min-h-11 underline">
         {{ 'KIDS.RETRY' | translate }}
       </button>
@@ -79,30 +81,14 @@
         }
       }
     </div>
-    <nav
-      class="flex items-center justify-between gap-3 border-t border-[#e5e0e2] p-4 sm:p-7"
-      [attr.aria-label]="'CUSTOMER.WISHLIST.PAGINATION' | translate"
-    >
-      <button
-        type="button"
-        (click)="page.update(previousPage)"
-        [disabled]="page() <= 1"
-        class="min-h-11 px-3 text-[0.8125rem] disabled:opacity-40"
-      >
-        {{ 'CUSTOMER.WISHLIST.PREVIOUS' | translate }}
-      </button>
-      <span class="text-xs">{{
-        'CUSTOMER.WISHLIST.PAGE' | translate: { current: page(), total: totalPages() }
-      }}</span>
-      <button
-        type="button"
-        (click)="page.update(nextPage)"
-        [disabled]="page() >= totalPages()"
-        class="min-h-11 px-3 text-[0.8125rem] disabled:opacity-40"
-      >
-        {{ 'CUSTOMER.WISHLIST.NEXT' | translate }}
-      </button>
-    </nav>
+    <app-pagination
+      [page]="page()"
+      [pageSize]="12"
+      [pageSizeOptions]="[12]"
+      [totalItems]="saved.value().total"
+      [loading]="saved.isLoading()"
+      (pageChange)="page.set($event.page)"
+    />
   } @else {
     <div class="px-5 py-8 text-center sm:py-10">
       <div

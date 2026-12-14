@@ -1,17 +1,12 @@
 <section class="min-w-0" [attr.aria-label]="'ADMIN.CUSTOMER_LIST.TITLE' | translate">
   <div class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
-    <div class="flex flex-wrap items-center gap-3 border-b border-[#e4e3e7] p-4">
-      <app-form-fields
-        [fields]="searchFields"
-        [columns]="1"
-        size="sm"
-        class="w-full min-w-0 sm:flex-1"
-      />
+    <div class="relative flex items-center gap-3 border-b border-[#e4e3e7] p-4">
+      <app-table-search [fields]="searchFields" class="sm:flex-1" />
       <app-form-fields
         [fields]="statusFields"
         [columns]="1"
         size="sm"
-        class="w-full min-w-0 sm:w-48"
+        class="min-w-0 flex-1 sm:w-48 sm:flex-none"
       />
       <!-- <button
         type="button"

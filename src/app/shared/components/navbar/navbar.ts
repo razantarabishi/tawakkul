@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -56,6 +57,9 @@ export interface NavbarAction extends NavbarLink {
   },
 })
 export class Navbar {
+  readonly signedIn = input(false);
+  readonly signingOut = input(false);
+  readonly signOutRequested = output<void>();
   readonly brand = input.required<{
     nameKey: string;
     home: string;

@@ -1,0 +1,30 @@
+<button
+  type="button"
+  (click)="open()"
+  [attr.aria-label]="label() | translate"
+  [attr.aria-expanded]="expanded()"
+  class="grid size-11 place-items-center rounded-md border border-[#c9c5c7] text-[#801e3e] focus-visible:outline-2 focus-visible:outline-[#801e3e] sm:hidden"
+>
+  <i aria-hidden="true" class="pi pi-search"></i>
+</button>
+<div
+  tabindex="-1"
+  (keydown.escape)="close()"
+  [class.hidden]="!expanded()"
+  class="absolute inset-x-0 top-0 z-20 flex min-w-0 items-center gap-2 rounded-lg bg-white p-3 shadow-sm sm:static sm:flex sm:p-0 sm:shadow-none"
+>
+  <div class="min-w-0 flex-1">
+    @if (fields().length) {
+      <app-form-fields [fields]="fields()" [columns]="1" size="sm" />
+    }
+    <ng-content />
+  </div>
+  <button
+    type="button"
+    (click)="close()"
+    [attr.aria-label]="'CATALOG.CLOSE' | translate"
+    class="grid size-11 shrink-0 place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-[#801e3e] sm:hidden"
+  >
+    <i aria-hidden="true" class="pi pi-times"></i>
+  </button>
+</div>

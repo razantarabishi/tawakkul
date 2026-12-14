@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { AuthService } from '../../core/services/auth';
 import { CatalogProduct } from '../catalog/catalog';
 import { ProductVariant } from '../catalog/catalog-content';
-import { Tailoring } from '../../shared/models/tailoring';
+import { MEASUREMENTS, Tailoring } from '../../shared/models/tailoring';
 import { LanguageService } from '../../shared/services/language.service';
 
 export interface BagLine {
@@ -81,12 +81,22 @@ export class CartState {
     quantity: number,
     tailoring: Tailoring | null,
   ): boolean {
+    const matching = this.lines().find(
+      (line) =>
+        line.product.id === product.id &&
+        line.variant.id === variant.id &&
+        (line.tailoring === null
+          ? tailoring === null
+          : tailoring !== null &&
+            line.tailoring.notes === tailoring.notes &&
+            MEASUREMENTS.every(({ key }) => line.tailoring?.values[key] === tailoring.values[key])),
+    );
     if (
       this.pending() ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 99 ||
-      this.lines().length >= 50 ||
+      (!matching && this.lines().length >= 50) ||
       this.lines()
         .filter((line) => line.variant.id === variant.id)
         .reduce((total, line) => total + line.quantity, quantity) > 99
@@ -95,10 +105,13 @@ export class CartState {
     const owner = this.auth.user()?.id ?? null;
     this.state.set({
       owner,
-      lines: [...this.lines(), { id: crypto.randomUUID(), product, variant, quantity, tailoring }],
+      lines: matching
+        ? this.lines().map((line) =>
+            line.id === matching.id ? { ...line, quantity: line.quantity + quantity } : line,
+          )
+        : [...this.lines(), { id: crypto.randomUUID(), product, variant, quantity, tailoring }],
     });
     this.revision.set(crypto.randomUUID());
-    this.openRequested.set(true);
     return true;
   }
   remove(id: string): void {

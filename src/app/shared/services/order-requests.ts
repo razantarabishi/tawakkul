@@ -25,15 +25,36 @@ export class OrderRequests {
   async orderPage(
     page: number,
     signal: AbortSignal,
+    matches?: (order: OrderRequest) => boolean,
+    size = 20,
   ): Promise<{
     readonly items: readonly OrderRequest[];
     readonly hasNext: boolean;
+    readonly total: number | null;
   }> {
-    if (!Number.isSafeInteger(page) || page < 1 || page > 100000)
+    if (!Number.isSafeInteger(page) || page < 1 || page > 100000 || ![10, 20, 50].includes(size))
       throw new Error('Invalid pagination.');
-    const items = await this.list(page, signal);
-    const hasNext = items.length === 20 && (await this.list(page + 1, signal)).length > 0;
-    return { items, hasNext };
+    const start = (page - 1) * size;
+    const firstBatch = matches ? 1 : Math.floor(start / 20) + 1;
+    const offset = (firstBatch - 1) * 20;
+    const localStart = start - offset;
+    const end = localStart + size;
+    const items: OrderRequest[] = [];
+    // The RPC returns fixed batches of 20 orders. Resolve the requested UI
+    // page plus lookahead without changing the endpoint or inventing a total.
+    for (let batch = firstBatch; batch <= 100000; batch++) {
+      signal.throwIfAborted();
+      const orders = await this.list(batch, signal);
+      items.push(...(matches ? orders.filter(matches) : orders));
+      const exhausted = orders.length < 20;
+      if (exhausted || items.length > end)
+        return {
+          items: items.slice(localStart, end),
+          hasNext: items.length > end,
+          total: exhausted && (items.length > 0 || firstBatch === 1) ? offset + items.length : null,
+        };
+    }
+    throw new Error('Unable to resolve order page.');
   }
   async findOrder(
     id: string,

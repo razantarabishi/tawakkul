@@ -1,3 +1,4 @@
+import { TableSearch } from '../../shared/components/table-search/table-search';
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { DatePipe } from '@angular/common';
 import {
@@ -32,6 +33,7 @@ import { AdminPdf } from '../shared/services/admin-pdf';
 @Component({
   selector: 'app-orders',
   imports: [
+    TableSearch,
     CdkMenuModule,
     DatePipe,
     RouterLink,
@@ -63,6 +65,10 @@ export class Orders {
     const value = Number(this.query().get('page') ?? 1);
     return Number.isSafeInteger(value) && value >= 1 && value <= 100000 ? value : 1;
   });
+  protected readonly pageSize = computed(() => {
+    const value = Number(this.query().get('size') ?? 10);
+    return [10, 20, 50].includes(value) ? value : 10;
+  });
   private readonly searchControl = new FormControl(
     this.route.snapshot.queryParamMap.get('q') ?? '',
     { nonNullable: true },
@@ -78,10 +84,17 @@ export class Orders {
     initialValue: this.filterControl.value,
   });
   protected readonly listQuery = computed(() => ({
-    page: this.page(),
+    page: this.listPage(),
+    size: this.pageSize(),
     q: this.search() || null,
     status: this.filter() === 'all' ? null : this.filter(),
   }));
+  protected readonly listPage = computed(() =>
+    (this.query().get('q') ?? '') === this.search() &&
+    (this.query().get('status') ?? 'all') === this.filter()
+      ? this.page()
+      : 1,
+  );
   protected readonly searchFields: readonly FormField[] = [
     {
       kind: 'input',
@@ -109,28 +122,42 @@ export class Orders {
     },
   ];
   protected readonly data = resource({
-    params: () => ({ page: this.page(), id: this.detailId() }),
+    params: () => ({
+      page: this.listPage(),
+      size: this.pageSize(),
+      id: this.detailId(),
+      search: this.search().trim().toLocaleLowerCase(),
+      status: this.filter(),
+    }),
     loader: async ({ params, abortSignal }) => {
       if (params.id) {
-        const order = await this.service.findOrder(params.id, abortSignal, params.page);
-        return { items: order ? [order] : [], hasNext: false };
+        const order = await this.service.findOrder(
+          params.id,
+          abortSignal,
+          Math.floor(((params.page - 1) * params.size) / 20) + 1,
+        );
+        return { items: order ? [order] : [], hasNext: false, total: null };
       }
-      return this.service.orderPage(params.page, abortSignal);
+      return this.service.orderPage(
+        params.page,
+        abortSignal,
+        params.search || params.status !== 'all'
+          ? (order) =>
+              (params.status === 'all' || this.status(order) === params.status) &&
+              `${order.reference} ${order.customer_name} ${order.phone} ${order.checkout_contact?.['email'] ?? ''} ${order.items.map((item) => Object.values(item.product_name).join(' ')).join(' ')}`
+                .toLocaleLowerCase()
+                .includes(params.search)
+          : undefined,
+        params.size,
+      );
     },
   });
   protected readonly selected = computed(() =>
     this.detailId() && this.data.hasValue() ? this.data.value().items[0] : undefined,
   );
-  protected readonly rows = computed(() => {
-    const search = this.search().trim().toLocaleLowerCase();
-    return (this.data.hasValue() ? this.data.value().items : []).filter(
-      (order) =>
-        (this.filter() === 'all' || this.status(order) === this.filter()) &&
-        `${order.reference} ${order.customer_name} ${order.phone} ${order.checkout_contact?.['email'] ?? ''} ${order.items.map((item) => Object.values(item.product_name).join(' ')).join(' ')}`
-          .toLocaleLowerCase()
-          .includes(search),
-    );
-  });
+  protected readonly rows = computed(() =>
+    this.data.hasValue() ? [...this.data.value().items] : [],
+  );
   protected readonly timeline = computed(() =>
     (this.selected()?.items ?? [])
       .flatMap((item) =>
@@ -201,6 +228,17 @@ export class Orders {
   });
 
   constructor() {
+    effect(() => {
+      if (
+        !this.detailId() &&
+        !this.data.isLoading() &&
+        this.data.hasValue() &&
+        !this.data.value().items.length &&
+        this.listPage() > 1 &&
+        this.data.value().total === null
+      )
+        this.changePage({ page: this.listPage() - 1, pageSize: this.pageSize() });
+    });
     effect(() => {
       this.searchControl.setValue(this.query().get('q') ?? '');
       this.filterControl.setValue(this.query().get('status') ?? 'all');
@@ -314,7 +352,7 @@ export class Orders {
   protected changePage(event: PaginationChange): void {
     if (this.busy()) return;
     void this.router.navigate(['/admin/orders'], {
-      queryParams: { ...this.listQuery(), page: event.page },
+      queryParams: { ...this.listQuery(), page: event.page, size: event.pageSize },
     });
   }
   protected status(order: OrderRequest): string {

@@ -58,7 +58,7 @@ export class ProductQuickView {
   });
   protected readonly attributes = {
     title: { class: 'sr-only' },
-    header: { class: 'sticky top-0 z-10 !bg-white !px-5 !py-4 sm:!px-8' },
+    header: { class: 'sticky top-0 z-10 !justify-end !bg-white !px-5 !py-4 sm:!px-8', dir: 'ltr' },
     content: { class: '!px-5 !pb-8 sm:!px-8' },
   };
   constructor() {

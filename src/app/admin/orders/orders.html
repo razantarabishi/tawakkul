@@ -75,8 +75,7 @@
                 [disabled]="pdf.busy()"
                 class="flex min-h-11 w-full items-center gap-3 rounded px-3 text-start hover:bg-[#f8f0f3]"
               >
-                <i class="pi pi-download" aria-hidden="true"></i
-                >{{ 'ORDERS.DOWNLOAD' | translate }}
+                <i class="pi pi-download" aria-hidden="true"></i>{{ 'ORDERS.DOWNLOAD' | translate }}
               </button>
               @if (order.checkout_contact?.['email']; as email) {
                 <a
@@ -369,10 +368,19 @@
     }
   } @else {
     <div class="overflow-hidden rounded-lg border border-[#e2e1e6] bg-white">
-      <div class="space-y-3 border-b border-[#e2e1e6] p-3">
-        <div class="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+      <div class="relative space-y-3 border-b border-[#e2e1e6] p-3">
+        <div class="flex min-w-0 items-center gap-3">
           @for (field of searchFields; track field.id) {
-            <app-form-fields [fields]="[field]" [columns]="1" size="sm" />
+            @if (field.kind === 'input') {
+              <app-table-search [fields]="[field]" />
+            } @else {
+              <app-form-fields
+                [fields]="[field]"
+                [columns]="1"
+                size="sm"
+                class="min-w-0 flex-1 sm:max-w-48"
+              />
+            }
           }
         </div>
       </div>
@@ -449,10 +457,14 @@
         </ng-template>
       </p-table>
       <app-pagination
-        [page]="page()"
-        [pageSize]="20"
-        [pageSizeOptions]="[20]"
-        [hasNextPage]="data.hasValue() && data.value().hasNext"
+        [page]="listPage()"
+        [pageSize]="pageSize()"
+        [totalItems]="data.hasValue() ? (data.value().total ?? 0) : 0"
+        [hasNextPage]="
+          data.hasValue() && data.value().total !== null
+            ? null
+            : data.hasValue() && data.value().hasNext
+        "
         [loading]="data.isLoading()"
         (pageChange)="changePage($event)"
       />

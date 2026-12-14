@@ -131,7 +131,7 @@
       ><span [class.sr-only]="collapsed()">{{ 'ADMIN.SIDEBAR.' + item.key | translate }}</span>
       @if (item.counter; as key) {
         <span
-          class="min-w-5 rounded-full bg-[#f4f3f5] px-1.5 text-center leading-4 text-[#777583]"
+          class="min-w-5 rounded-md bg-[#f4f3f5] px-1.5 text-center leading-4 text-[#777583]"
           [class]="collapsed() ? 'absolute end-0 top-0 text-[9px]' : 'ms-auto text-[10px]'"
           [attr.aria-label]="
             'ADMIN.SIDEBAR.COUNT'

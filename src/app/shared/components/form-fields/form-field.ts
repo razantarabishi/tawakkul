@@ -49,6 +49,7 @@ export interface SelectFieldOption {
 }
 
 export interface SelectField extends FieldBase {
+  readonly truncateSelection?: boolean;
   readonly actionLabelKey?: string;
   readonly readOnly?: boolean;
   readonly kind: 'select';

@@ -4,9 +4,11 @@ import {
   computed,
   inject,
   resource,
+  signal,
   viewChild,
 } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
+import { NotificationService } from '../../../shared/services/notification.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Footer, FooterLink, FooterSocialLink } from '../../../shared/components/footer/footer';
 import {
@@ -39,7 +41,23 @@ const SIZE_GUIDE = SUPPORT_PAGES.size;
 export class CustomerLayout {
   private readonly bag = inject(CartState);
   private readonly wishlist = inject(WishlistState);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
+  protected readonly signingOut = signal(false);
+  private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationService);
+  protected async signOut(): Promise<void> {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    try {
+      await this.auth.signOut();
+      this.notifications.success('AUTH.SIGNED_OUT');
+      await this.router.navigate(['/login'], { replaceUrl: true });
+    } catch {
+      this.notifications.error('AUTH.ERRORS.SIGN_OUT');
+    } finally {
+      this.signingOut.set(false);
+    }
+  }
   private readonly language = inject(LanguageService);
   private readonly catalogService = inject(CatalogService);
   protected readonly navigationPromos = resource({

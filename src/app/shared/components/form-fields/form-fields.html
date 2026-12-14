@@ -81,9 +81,12 @@
               selectSizeClass(field)
             " panelStyleClass="max-w-[calc(100vw-2rem)]! rounded-none! text-sm!" [pt]="{
               root: { class: invalid(field) ? 'border-[#801e3e]!' : '', dir: field.direction },
+              dropdown: { class: field.truncateSelection ? 'w-8! shrink-0!' : '' },
               label: {
                 class:
-                  fieldSize(field) === 'sm'
+                  field.truncateSelection
+                    ? 'px-2! py-2.5! whitespace-nowrap! overflow-hidden!'
+                    : fieldSize(field) === 'sm'
                     ? 'px-3! py-2.5! whitespace-normal! wrap-anywhere'
                     : 'px-3! py-3! whitespace-normal! wrap-anywhere',
                 'aria-required': required(field),
@@ -112,7 +115,7 @@
             <rect width="16" height="16" [attr.fill]="option.swatch" />
           </svg>
           }
-          <span class="min-w-0 wrap-anywhere">{{ option.label }}</span>
+          <span class="min-w-0" [class.truncate]="field.truncateSelection" [class.wrap-anywhere]="!field.truncateSelection" [title]="field.truncateSelection ? option.label : null">{{ option.label }}</span>
         </span>
       </ng-template>
       @if (field.actionLabelKey) {

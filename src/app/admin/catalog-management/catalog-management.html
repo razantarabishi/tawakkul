@@ -149,10 +149,10 @@
       }
     </ul>
   } @else {
-    <div class="mb-5 flex flex-wrap items-center gap-3">
-      <app-form-fields class="w-full max-w-72" [fields]="filterFields" [columns]="1" size="sm" />
+    <div class="relative mb-5 flex flex-wrap items-center gap-3">
+      <app-table-search [fields]="filterFields" class="order-0 sm:max-w-72" />
       <div
-        class="inline-flex gap-1 rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-1"
+        class="order-2 inline-flex w-full gap-1 rounded-md border border-[#e4e3e7] bg-[#f7f7f9] p-1 sm:order-1 sm:w-auto"
         role="group"
         [attr.aria-label]="'ADMIN.CATALOG.STATUS' | translate"
       >
@@ -161,13 +161,13 @@
             type="button"
             (click)="status.setValue(item)"
             [attr.aria-pressed]="status.value === item"
-            class="min-h-9 rounded px-3 text-xs text-[#777583] aria-pressed:bg-white aria-pressed:text-[#141416] aria-pressed:shadow-sm"
+            class="min-h-9 flex-1 rounded px-3 text-xs sm:flex-none text-[#777583] aria-pressed:bg-white aria-pressed:text-[#141416] aria-pressed:shadow-sm"
           >
             {{ 'ADMIN.CATALOG.' + item.toUpperCase() | translate }}
           </button>
         }
       </div>
-      <div class="w-full sm:ms-auto sm:w-auto">
+      <div class="order-1 ms-auto shrink-0 sm:order-2">
         <button
           type="button"
           [disabled]="!data() || content.isLoading() || pending()"

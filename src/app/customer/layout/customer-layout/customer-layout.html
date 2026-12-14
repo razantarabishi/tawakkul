@@ -9,6 +9,9 @@
     [brand]="brand"
     [links]="navigation()"
     [actions]="actions()"
+    [signedIn]="!!auth.user()"
+    [signingOut]="signingOut()"
+    (signOutRequested)="signOut()"
     [promos]="navigationPromos.hasValue() ? navigationPromos.value() : []"
     [mobileSupportLinks]="mobileSupportLinks"
   />

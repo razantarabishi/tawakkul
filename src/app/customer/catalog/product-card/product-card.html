@@ -25,7 +25,7 @@
     >
       @if (!product().available || product().badge || product().isNewArrival) {
         <span
-          class="col-start-1 row-start-1 mt-1 min-w-0 justify-self-start rounded-sm px-1.5 py-1 text-[0.625rem] leading-snug font-semibold tracking-wide wrap-anywhere uppercase md:mt-1.5 md:ms-1.5 md:px-2.5 md:py-1.5 md:tracking-[0.18em] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          class="col-start-1 row-start-1 mt-1 min-w-0 justify-self-start rounded-md px-2 py-1.5 text-[0.5625rem] leading-snug font-semibold tracking-[0.06em] text-balance uppercase md:mt-1.5 md:ms-1.5 md:px-2.5 md:py-1.5 md:tracking-[0.12em] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
           [class]="product().available ? 'bg-white text-[#0e0e0f]' : 'bg-[#f2f0ef] text-[#5c5759]'"
         >
           {{

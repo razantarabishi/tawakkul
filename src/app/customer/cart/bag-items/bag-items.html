@@ -4,7 +4,7 @@
       <a
         [routerLink]="['/product', line.product.slug || line.product.id]"
         (click)="followed.emit()"
-        class="block shrink-0 bg-[#f7f5f6]"
+        class="block shrink-0 self-start overflow-hidden rounded-sm bg-[#f7f5f6]"
         [class]="mode() === 'summary' ? 'w-16' : mode() === 'drawer' ? 'w-24' : 'w-24 sm:w-36'"
       >
         @if (line.product.imageUrl) {
@@ -28,7 +28,7 @@
             >{{ line.product.name }}</a
           >
           <p class="text-[0.8125rem]">
-            {{ bag.money(line.variant.price * line.quantity, line.product.currency) }}
+            {{ bag.money(line.variant.price, line.product.currency) }}
           </p>
         </div>
         <p class="mt-2 text-xs text-[#636369]">

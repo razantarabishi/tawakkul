@@ -1,3 +1,4 @@
+import { TableSearch } from '../../shared/components/table-search/table-search';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,7 +22,7 @@ import { CustomersService } from './customers.service';
 
 @Component({
   selector: 'app-customers',
-  imports: [TranslatePipe, TableModule, FormFields, Pagination],
+  imports: [TableSearch, TranslatePipe, TableModule, FormFields, Pagination],
   providers: [CustomersService],
   templateUrl: './customers.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
