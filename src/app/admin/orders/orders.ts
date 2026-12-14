@@ -27,6 +27,7 @@ import {
 import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { OrderRequests } from '../../shared/services/order-requests';
+import { AdminPdf } from '../shared/services/admin-pdf';
 
 @Component({
   selector: 'app-orders',
@@ -47,6 +48,7 @@ export class Orders {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(OrderRequests);
+  protected readonly pdf = inject(AdminPdf);
   private readonly translations = inject(TranslateService);
   private readonly notifications = inject(NotificationService);
   protected readonly language = inject(LanguageService);
@@ -218,94 +220,72 @@ export class Orders {
     this.orderEditing.set(true);
     this.statusControl.setValue(status);
   }
-  protected printOrder(): void {
-    window.print();
-  }
-  protected downloadOrder(): void {
+  protected async downloadOrder(): Promise<void> {
     const order = this.selected();
     if (!order) return;
-    const label = (key: string): string => String(this.translations.instant('ORDERS.' + key));
-    const escape = (value: string): string =>
-      value.replace(
-        /[&<>"']/g,
-        (char) =>
-          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char,
-      );
+    const label = (key: string): string => this.translations.instant('ORDERS.' + key);
     const quote = order.checkout_quote;
-    const rows = order.items
-      .map(
-        (item) =>
-          '<tr><td>' +
-          escape(this.productName(item)) +
-          '</td><td>' +
-          escape(item.color_name + ' / ' + item.size_name) +
-          '</td><td>' +
-          item.quantity +
-          '</td><td>' +
-          escape(this.money(item.unit_price * item.quantity, item.currency)) +
-          '</td></tr>',
-      )
-      .join('');
-    const html =
-      '<!doctype html><html lang="' +
-      this.language.language() +
-      '" dir="' +
-      this.language.direction() +
-      '"><meta charset="utf-8"><title>' +
-      escape(label('ORDER')) +
-      ' #' +
-      order.reference +
-      '</title><body><h1>' +
-      escape(label('ORDER')) +
-      ' #' +
-      order.reference +
-      '</h1><p>' +
-      escape(order.customer_name) +
-      '<br>' +
-      escape(order.phone) +
-      '<br>' +
-      escape(order.checkout_contact?.['email'] ?? '') +
-      '</p><p>' +
-      escape(this.address(order)) +
-      '</p><table><thead><tr><th>' +
-      escape(label('ITEM')) +
-      '</th><th>' +
-      escape(label('SIZE')) +
-      '</th><th>' +
-      escape(label('QUANTITY')) +
-      '</th><th>' +
-      escape(label('TOTAL')) +
-      '</th></tr></thead><tbody>' +
-      rows +
-      '</tbody></table>' +
-      (quote
-        ? '<p>' +
-          escape(label('SUBTOTAL')) +
-          ': ' +
-          escape(this.money(quote.subtotal, quote.currency)) +
-          '<br>' +
-          escape(label('DELIVERY')) +
-          ': ' +
-          escape(this.money(quote.shipping, quote.currency)) +
-          '<br>' +
-          escape(label('DISCOUNT')) +
-          ': ' +
-          escape(this.money(quote.discount, quote.currency)) +
-          '<br><strong>' +
-          escape(label('TOTAL')) +
-          ': ' +
-          escape(this.money(quote.total, quote.currency)) +
-          '</strong></p>'
-        : '') +
-      '<p>' +
-      escape(label('PAYMENT_HINT')) +
-      '</p></body></html>';
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'order-' + order.reference + '.html';
-    link.click();
-    URL.revokeObjectURL(url);
+    const totals = quote
+      ? [
+          [label('SUBTOTAL'), this.money(quote.subtotal, quote.currency)],
+          [label('DELIVERY'), this.money(quote.shipping, quote.currency)],
+          [label('DISCOUNT'), this.money(quote.discount, quote.currency)],
+          [label('TOTAL'), this.money(quote.total, quote.currency)],
+        ]
+      : this.subtotal(order).map((value) => [
+          label('SUBTOTAL'),
+          this.money(value.amount, value.currency),
+        ]);
+    await this.pdf.download({
+      filename: 'order-' + order.reference + '.pdf',
+      title: label('ORDER') + ' #' + order.reference,
+      subtitle: new Intl.DateTimeFormat(this.language.language(), {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(order.created_at)),
+      sections: [
+        {
+          columns: [],
+          rows: [
+            [label('CUSTOMER'), order.customer_name],
+            [label('PHONE'), order.phone],
+            [label('EMAIL'), order.checkout_contact?.['email'] ?? '—'],
+            [label('ADDRESS'), this.address(order)],
+            [
+              label('STATUS'),
+              this.translations.instant(
+                this.status(order) === 'mixed'
+                  ? 'ORDERS.MIXED'
+                  : 'TAILOR.STATUS.' + this.status(order),
+              ),
+            ],
+          ],
+        },
+        {
+          title: label('ITEMS'),
+          columns: [
+            label('ITEM'),
+            label('COLOUR'),
+            label('SIZE'),
+            label('QUANTITY'),
+            label('UNIT_PRICE'),
+            label('TOTAL'),
+            label('STATUS'),
+          ],
+          rows: order.items.map((item) => [
+            this.productName(item),
+            item.color_name,
+            item.size_name,
+            item.quantity,
+            this.money(item.unit_price, item.currency),
+            this.money(item.unit_price * item.quantity, item.currency),
+            this.translations.instant('TAILOR.STATUS.' + item.status),
+          ]),
+        },
+        { columns: [], rows: totals },
+        { title: label('PAYMENT'), columns: [], rows: [[label('PAYMENT_HINT')]] },
+      ],
+    });
   }
   protected manageOrder(): void {
     const item = this.manageableItems()[0];

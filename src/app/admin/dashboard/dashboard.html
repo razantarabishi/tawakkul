@@ -32,27 +32,8 @@
       </label>
       <button
         type="button"
-        (click)="compare.set(!compare())"
-        [attr.aria-pressed]="compare()"
-        class="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-      >
-        <span
-          class="relative h-4 w-7 rounded-full"
-          [class.bg-[#811a3d]]="compare()"
-          [class.bg-[#c7c5cb]]="!compare()"
-          aria-hidden="true"
-          ><span
-            class="absolute start-0.5 top-0.5 size-3 rounded-full bg-white transition-transform"
-            [class.translate-x-3]="compare() && language.direction() === 'ltr'"
-            [class.-translate-x-3]="compare() && language.direction() === 'rtl'"
-          ></span
-        ></span>
-        {{ 'ADMIN.COMPARE' | translate }}
-      </button>
-      <button
-        type="button"
         (click)="exportOverview()"
-        [disabled]="!orders.hasValue() || orders.isLoading()"
+        [disabled]="!orders.hasValue() || orders.isLoading() || pdf.busy()"
         class="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#e4e3e7] bg-white px-3 text-xs focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
       >
         <i class="pi pi-download text-xs" aria-hidden="true"></i

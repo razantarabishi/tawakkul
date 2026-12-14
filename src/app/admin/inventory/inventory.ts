@@ -21,6 +21,7 @@ import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { InventoryData, InventoryQuery, InventoryRow, InventoryText } from './inventory.model';
 import { InventoryError, InventoryService } from './inventory.service';
+import { AdminPdf } from '../shared/services/admin-pdf';
 
 @Component({
   selector: 'app-inventory',
@@ -31,6 +32,7 @@ import { InventoryError, InventoryService } from './inventory.service';
 })
 export class Inventory {
   private readonly service = inject(InventoryService);
+  protected readonly pdf = inject(AdminPdf);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
@@ -414,7 +416,7 @@ export class Inventory {
         : 'descending'
       : 'none';
   }
-  protected exportPage(): void {
+  protected async exportPage(): Promise<void> {
     if (this.loading() || !this.rows().length) return;
     const history = this.query().view === 'history';
     const keys = history
@@ -444,21 +446,17 @@ export class Inventory {
             this.date(row.updatedAt),
           ],
     );
-    const csv = [keys.map((key) => this.translate.instant('ADMIN.INVENTORY.' + key)), ...values]
-      .map((row) =>
-        row
-          .map((value) => {
-            const text = String(value ?? '');
-            return '"' + (/^[=+\-@\t\r]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"';
-          })
-          .join(','),
-      )
-      .join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = 'inventory-' + this.query().view + '-page-' + this.query().page + '.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await this.pdf.download({
+      filename: 'inventory-' + this.query().view + '-page-' + this.query().page + '.pdf',
+      title: this.translate.instant('ADMIN.SIDEBAR.INVENTORY'),
+      subtitle: this.translate.instant('ADMIN.PDF.INVENTORY_SCOPE', { page: this.query().page }),
+      landscape: true,
+      sections: [
+        {
+          columns: keys.map((key) => this.translate.instant('ADMIN.INVENTORY.' + key)),
+          rows: values,
+        },
+      ],
+    });
   }
 }

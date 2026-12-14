@@ -143,11 +143,29 @@
       ariaCurrentWhenActive="page"
       (click)="navigated.emit()"
       [attr.title]="collapsed() ? ('ADMIN.SIDEBAR.' + item.key | translate) : null"
-      class="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 text-[12px] leading-relaxed hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] lg:min-h-8"
+      class="relative flex min-h-11 items-center gap-3 rounded-md px-2 py-2 text-[12px] leading-relaxed hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d] lg:min-h-8"
       [class]="collapsed() ? 'justify-center' : ''"
       ><i class="pi w-4 shrink-0 text-center text-sm" [class]="item.icon" aria-hidden="true"></i
-      ><span [class.sr-only]="collapsed()">{{ 'ADMIN.SIDEBAR.' + item.key | translate }}</span></a
-    >
+      ><span [class.sr-only]="collapsed()">{{ 'ADMIN.SIDEBAR.' + item.key | translate }}</span>
+      @if (item.counter; as key) {
+        <span
+          class="min-w-5 rounded-full bg-[#f4f3f5] px-1.5 text-center leading-4 text-[#777583]"
+          [class]="collapsed() ? 'absolute end-0 top-0 text-[9px]' : 'ms-auto text-[10px]'"
+          [attr.aria-label]="
+            'ADMIN.SIDEBAR.COUNT'
+              | translate
+                : {
+                    label: ('ADMIN.SIDEBAR.' + item.key | translate),
+                    count:
+                      count(key) === null
+                        ? ('ADMIN.SIDEBAR.COUNT_UNAVAILABLE' | translate)
+                        : language.formatInteger(count(key) ?? 0),
+                  }
+          "
+          >{{ count(key) === null ? '—' : language.formatInteger(count(key) ?? 0) }}</span
+        >
+      }
+    </a>
   } @else {
     <span
       role="link"

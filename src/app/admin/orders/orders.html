@@ -63,7 +63,8 @@
             >
               <button
                 cdkMenuItem
-                (cdkMenuItemTriggered)="printOrder()"
+                (cdkMenuItemTriggered)="downloadOrder()"
+                [disabled]="pdf.busy()"
                 class="flex min-h-11 w-full items-center gap-3 rounded px-3 text-start hover:bg-[#f8f0f3]"
               >
                 <i class="pi pi-print" aria-hidden="true"></i>{{ 'ORDERS.PRINT' | translate }}
@@ -71,9 +72,11 @@
               <button
                 cdkMenuItem
                 (cdkMenuItemTriggered)="downloadOrder()"
+                [disabled]="pdf.busy()"
                 class="flex min-h-11 w-full items-center gap-3 rounded px-3 text-start hover:bg-[#f8f0f3]"
               >
-                <i class="pi pi-download" aria-hidden="true"></i>{{ 'ORDERS.DOWNLOAD' | translate }}
+                <i class="pi pi-download" aria-hidden="true"></i
+                >{{ 'ORDERS.DOWNLOAD' | translate }}
               </button>
               @if (order.checkout_contact?.['email']; as email) {
                 <a

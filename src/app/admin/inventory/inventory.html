@@ -43,7 +43,7 @@
         <button
           type="button"
           (click)="exportPage()"
-          [disabled]="loading() || !rows().length"
+          [disabled]="loading() || !rows().length || pdf.busy()"
           class="min-h-11 rounded-md border border-[#e4e3e7] bg-white px-4 text-sm disabled:opacity-50"
         >
           <i class="pi pi-download me-2" aria-hidden="true"></i
@@ -127,7 +127,7 @@
                     [checked]="allSelected()"
                     [indeterminate]="selected().length > 0 && !allSelected()"
                     (change)="selectAll()"
-                    [disabled]="loading() || !rows().length"
+                    [disabled]="loading() || !rows().length || pdf.busy()"
                     [attr.aria-label]="'ADMIN.INVENTORY.SELECT_ALL' | translate"
                     class="size-4 accent-[#811a3d]"
                   />

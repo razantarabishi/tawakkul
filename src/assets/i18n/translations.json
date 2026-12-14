@@ -217,6 +217,13 @@
       "YOUTUBE": "YouTube"
     },
     "ADMIN": {
+      "PDF": {
+        "PAGE": "Page",
+        "ERROR": "Unable to create the PDF. Please try again.",
+        "INVENTORY_SCOPE": "Current filtered inventory page {{page}}",
+        "PRINT": "Download order PDF for printing",
+        "DOWNLOAD": "Download order summary (PDF)"
+      },
       "CARE": {
         "DELETE_QUESTION": "Delete this question?",
         "DELETE_SECTION": "Delete this section?",
@@ -696,6 +703,8 @@
         "COLLAPSE": "Collapse",
         "EXPAND": "Expand navigation",
         "WORKSPACE": "Manager workspace",
+        "COUNT": "{{label}}: {{count}}",
+        "COUNT_UNAVAILABLE": "Count unavailable",
         "CUSTOM_SIZING": "Custom Sizing",
         "ORDERS": "Orders"
       },
@@ -1785,6 +1794,13 @@
       "YOUTUBE": "يوتيوب"
     },
     "ADMIN": {
+      "PDF": {
+        "PAGE": "صفحة",
+        "ERROR": "تعذّر إنشاء ملف PDF. يُرجى المحاولة مجدداً.",
+        "INVENTORY_SCOPE": "صفحة المخزون المصفّاة الحالية {{page}}",
+        "PRINT": "تنزيل PDF الطلب للطباعة",
+        "DOWNLOAD": "تنزيل ملخّص الطلب (PDF)"
+      },
       "CARE": {
         "DELETE_QUESTION": "حذف هذا السؤال؟",
         "DELETE_SECTION": "حذف هذا القسم؟",
@@ -2264,6 +2280,8 @@
         "COLLAPSE": "طي القائمة",
         "EXPAND": "توسيع التنقل",
         "WORKSPACE": "مساحة عمل المدير",
+        "COUNT": "{{label}}: {{count}}",
+        "COUNT_UNAVAILABLE": "العدد غير متاح",
         "CUSTOM_SIZING": "المقاسات الخاصة",
         "ORDERS": "الطلبات"
       },

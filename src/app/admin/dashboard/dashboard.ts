@@ -11,10 +11,10 @@ import { HighchartsChartComponent, providePartialHighcharts } from 'highcharts-a
 import type { Options, SeriesAreasplineOptions } from 'highcharts';
 import { TableModule } from 'primeng/table';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LanguageService } from '../../shared/services/language.service';
 import { DashboardService } from './dashboard.service';
+import { AdminPdf } from '../shared/services/admin-pdf';
 import { RouterLink } from '@angular/router';
 import { InventoryService } from '../inventory/inventory.service';
 import { InventoryText } from '../inventory/inventory.model';
@@ -47,11 +47,11 @@ export class Dashboard {
   protected readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly service = inject(DashboardService);
-  private readonly document = inject(DOCUMENT);
+  protected readonly pdf = inject(AdminPdf);
   protected readonly days = signal(30);
   protected readonly periods = [7, 30, 90];
   protected readonly periodControl = new FormControl('30', { nonNullable: true });
-  protected readonly compare = signal(true);
+  protected readonly compare = signal(false);
   protected readonly chartView = signal<'orders' | 'catalog'>('orders');
   protected readonly orders = resource({
     loader: ({ abortSignal }) => this.service.loadOrders(abortSignal),
@@ -185,52 +185,33 @@ export class Dashboard {
       signDisplay: 'exceptZero',
     }).format(value);
   }
-  protected exportOverview(): void {
+  protected async exportOverview(): Promise<void> {
     const t = (key: string): string => this.translate.instant('ADMIN.STORE_OVERVIEW.' + key);
-    const rows = [
-      [t('METRIC'), t('CURRENT'), t('PREVIOUS'), t('SCOPE_LABEL')],
-      ...this.overviewMetrics().flatMap((metric) =>
-        metric.values.length
-          ? metric.values.map((value) => [
-              this.translate.instant(metric.titleKey),
-              value.current,
-              this.compare() ? (value.previous ?? '—') : '—',
-              this.translate.instant(metric.hint),
-            ])
-          : [
-              [
-                this.translate.instant(metric.titleKey),
-                '—',
-                '—',
-                this.translate.instant(metric.hint),
-              ],
-            ],
-      ),
-      [
-        t('PERIOD_LABEL'),
-        this.translate.instant('ADMIN.ANALYTICS.DAYS', { days: this.days() }),
-        '',
-        t('ORDER_SCOPE'),
+    await this.pdf.download({
+      filename: 'tawakkul-overview-' + this.days() + '-days.pdf',
+      title: this.translate.instant('ADMIN.OVERVIEW_TITLE'),
+      subtitle: this.translate.instant('ADMIN.ANALYTICS.DAYS', { days: this.days() }),
+      sections: [
+        {
+          columns: [t('METRIC'), t('CURRENT'), t('SCOPE_LABEL')],
+          rows: this.overviewMetrics().flatMap((metric) =>
+            metric.values.length
+              ? metric.values.map((value) => [
+                  this.translate.instant(metric.titleKey),
+                  value.current,
+                  this.translate.instant(metric.hint),
+                ])
+              : [
+                  [
+                    this.translate.instant(metric.titleKey),
+                    '—',
+                    this.translate.instant(metric.hint),
+                  ],
+                ],
+          ),
+        },
       ],
-    ];
-    const csv =
-      '\uFEFF' +
-      rows
-        .map((row) =>
-          row
-            .map(
-              (value) =>
-                '"' + (/^[=+\-@\t\r\n]/.test(value) ? "'" : '') + value.replace(/"/g, '""') + '"',
-            )
-            .join(','),
-        )
-        .join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = 'tawakkul-overview-' + this.days() + '-days.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
   }
   protected readonly orderValues = computed(() => this.merchandiseTotals(this.selectedOrders()));
   protected readonly orderStatuses = computed(() =>
