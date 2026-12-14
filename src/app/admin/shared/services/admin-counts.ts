@@ -1,40 +1,43 @@
 import { DOCUMENT } from '@angular/common';
-import { computed, inject, Injectable, resource, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, resource, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter, fromEvent } from 'rxjs';
+import { fromEvent } from 'rxjs';
 import { AuthService } from '../../../core/services/auth';
 import { SupabaseService } from '../../../core/services/supabase';
 import { parseOrderRequests } from '../../../shared/models/order-request';
 import { numericValue, objectValue } from '../../../shared/utils/data-value';
 
-export type AdminCountKey = 'products' | 'orders' | 'customSizing';
+export type AdminCountKey = 'products' | 'customers' | 'orders' | 'customSizing';
 type AdminCountValues = Readonly<Record<AdminCountKey, number | null>>;
 
 @Injectable()
 export class AdminCounts {
   private readonly client = inject(SupabaseService).client;
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
-  private readonly revision = signal(0);
+  private readonly cached = signal<{
+    user: string;
+    values: AdminCountValues;
+  } | null>(null);
   private readonly state = resource({
-    params: () =>
-      this.auth.user() ? { user: this.auth.user()?.id, revision: this.revision() } : undefined,
+    params: () => this.auth.user()?.id,
     loader: ({ abortSignal }) => this.load(abortSignal),
   });
-  readonly values = computed<AdminCountValues>(() =>
-    this.state.hasValue()
-      ? this.state.value()
-      : { products: null, orders: null, customSizing: null },
-  );
+  readonly values = computed<AdminCountValues>(() => {
+    const cached = this.cached();
+    return cached && cached.user === this.auth.user()?.id
+      ? cached.values
+      : { products: null, customers: null, orders: null, customSizing: null };
+  });
 
   constructor() {
-    this.router.events
-      .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => this.refresh());
+    effect(() => {
+      const user = this.auth.user()?.id;
+      if (!user) {
+        this.cached.set(null);
+      } else if (this.state.hasValue()) {
+        this.cached.set({ user, values: this.state.value() });
+      }
+    });
     const window = inject(DOCUMENT).defaultView;
     if (window)
       fromEvent(window, 'focus')
@@ -43,7 +46,7 @@ export class AdminCounts {
   }
 
   refresh(): void {
-    this.revision.update((value) => value + 1);
+    this.state.reload();
   }
 
   private count(value: unknown): number {
@@ -53,6 +56,29 @@ export class AdminCounts {
   }
 
   private async load(signal: AbortSignal): Promise<AdminCountValues> {
+    const [store, customers] = await Promise.all([
+      this.loadStoreCounts(signal),
+      this.client
+        .rpc('get_admin_customers', {
+          p_search: '',
+          p_status: 'all',
+          p_page: 1,
+          p_size: 10,
+        })
+        .abortSignal(signal),
+    ]);
+    const cached = this.cached();
+    return {
+      ...store,
+      customers: customers.error
+        ? cached && cached.user === this.auth.user()?.id
+          ? cached.values.customers
+          : null
+        : this.count(objectValue(customers.data)['total']),
+    };
+  }
+
+  private async loadStoreCounts(signal: AbortSignal): Promise<Omit<AdminCountValues, 'customers'>> {
     const { data, error } = await this.client
       .rpc('get_admin_navigation_counts')
       .abortSignal(signal);

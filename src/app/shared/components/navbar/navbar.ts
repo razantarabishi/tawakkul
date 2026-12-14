@@ -58,8 +58,6 @@ export interface NavbarAction extends NavbarLink {
 export class Navbar {
   readonly brand = input.required<{
     nameKey: string;
-    wordmark: string;
-    arabic: string;
     home: string;
   }>();
   readonly links = input.required<readonly (NavbarLink | NavbarGroup)[]>();

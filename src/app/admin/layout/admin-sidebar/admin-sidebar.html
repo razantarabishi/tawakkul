@@ -4,33 +4,15 @@
   <a
     routerLink="/admin/dashboard"
     (click)="navigated.emit()"
-    class="flex min-h-15 shrink-0 items-center gap-2.5 px-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#811a3d]"
-    [class]="collapsed() ? '!justify-center !px-2' : ''"
+    class="flex min-h-15 shrink-0 items-center justify-center px-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#811a3d]"
     [attr.aria-label]="'ADMIN.SIDEBAR.DASHBOARD_LINK' | translate"
   >
-    <span
-      class="grid size-8 shrink-0 place-items-center rounded-md bg-[#811a3d] text-sm text-white"
-      lang="ar"
-      >ت</span
-    >
-    <span [class.sr-only]="collapsed()"
-      ><span class="block text-[13px] font-semibold tracking-[0.24em]" lang="en">TAWAKKUL</span
-      ><span class="mt-0.5 block text-[9px] tracking-[0.18em] text-[#777583]" lang="en"
-        >MODEST <span class="ms-1" lang="ar">توكّل</span></span
-      ></span
-    >
+    <img
+      src="brand/tawakkul-logo.svg" alt=""
+      class="h-auto shrink-0"
+      [class]="collapsed() ? 'w-10' : 'w-20'"
+    />
   </a>
-  @if (!collapsed()) {
-    <div
-      class="mx-3 mb-1 flex shrink-0 items-center gap-2 rounded-md border border-[#e4e3e7] px-2.5 py-2"
-    >
-      <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-emerald-700"></span>
-      <div class="min-w-0">
-        <p class="truncate text-xs font-medium">{{ 'COMMON.BRAND_NAME' | translate }}</p>
-        <p class="mt-0.5 text-[10px] text-[#777583]">{{ 'ADMIN.SIDEBAR.WORKSPACE' | translate }}</p>
-      </div>
-    </div>
-  }
   <nav
     class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4"
     [attr.aria-label]="'ADMIN.SIDEBAR.NAVIGATION' | translate"

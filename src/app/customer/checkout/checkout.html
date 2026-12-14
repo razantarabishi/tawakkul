@@ -6,10 +6,11 @@
       <a routerLink="/bag" class="inline-flex min-h-11 items-center gap-2 text-xs"
         ><i aria-hidden="true" class="pi pi-arrow-left rtl:rotate-180"></i
         >{{ 'CHECKOUT.BACK' | translate }}</a
-      ><a routerLink="/" [attr.aria-label]="'COMMON.BRAND_NAME' | translate" class="text-center"
-        ><span lang="ar" class="block text-xs text-[#801e3e]">توكُّل</span
-        ><span class="text-xl font-semibold tracking-[0.25em]">TAWAKKUL</span></a
-      ><span class="text-xs text-[#636369]"
+      >
+      <a routerLink="/" [attr.aria-label]="'COMMON.BRAND_NAME' | translate" class="inline-flex min-h-11 items-center">
+        <img src="brand/tawakkul-logo.svg" alt="" class="h-10 w-auto sm:h-11" />
+      </a>
+      <span class="text-xs text-[#636369]"
         ><i aria-hidden="true" class="pi pi-lock me-2"></i
         >{{ 'CHECKOUT.ORDER_REQUEST' | translate }}</span
       >

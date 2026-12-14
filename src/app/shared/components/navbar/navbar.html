@@ -69,15 +69,10 @@
       </ul>
     </nav>
 
-    <a class="flex flex-col items-center justify-self-center gap-1 leading-none whitespace-nowrap"
+    <a class="flex min-h-11 items-center justify-self-center"
       [routerLink]="brand().home"
       [attr.aria-label]="'COMMON.HOME_LINK' | translate: { brand: (brand().nameKey | translate) }" (click)="close()">
-      <span class="text-[0.8125rem] font-medium text-[#801e3e]" lang="ar" dir="rtl">{{
-        brand().arabic
-        }}</span>
-      <span
-        class="ps-[0.34em] text-[1.0625rem] font-bold tracking-[0.34em] max-[22.5rem]:ps-[0.26em] max-[22.5rem]:text-[0.9375rem] max-[22.5rem]:tracking-[0.26em] sm:text-[1.1875rem]"
-        lang="en" dir="ltr">{{ brand().wordmark }}</span>
+      <img src="brand/tawakkul-logo.svg" alt="" class="h-10 w-auto sm:h-11 min-[72rem]:h-12" />
     </a>
 
     <ul class="-me-2 flex items-center justify-self-end max-[22.5rem]:-me-3">

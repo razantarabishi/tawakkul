@@ -6,15 +6,17 @@ import {
   inject,
   input,
   output,
-  signal,
   untracked,
+  viewChildren,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Select } from 'primeng/select';
 import { PhoneCountry } from '../../models/country';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FormFields } from '../form-fields/form-fields';
+import { FormField } from '../form-fields/form-field';
 
 export type AuthScreenMode = 'login' | 'register' | 'forgot-password';
 
@@ -29,7 +31,7 @@ export interface AuthSubmission {
 
 @Component({
   selector: 'app-auth-screen',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, Select],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, Select, FormFields],
   templateUrl: './auth-screen.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -72,6 +74,89 @@ export class AuthScreen {
     terms: [false],
   });
 
+  private readonly fields = viewChildren(FormFields);
+  protected readonly nameFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'auth-first-name',
+      labelKey: 'AUTH.FIRST_NAME',
+      placeholderKey: 'AUTH.PLACEHOLDERS.FIRST_NAME',
+      autocomplete: 'given-name',
+      maxLength: 120,
+      control: this.form.controls.firstName,
+      errorKey: 'AUTH.VALIDATION.FIRST_NAME',
+    },
+    {
+      kind: 'input',
+      id: 'auth-last-name',
+      labelKey: 'AUTH.LAST_NAME',
+      placeholderKey: 'AUTH.PLACEHOLDERS.LAST_NAME',
+      autocomplete: 'family-name',
+      maxLength: 120,
+      control: this.form.controls.lastName,
+      errorKey: 'AUTH.VALIDATION.LAST_NAME',
+    },
+  ];
+  protected readonly emailFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'auth-email',
+      labelKey: 'AUTH.EMAIL',
+      type: 'email',
+      placeholderKey: 'AUTH.PLACEHOLDERS.EMAIL',
+      autocomplete: 'email',
+      direction: 'ltr',
+      maxLength: 254,
+      control: this.form.controls.email,
+      errorKey: 'AUTH.VALIDATION.EMAIL',
+    },
+  ];
+  protected readonly phoneFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'auth-phone',
+      labelKey: 'AUTH.PHONE',
+      type: 'tel',
+      hideLabel: true,
+      placeholderKey: 'AUTH.PHONE_PLACEHOLDER',
+      autocomplete: 'tel-national',
+      direction: 'ltr',
+      maxLength: 25,
+      control: this.form.controls.phone,
+      errorKey: 'AUTH.VALIDATION.PHONE',
+    },
+  ];
+  protected readonly passwordFields = computed<readonly FormField[]>(() => [
+    {
+      kind: 'input',
+      id: 'auth-password',
+      labelKey: 'AUTH.PASSWORD',
+      type: 'password',
+      placeholderKey: 'AUTH.PLACEHOLDERS.PASSWORD',
+      passwordToggle: true,
+      autocomplete: this.mode() === 'register' ? 'new-password' : 'current-password',
+      control: this.form.controls.password,
+      hintKey: this.mode() === 'register' ? 'AUTH.PASSWORD_REQUIREMENTS' : undefined,
+      errorKey:
+        this.mode() === 'register'
+          ? 'AUTH.VALIDATION.PASSWORD'
+          : 'AUTH.VALIDATION.PASSWORD_REQUIRED',
+    },
+  ]);
+  protected readonly confirmPasswordFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'auth-confirm-password',
+      labelKey: 'AUTH.CONFIRM_PASSWORD',
+      type: 'password',
+      placeholderKey: 'AUTH.PLACEHOLDERS.CONFIRM_PASSWORD',
+      passwordToggle: true,
+      autocomplete: 'new-password',
+      control: this.form.controls.confirmPassword,
+      errorKey: 'AUTH.VALIDATION.CONFIRM_PASSWORD',
+    },
+  ];
+
   private readonly countryValue = toSignal(this.form.controls.country.valueChanges, {
     initialValue: '',
   });
@@ -80,12 +165,14 @@ export class AuthScreen {
   );
 
   constructor() {
+    this.form.controls.password.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.confirmPassword.updateValueAndValidity());
     effect(() => {
       const register = this.mode() === 'register';
       const controls = this.form.controls;
       this.form.reset();
-      this.passwordVisible.set(false);
-      this.confirmPasswordVisible.set(false);
+      untracked(() => this.fields().forEach((fields) => fields.hidePasswords()));
       const nameValidators = [
         Validators.required,
         Validators.maxLength(120),
@@ -107,7 +194,14 @@ export class AuthScreen {
       );
       controls.country.setValidators(register ? [Validators.required] : []);
       controls.phone.setValidators(register ? [this.phoneValidator] : []);
-      controls.confirmPassword.setValidators(register ? [Validators.required] : []);
+      controls.confirmPassword.setValidators(
+        register
+          ? [
+              Validators.required,
+              (control) => (control.value === controls.password.value ? null : { mismatch: true }),
+            ]
+          : [],
+      );
       controls.terms.setValidators(register ? [Validators.requiredTrue] : []);
       for (const control of Object.values(controls))
         control.updateValueAndValidity({ emitEvent: false });
@@ -150,8 +244,7 @@ export class AuthScreen {
     )
       return;
     const values = this.form.getRawValue();
-    this.passwordVisible.set(false);
-    this.confirmPasswordVisible.set(false);
+    this.fields().forEach((fields) => fields.hidePasswords());
     this.submitted.emit({
       mode: this.mode(),
       email: values.email.trim(),
@@ -170,8 +263,6 @@ export class AuthScreen {
     }
   }
 
-  protected readonly passwordVisible = signal(false);
-  protected readonly confirmPasswordVisible = signal(false);
   protected readonly contentKey = computed(() => {
     switch (this.mode()) {
       case 'register':

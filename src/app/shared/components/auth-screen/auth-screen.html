@@ -37,74 +37,20 @@
       </header>
 
       <form
-        class="mt-7 space-y-4 [&_label]:mb-2 [&_label]:block [&_label]:text-[0.6875rem] [&_label]:font-semibold [&_label]:tracking-[0.14em] [&_label]:uppercase [&_input:not([type=checkbox])]:min-h-12 [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded-none [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-[#c9c5c7] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:px-3 [&_input:not([type=checkbox])]:text-base [&_input:focus-visible]:outline-2 [&_input:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-[#801e3e]"
+        class="mt-7 space-y-4"
         [formGroup]="form"
         (ngSubmit)="submit()"
         [attr.aria-busy]="busy()"
       >
         <fieldset [disabled]="busy()" class="min-w-0 space-y-4 border-0 p-0">
           @if (mode() === 'register') {
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="auth-first-name">{{ 'AUTH.FIRST_NAME' | translate }}</label>
-                <input
-                  id="auth-first-name"
-                  formControlName="firstName"
-                  name="given-name"
-                  type="text"
-                  autocomplete="given-name"
-                  [attr.aria-invalid]="invalid('firstName')"
-                  [attr.aria-describedby]="invalid('firstName') ? 'auth-first-name-error' : null"
-                />
-                @if (invalid('firstName')) {
-                  <p id="auth-first-name-error" class="mt-2 text-xs leading-relaxed text-[#801e3e]">
-                    {{ 'AUTH.VALIDATION.FIRST_NAME' | translate }}
-                  </p>
-                }
-              </div>
-              <div>
-                <label for="auth-last-name">{{ 'AUTH.LAST_NAME' | translate }}</label>
-                <input
-                  id="auth-last-name"
-                  formControlName="lastName"
-                  name="family-name"
-                  type="text"
-                  autocomplete="family-name"
-                  [attr.aria-invalid]="invalid('lastName')"
-                  [attr.aria-describedby]="invalid('lastName') ? 'auth-last-name-error' : null"
-                />
-                @if (invalid('lastName')) {
-                  <p id="auth-last-name-error" class="mt-2 text-xs leading-relaxed text-[#801e3e]">
-                    {{ 'AUTH.VALIDATION.LAST_NAME' | translate }}
-                  </p>
-                }
-              </div>
-            </div>
+            <app-form-fields [fields]="nameFields" />
           }
-
-          <div>
-            <label for="auth-email">{{ 'AUTH.EMAIL' | translate }}</label>
-            <input
-              id="auth-email"
-              formControlName="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              dir="ltr"
-              class="rtl:text-right"
-              [attr.aria-invalid]="invalid('email')"
-              [attr.aria-describedby]="invalid('email') ? 'auth-email-error' : null"
-            />
-            @if (invalid('email')) {
-              <p id="auth-email-error" class="mt-2 text-xs leading-relaxed text-[#801e3e]">
-                {{ 'AUTH.VALIDATION.EMAIL' | translate }}
-              </p>
-            }
-          </div>
+          <app-form-fields [fields]="emailFields" [columns]="1" />
 
           @if (mode() === 'register') {
             <div>
-              <label for="auth-phone">{{ 'AUTH.PHONE' | translate }}</label>
+              <label for="auth-phone" class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase">{{ 'AUTH.PHONE' | translate }}</label>
               <div
                 class="flex min-w-0 items-stretch border border-[#c9c5c7] focus-within:border-[#801e3e]"
                 dir="ltr"
@@ -164,18 +110,10 @@
                     >
                   </ng-template>
                 </p-select>
-                <input
-                  id="auth-phone"
-                  formControlName="phone"
-                  name="tel-national"
-                  type="tel"
-                  autocomplete="tel-national"
-                  inputmode="tel"
-                  [placeholder]="'AUTH.PHONE_PLACEHOLDER' | translate"
-                  required
-                  maxlength="25"
-                  class="!min-w-0 !flex-1 !border-0 disabled:!bg-[#f7f6f5] disabled:cursor-not-allowed"
-                  [attr.aria-invalid]="invalid('phone')"
+                <app-form-fields
+                  [fields]="phoneFields"
+                  [columns]="1"
+                  class="min-w-0 flex-1 [&_input]:border-0"
                 />
               </div>
               @if (countriesLoading()) {
@@ -205,65 +143,7 @@
           }
 
           @if (mode() !== 'forgot-password') {
-            <div>
-              <label for="auth-password">{{ 'AUTH.PASSWORD' | translate }}</label>
-              <div class="relative">
-                <input
-                  id="auth-password"
-                  formControlName="password"
-                  name="password"
-                  [type]="passwordVisible() ? 'text' : 'password'"
-                  [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
-                  class="pe-12!"
-                  [attr.aria-invalid]="invalid('password')"
-                  [attr.aria-describedby]="
-                    invalid('password')
-                      ? 'auth-password-error'
-                      : mode() === 'register'
-                        ? 'auth-password-hint'
-                        : null
-                  "
-                />
-
-                <button
-                  type="button"
-                  class="absolute inset-y-0 end-0 grid w-12 place-items-center text-[#717078] hover:text-[#801e3e]"
-                  [attr.aria-label]="
-                    (passwordVisible() ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate
-                  "
-                  [attr.aria-pressed]="passwordVisible()"
-                  (click)="passwordVisible.set(!passwordVisible())"
-                >
-                  <i
-                    class="pi text-base"
-                    [class.pi-eye]="!passwordVisible()"
-                    [class.pi-eye-slash]="passwordVisible()"
-                    aria-hidden="true"
-                  ></i>
-                </button>
-              </div>
-              @if (invalid('password')) {
-                <p id="auth-password-error" class="mt-2 text-xs leading-relaxed text-[#801e3e]">
-                  {{
-                    (mode() === 'register'
-                      ? 'AUTH.VALIDATION.PASSWORD'
-                      : 'AUTH.VALIDATION.PASSWORD_REQUIRED'
-                    ) | translate
-                  }}
-                </p>
-              }
-              @if (mode() === 'register') {
-                <ul
-                  id="auth-password-hint"
-                  class="mt-2 list-disc ps-5 text-xs leading-[1.8] text-[#717078]"
-                >
-                  <li>
-                    {{ 'AUTH.PASSWORD_HINT' | translate }}
-                  </li>
-                  <li>{{ 'AUTH.PASSWORD_LETTERS_NUMBERS' | translate }}</li>
-                </ul>
-              }
-            </div>
+            <app-form-fields [fields]="passwordFields()" [columns]="1" />
           }
 
           @if (mode() === 'login') {
@@ -278,53 +158,7 @@
           }
 
           @if (mode() === 'register') {
-            <div>
-              <label for="auth-confirm-password">{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
-              <div class="relative">
-                <input
-                  id="auth-confirm-password"
-                  formControlName="confirmPassword"
-                  name="confirm-password"
-                  [type]="confirmPasswordVisible() ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  class="pe-12!"
-                  [attr.aria-invalid]="invalid('confirmPassword') || passwordMismatch()"
-                  [attr.aria-describedby]="
-                    invalid('confirmPassword') || passwordMismatch()
-                      ? 'auth-confirm-password-error'
-                      : null
-                  "
-                />
-
-                <button
-                  type="button"
-                  class="absolute inset-y-0 end-0 grid w-12 place-items-center text-[#717078] hover:text-[#801e3e]"
-                  [attr.aria-label]="
-                    (confirmPasswordVisible()
-                      ? 'AUTH.HIDE_CONFIRM_PASSWORD'
-                      : 'AUTH.SHOW_CONFIRM_PASSWORD'
-                    ) | translate
-                  "
-                  [attr.aria-pressed]="confirmPasswordVisible()"
-                  (click)="confirmPasswordVisible.set(!confirmPasswordVisible())"
-                >
-                  <i
-                    class="pi text-base"
-                    [class.pi-eye]="!confirmPasswordVisible()"
-                    [class.pi-eye-slash]="confirmPasswordVisible()"
-                    aria-hidden="true"
-                  ></i>
-                </button>
-              </div>
-              @if (invalid('confirmPassword') || passwordMismatch()) {
-                <p
-                  id="auth-confirm-password-error"
-                  class="mt-2 text-xs leading-relaxed text-[#801e3e]"
-                >
-                  {{ 'AUTH.VALIDATION.CONFIRM_PASSWORD' | translate }}
-                </p>
-              }
-            </div>
+            <app-form-fields [fields]="confirmPasswordFields" [columns]="1" />
 
             <div class="space-y-3 text-[0.8125rem] leading-relaxed text-[#353437]">
               @if (invalid('terms')) {
@@ -361,20 +195,13 @@
                   }}
                 </label>
               </div>
-              <div class="flex items-start gap-3">
-                <input
-                  id="auth-news"
-                  disabled
-                  name="newsletter"
-                  type="checkbox"
-                  class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto"
-                />
-                <label
-                  for="auth-news"
-                  class="mb-0! text-[0.8125rem]! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!"
-                  >{{ 'AUTH.NEWS_UNAVAILABLE' | translate }}</label
-                >
-              </div>
+              <!-- <div class="flex items-start gap-3">
+              <input id="auth-news" disabled name="newsletter" type="checkbox"
+                class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto" />
+              <label for="auth-news"
+                class="mb-0! text-[0.8125rem]! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!">{{
+                'AUTH.NEWS_UNAVAILABLE' | translate }}</label>
+            </div> -->
             </div>
           }
         </fieldset>

@@ -33,6 +33,14 @@
       "CLOSE": "Dismiss notification"
     },
     "AUTH": {
+      "PLACEHOLDERS": {
+        "FIRST_NAME": "Enter your first name",
+        "LAST_NAME": "Enter your last name",
+        "EMAIL": "Enter your email address",
+        "PASSWORD": "Enter your password",
+        "CONFIRM_PASSWORD": "Re-enter your password"
+      },
+      "PASSWORD_REQUIREMENTS": "At least 8 characters, including letters and numbers.",
       "EMAIL": "Email address",
       "PASSWORD": "Password",
       "FIRST_NAME": "First name",
@@ -217,6 +225,24 @@
       "YOUTUBE": "YouTube"
     },
     "ADMIN": {
+      "CUSTOMER_LIST": {
+        "TITLE": "Customers",
+        "SEARCH": "Search names, email addresses or phone numbers",
+        "STATUS": "Email status",
+        "ALL": "All customers",
+        "CONFIRMED": "Confirmed",
+        "PENDING": "Pending confirmation",
+        "NAME": "Customer",
+        "EMAIL": "Email",
+        "PHONE": "Phone",
+        "REGISTERED": "Registered",
+        "LAST_SIGN_IN": "Last sign-in",
+        "REFRESH": "Refresh",
+        "ERROR": "Unable to load customers. Please try again.",
+        "LOADING": "Loading customers…",
+        "EMPTY": "No registered customers yet.",
+        "NO_MATCH": "No customers match your search or filter."
+      },
       "PDF": {
         "PAGE": "Page",
         "ERROR": "Unable to create the PDF. Please try again.",
@@ -674,6 +700,7 @@
       "ORDERS_PREVIEW": "Live orders will appear when order management is connected.",
       "SIZING_DESCRIPTION": "Personalised garment workflow",
       "SIDEBAR": {
+        "CUSTOMERS": "Customers",
         "NAVIGATION": "Store management",
         "DASHBOARD_LINK": "Tawakkul — Dashboard",
         "CLOSE": "Close navigation",
@@ -1610,6 +1637,14 @@
       "CLOSE": "إغلاق الإشعار"
     },
     "AUTH": {
+      "PLACEHOLDERS": {
+        "FIRST_NAME": "أدخل الاسم الأول",
+        "LAST_NAME": "أدخل اسم العائلة",
+        "EMAIL": "أدخل بريدك الإلكتروني",
+        "PASSWORD": "أدخل كلمة المرور",
+        "CONFIRM_PASSWORD": "أعد إدخال كلمة المرور"
+      },
+      "PASSWORD_REQUIREMENTS": "ثمانية أحرف على الأقل تتضمن حروفًا وأرقامًا.",
       "EMAIL": "البريد الإلكتروني",
       "PASSWORD": "كلمة المرور",
       "FIRST_NAME": "الاسم الأول",
@@ -1794,6 +1829,24 @@
       "YOUTUBE": "يوتيوب"
     },
     "ADMIN": {
+      "CUSTOMER_LIST": {
+        "TITLE": "العملاء",
+        "SEARCH": "البحث بالاسم أو البريد الإلكتروني أو رقم الهاتف",
+        "STATUS": "حالة البريد الإلكتروني",
+        "ALL": "جميع العملاء",
+        "CONFIRMED": "مؤكد",
+        "PENDING": "بانتظار التأكيد",
+        "NAME": "العميل",
+        "EMAIL": "البريد الإلكتروني",
+        "PHONE": "الهاتف",
+        "REGISTERED": "تاريخ التسجيل",
+        "LAST_SIGN_IN": "آخر تسجيل دخول",
+        "REFRESH": "تحديث",
+        "ERROR": "تعذر تحميل العملاء. يرجى المحاولة مجددًا.",
+        "LOADING": "جارٍ تحميل العملاء…",
+        "EMPTY": "لا يوجد عملاء مسجلون بعد.",
+        "NO_MATCH": "لا يوجد عملاء يطابقون البحث أو التصفية."
+      },
       "PDF": {
         "PAGE": "صفحة",
         "ERROR": "تعذّر إنشاء ملف PDF. يُرجى المحاولة مجدداً.",
@@ -2251,6 +2304,7 @@
       "ORDERS_PREVIEW": "ستظهر الطلبات الفعلية عند ربط إدارة الطلبات.",
       "SIZING_DESCRIPTION": "سير عمل الملابس حسب المقاس",
       "SIDEBAR": {
+        "CUSTOMERS": "العملاء",
         "NAVIGATION": "إدارة المتجر",
         "DASHBOARD_LINK": "توكّل — لوحة التحكم",
         "CLOSE": "إغلاق التنقل",

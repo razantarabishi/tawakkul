@@ -24,8 +24,6 @@ export interface FooterSocialLink {
 export class Footer {
   readonly brand = input.required<{
     nameKey: string;
-    wordmark: string;
-    arabic: string;
     home: string;
   }>();
   readonly tagline = input.required<string>();

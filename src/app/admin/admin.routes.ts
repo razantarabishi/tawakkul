@@ -52,6 +52,10 @@ export const ADMIN_ROUTES: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'customers',
+        loadComponent: () => import('./customers/customers').then((m) => m.Customers),
+      },
+      {
         path: 'orders',
         loadComponent: () => import('./orders/orders').then((m) => m.Orders),
       },

@@ -12,6 +12,24 @@ export interface AdminPdfReport {
   readonly sections: readonly PdfSection[];
 }
 
+async function loadReportLogo(): Promise<HTMLCanvasElement | null> {
+  const image = new Image();
+  image.src = 'brand/tawakkul-logo.svg';
+  try {
+    await image.decode();
+  } catch {
+    return null;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 208;
+  canvas.height = Math.round((canvas.width * image.naturalHeight) / image.naturalWidth);
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
 /** Shared document layout; no browser state or customer data is retained here. */
 export async function buildAdminPdf(
   report: AdminPdfReport,
@@ -19,9 +37,10 @@ export async function buildAdminPdf(
   rtl: boolean,
   pageLabel: string,
 ) {
-  const [{ jsPDF }, { autoTable }] = await Promise.all([
+  const [{ jsPDF }, { autoTable }, logo] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
+    loadReportLogo(),
   ]);
   const doc = new jsPDF({
     orientation: report.landscape ? 'landscape' : 'portrait',
@@ -37,6 +56,8 @@ export async function buildAdminPdf(
   const width = doc.internal.pageSize.getWidth();
   const height = doc.internal.pageSize.getHeight();
   const margin = 36;
+  const logoWidth = 52;
+  const logoHeight = logo ? (logoWidth * logo.height) / logo.width : 0;
   let y = 100;
   const table = (section: PdfSection) => {
     if (y > height - 110) {
@@ -90,9 +111,23 @@ export async function buildAdminPdf(
   for (let page = 1; page <= pages; page++) {
     doc.setPage(page);
     doc.setR2L(false);
-    doc.setFontSize(11);
-    doc.setTextColor('#811a3d');
-    doc.text('TAWAKKUL MODEST', margin, 28);
+    if (logo) {
+      doc.addImage(
+        logo,
+        'PNG',
+        rtl ? width - margin - logoWidth : margin,
+        10,
+        logoWidth,
+        logoHeight,
+        'tawakkul-logo',
+      );
+    } else {
+      doc.setFontSize(11);
+      doc.setTextColor('#811a3d');
+      doc.text('TAWAKKUL MODEST', rtl ? width - margin : margin, 28, {
+        align: rtl ? 'right' : 'left',
+      });
+    }
     doc.setR2L(false);
     doc.setFontSize(18);
     doc.setTextColor('#141416');

@@ -27,6 +27,7 @@ export interface TextField extends FieldBase {
   readonly maxLength?: number;
   readonly icon?: string;
   readonly endText?: string;
+  readonly passwordToggle?: boolean;
 }
 
 export interface TextareaField extends FieldBase {

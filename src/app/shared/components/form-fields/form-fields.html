@@ -18,14 +18,36 @@
       <i class="pi pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#82787d]" [class]="field.icon"
         aria-hidden="true"></i>
       }
-      <input [id]="field.id" [type]="field.type ?? 'text'" [formControl]="field.control"
+      <input [id]="field.id" [type]="field.type === 'password' && field.passwordToggle && visiblePasswords().has(field.id) ? 'text' : field.type ?? 'text'" [formControl]="field.control"
         [attr.autocomplete]="field.autocomplete ?? null" [attr.maxlength]="field.maxLength ?? null"
         [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
         [readOnly]="field.readOnly ?? false" [required]="required(field)" [attr.dir]="field.direction ?? null"
         [attr.aria-invalid]="invalid(field)" [attr.aria-describedby]="describedBy(field)"
         [class]="controlSizeClass(field)" [class.ps-10]="!!field.icon" [class.pe-20]="!!field.endText"
+        [class.pe-12]="field.type === 'password' && !!field.passwordToggle"
         class="w-full min-w-0 border border-[#c9c5c7] bg-white px-3 text-[#0e0e0f] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed disabled:bg-[#faf9f8] disabled:text-[#82787d] read-only:bg-[#faf9f8] aria-invalid:border-[#801e3e] rtl:text-right" />
-      @if (field.endText) {
+      @if (field.type === 'password' && field.passwordToggle) {
+              <button
+                type="button"
+                [disabled]="field.control.disabled"
+                (click)="togglePassword(field.id)"
+                [attr.aria-controls]="field.id"
+                [attr.aria-pressed]="visiblePasswords().has(field.id)"
+                [attr.aria-label]="
+                  (visiblePasswords().has(field.id) ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD')
+                    | translate
+                "
+                class="absolute inset-y-0 end-0 grid w-12 place-items-center text-[#717078] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-not-allowed"
+              >
+                <i
+                  aria-hidden="true"
+                  class="pi"
+                  [class.pi-eye]="!visiblePasswords().has(field.id)"
+                  [class.pi-eye-slash]="visiblePasswords().has(field.id)"
+                ></i>
+              </button>
+            }
+            @if (field.endText) {
       <span aria-hidden="true"
         class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded border border-[#e4e3e7] bg-[#faf9fb] px-1.5 py-0.5 font-mono text-[10px] text-[#777583]">{{
         field.endText }}</span>

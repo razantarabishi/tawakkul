@@ -62,8 +62,6 @@ export class CustomerLayout {
 
   protected readonly brand = {
     nameKey: 'COMMON.BRAND_NAME',
-    wordmark: 'TAWAKKUL',
-    arabic: 'توكُّل',
     home: '/',
   };
 
