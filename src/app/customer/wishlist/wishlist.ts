@@ -1,4 +1,4 @@
-import { Pagination } from '../../shared/components/pagination/pagination';
+import { Pagination, PaginationChange } from '../../shared/components/pagination/pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,6 +37,7 @@ export class Wishlist {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   protected readonly page = signal(1);
+  protected readonly pageSize = signal(10);
   protected readonly selected = signal<CatalogProduct | null>(null);
   private readonly userId = computed(() => this.auth.user()?.id);
   protected readonly saved = resource({
@@ -46,11 +47,14 @@ export class Wishlist {
             userId: this.userId(),
             locale: this.language.language(),
             page: this.page(),
+            pageSize: this.pageSize(),
             revision: this.wishlist.revision(),
           }
         : undefined,
     loader: async ({ params, abortSignal }) => {
-      const value = record(await this.wishlist.loadPage(params.locale, params.page, abortSignal));
+      const value = record(
+        await this.wishlist.loadPage(params.locale, params.page, params.pageSize, abortSignal),
+      );
       return {
         total: number(value['total']),
         items: array(value['items']).map((item) => {
@@ -64,8 +68,13 @@ export class Wishlist {
     },
   });
   protected readonly totalPages = computed(() =>
-    this.saved.hasValue() ? Math.max(1, Math.ceil(this.saved.value().total / 12)) : 1,
+    this.saved.hasValue() ? Math.max(1, Math.ceil(this.saved.value().total / this.pageSize())) : 1,
   );
+  protected changePage(event: PaginationChange): void {
+    this.pageSize.set(event.pageSize);
+    this.page.set(event.page);
+  }
+
   constructor() {
     effect(() => {
       if (!this.saved.isLoading() && this.saved.hasValue() && this.page() > this.totalPages())

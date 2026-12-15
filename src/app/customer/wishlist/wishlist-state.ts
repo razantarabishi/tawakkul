@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { SupabaseService } from '../../core/services/supabase';
 import { NotificationService } from '../../shared/services/notification.service';
-import { array, record, text } from '../catalog/catalog';
+import { array, number, record, text } from '../catalog/catalog';
 
 @Injectable({ providedIn: 'root' })
 export class WishlistState {
@@ -26,7 +26,36 @@ export class WishlistState {
       this.pageOwner = userId;
     }
   }
-  async loadPage(locale: AppLanguage, page: number, signal: AbortSignal): Promise<unknown> {
+  async loadPage(
+    locale: AppLanguage,
+    page: number,
+    pageSize: number,
+    signal: AbortSignal,
+  ): Promise<unknown> {
+    // The existing RPC returns batches of 12. Reuse cached batches to serve the
+    // selected page size without changing the database contract.
+    const batchSize = 12;
+    const start = (page - 1) * pageSize;
+    const firstBatch = Math.floor(start / batchSize) + 1;
+    const first = record(await this.loadBatch(locale, firstBatch, signal));
+    const total = number(first['total']);
+    const end = Math.min(start + pageSize, total);
+    const lastBatch = Math.ceil(end / batchSize);
+    const remaining = await Promise.all(
+      Array.from({ length: Math.max(0, lastBatch - firstBatch) }, (_, index) =>
+        this.loadBatch(locale, firstBatch + index + 1, signal),
+      ),
+    );
+    const items = [first, ...remaining.map(record)].flatMap((batch) => array(batch['items']));
+    const offset = start % batchSize;
+    return { total, items: items.slice(offset, offset + pageSize) };
+  }
+
+  private async loadBatch(
+    locale: AppLanguage,
+    page: number,
+    signal: AbortSignal,
+  ): Promise<unknown> {
     this.synchronizePages();
     if (!this.userId()) throw new Error('Wishlist unavailable');
     return this.pages.read(
