@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
+import { StorefrontCache } from './storefront-cache';
 import { OrderRequest, OrderRequestItem, parseOrderRequests } from '../models/order-request';
 import { RequestStatus } from '../models/tailoring';
 
@@ -15,6 +16,7 @@ export interface TailoringRequestPage {
 
 @Injectable({ providedIn: 'root' })
 export class OrderRequests {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly client = inject(SupabaseService).client;
   async list(page: number, signal?: AbortSignal): Promise<readonly OrderRequest[]> {
     const request = this.client.rpc('list_tailoring_orders', { p_page: page });
@@ -125,5 +127,6 @@ export class OrderRequests {
       p_note: note,
     });
     if (error) throw new Error('Unable to update request.');
+    this.storefrontCache.invalidate();
   }
 }

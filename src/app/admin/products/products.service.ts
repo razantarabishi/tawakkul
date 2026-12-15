@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../shared/services/storefront-cache';
 import { inject, Injectable } from '@angular/core';
 import { AdminMedia, AdminMediaError } from '../shared/services/admin-media';
 import { SupabaseService } from '../../core/services/supabase';
@@ -18,6 +19,7 @@ export class ProductError extends Error {
 }
 @Injectable()
 export class ProductsService {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly counts = inject(AdminCounts);
   private readonly client = inject(SupabaseService).client;
   private readonly media = inject(AdminMedia);
@@ -43,10 +45,12 @@ export class ProductsService {
     return value === null ? null : parseProduct(value);
   }
   async addColor(id: string, name: string, hexCode: string) {
-    const colors = parseColorOptions(await this.request('manage_catalog_options', {
-      p_kind: 'colors',
-      p_option: { id, name: name.trim(), hex_code: hexCode, is_active: true },
-    }));
+    const colors = parseColorOptions(
+      await this.request('manage_catalog_options', {
+        p_kind: 'colors',
+        p_option: { id, name: name.trim(), hex_code: hexCode, is_active: true },
+      }),
+    );
     const color = colors.find((option) => option.id === id);
     if (!color) throw new ProductError('SAVE_ERROR');
     return color;
@@ -73,6 +77,16 @@ export class ProductsService {
       throw new ProductError(error instanceof AdminMediaError ? error.key : 'UPLOAD_ERROR');
     }
   }
+  canOptimize(url: string): boolean {
+    return this.media.canOptimize(url);
+  }
+  async optimizeImage(url: string) {
+    try {
+      return await this.media.optimizeExisting(url);
+    } catch {
+      throw new ProductError('UPLOAD_ERROR');
+    }
+  }
   private async request(
     name: string,
     args: Record<string, unknown>,
@@ -91,6 +105,7 @@ export class ProductsService {
         throw new ProductError('INVALID');
       throw new ProductError('LOAD_ERROR');
     }
+    if (name.startsWith('save_') || name.startsWith('delete_')) this.storefrontCache.invalidate();
     if (name === 'save_admin_product' || name === 'delete_admin_product') this.counts.refresh();
     return data;
   }

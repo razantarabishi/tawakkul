@@ -63,7 +63,7 @@
             class="grid size-full place-items-center overflow-hidden rounded-2xl bg-[#801e3e] text-base font-semibold tracking-wide text-white"
           >
             @if (avatarDisplayUrl() && !avatarFailed()) {
-              <img
+              <img decoding="async"
                 [src]="avatarDisplayUrl()"
                 alt=""
                 class="size-full object-cover"

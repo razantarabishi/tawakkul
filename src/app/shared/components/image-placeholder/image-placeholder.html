@@ -13,7 +13,7 @@
 >
   @if (image(); as media) {
     @if (media.url) {
-      <img
+      <img decoding="async"
         [src]="media.url"
         [alt]="media.alt"
         [loading]="shape() === 'hero' ? 'eager' : 'lazy'"

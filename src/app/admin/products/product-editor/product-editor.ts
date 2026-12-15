@@ -548,6 +548,35 @@ export class ProductEditor {
     this.form.controls.imageUrl.setValue(url);
     this.form.markAsDirty();
   }
+  protected readonly optimizedImages = signal<ReadonlySet<string>>(new Set());
+  protected canOptimize(url: string): boolean {
+    return this.service.canOptimize(url);
+  }
+  protected async optimizeGalleryImage(image: ReturnType<typeof imageGroup>): Promise<void> {
+    if (this.uploading() || this.saving()) return;
+    const previous = image.controls.url.value;
+    this.galleryUploading.set(true);
+    this.errorKey.set('');
+    try {
+      const result = await this.service.optimizeImage(previous);
+      if (result.url !== previous) {
+        image.controls.url.setValue(result.url);
+        if (this.form.controls.imageUrl.value === previous)
+          this.form.controls.imageUrl.setValue(result.url);
+        this.form.markAsDirty();
+      }
+      this.optimizedImages.update((urls) => new Set([...urls, result.url]));
+      this.notifications.success(
+        result.originalBytes > result.optimizedBytes
+          ? 'ADMIN.CATALOG.OPTIMIZE_SAVED_HINT'
+          : 'ADMIN.CATALOG.IMAGE_ALREADY_OPTIMIZED',
+      );
+    } catch (error) {
+      this.errorKey.set(error instanceof ProductError ? error.key : 'UPLOAD_ERROR');
+    } finally {
+      this.galleryUploading.set(false);
+    }
+  }
   private async upload(files: readonly File[]): Promise<void> {
     if (this.uploading() || this.saving()) return;
     if (files.length + this.images.length > 12) {

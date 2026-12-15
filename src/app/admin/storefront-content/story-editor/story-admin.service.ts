@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../../shared/services/storefront-cache';
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../../core/services/supabase';
 import { parseStoryContent, StoryContent } from '../../../shared/models/story-content';
@@ -49,6 +50,7 @@ function parse(value: unknown): StoryDocument {
 }
 @Injectable()
 export class StoryAdminService {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly supabase = inject(SupabaseService);
   async load(signal: AbortSignal): Promise<StoryDocument> {
     const { data, error } = await this.supabase.client.rpc('get_admin_story').abortSignal(signal);
@@ -61,6 +63,7 @@ export class StoryAdminService {
       p_pages: pages,
     });
     if (error) throw new Error(error.code === '40001' ? 'CONFLICT' : 'SAVE_ERROR');
+    this.storefrontCache.invalidate();
     return parse(data);
   }
 }

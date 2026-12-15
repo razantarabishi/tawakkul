@@ -185,7 +185,7 @@
                         <a [routerLink]="collection.route" class="group block"
                           ><div class="relative aspect-[3/4] overflow-hidden bg-[#eae7e5]">
                             @if (collection.imageUrl) {
-                              <img
+                              <img decoding="async"
                                 [src]="collection.imageUrl"
                                 [alt]="collection.title"
                                 loading="lazy"
@@ -341,7 +341,7 @@
               <div class="absolute inset-0 -z-10 overflow-hidden">
                 @if (media(section, 'main'); as image) {
                   @if (image.url) {
-                    <img
+                    <img decoding="async"
                       [src]="image.url"
                       [alt]="image.alt"
                       loading="lazy"

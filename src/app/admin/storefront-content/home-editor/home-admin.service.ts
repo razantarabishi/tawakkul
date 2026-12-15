@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../../shared/services/storefront-cache';
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../../core/services/supabase';
 import { listValue, objectValue, textValue } from '../../../shared/utils/data-value';
@@ -166,6 +167,7 @@ function parse(value: unknown): HomeDocument {
 }
 @Injectable()
 export class HomeAdminService {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly client = inject(SupabaseService).client;
   async load(signal: AbortSignal): Promise<HomeDocument> {
     const { data, error } = await this.client.rpc('get_admin_home').abortSignal(signal);
@@ -178,6 +180,7 @@ export class HomeAdminService {
       p_document: document,
     });
     if (error) throw new Error(error.code === '40001' ? 'CONFLICT' : 'SAVE_ERROR');
+    this.storefrontCache.invalidate();
     return parse(data);
   }
   async choices(

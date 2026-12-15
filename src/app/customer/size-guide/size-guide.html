@@ -90,7 +90,7 @@
         [class]="guide.content.image ? 'md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]' : ''"
       >
         @if (guide.content.image) {
-          <img
+          <img decoding="async"
             [src]="guide.content.image"
             [alt]="'SIZE_GUIDES.IMAGE' | translate"
             loading="lazy"

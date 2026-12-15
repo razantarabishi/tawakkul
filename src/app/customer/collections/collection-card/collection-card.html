@@ -4,7 +4,7 @@
 >
   <div class="aspect-[4/5] overflow-hidden bg-[#f7f6f5]">
     @if (collection().imageUrl; as url) {
-      <img
+      <img decoding="async"
         [src]="url"
         [alt]="collection().title"
         loading="lazy"

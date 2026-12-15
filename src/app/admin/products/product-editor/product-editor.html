@@ -111,7 +111,21 @@
                             ? 'ADMIN.PRODUCT_EDITOR.CURRENT_COVER'
                             : 'ADMIN.PRODUCT_EDITOR.SET_COVER'
                           ) | translate
-                        }}</button><button
+                        }}</button>                      @if (canOptimize(image.controls.url.value)) {
+                        <button
+                          type="button"
+                          (click)="optimizeGalleryImage(image)"
+                          [disabled]="
+                            saving() ||
+                            uploading() ||
+                            optimizedImages().has(image.controls.url.value)
+                          "
+                          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs text-[#811a3d] disabled:opacity-50"
+                        >
+                          {{ 'ADMIN.CATALOG.OPTIMIZE_IMAGE' | translate }}
+                        </button>
+                      }
+                      <button
                         type="button"
                         (click)="removeImage(index)"
                         [disabled]="saving() || uploading()"

@@ -10,7 +10,7 @@
     [class.aspect-[16/10]]="mobile()"
   >
     @if (promo().imageUrl; as url) {
-      <img
+      <img decoding="async"
         [src]="url"
         [alt]="promo().title"
         loading="lazy"

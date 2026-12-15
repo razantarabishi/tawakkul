@@ -17,7 +17,7 @@
       <div>
         <div class="relative aspect-[3/4] bg-[#f7f6f5]">
           @if (imageUrl(); as url) {
-            <img [src]="url" [alt]="item.name" class="size-full object-cover" />
+            <img decoding="async" [src]="url" [alt]="item.name" class="size-full object-cover" />
           }
           @if (item.badge || item.isNewArrival) {
             <span
@@ -38,7 +38,7 @@
                   class="h-20 w-16 shrink-0 overflow-hidden border border-transparent bg-[#f7f6f5] aria-pressed:border-[#0e0e0f] focus-visible:outline-2 focus-visible:outline-[#801e3e]"
                 >
                   @if (image.url; as url) {
-                    <img [src]="url" alt="" class="size-full object-cover" />
+                    <img decoding="async" [src]="url" alt="" class="size-full object-cover" />
                   }
                 </button>
               }

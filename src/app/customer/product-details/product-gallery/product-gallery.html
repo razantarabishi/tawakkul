@@ -27,7 +27,7 @@
         class="relative aspect-[3/4] w-full shrink-0 snap-center bg-[#f7f6f5] sm:aspect-[4/5]"
       >
         @if (image.url; as url) {
-          <img
+          <img decoding="async"
             [src]="url"
             [alt]="image.alt || name()"
             [loading]="index === 0 ? 'eager' : 'lazy'"
@@ -88,7 +88,7 @@
       [class.aspect-[3/4]]="index !== 0 || editorial()"
     >
       @if (image.url; as url) {
-        <img
+        <img decoding="async"
           [src]="url"
           [alt]="image.alt || name()"
           [loading]="index === 0 ? 'eager' : 'lazy'"
@@ -145,7 +145,7 @@
       (keydown.arrowleft)="step(language.direction() === 'rtl' ? 1 : -1)"
     >
       @if (image.url; as url) {
-        <img [src]="url" [alt]="image.alt || name()" class="max-h-[75dvh] w-full object-contain" />
+        <img decoding="async" [src]="url" [alt]="image.alt || name()" class="max-h-[75dvh] w-full object-contain" />
       }
       @if (gallery().length > 1) {
         <button

@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../shared/services/storefront-cache';
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
 import {
@@ -15,6 +16,7 @@ export class CatalogError extends Error {
 }
 @Injectable()
 export class CatalogManagementService {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly client = inject(SupabaseService).client;
   async editor(id: string | null, signal: AbortSignal) {
     return parseCollectionEditor(
@@ -66,6 +68,8 @@ export class CatalogManagementService {
         throw new CatalogError('INVALID');
       throw new CatalogError('REQUEST_ERROR');
     }
+    if (name.startsWith('save_') || name.startsWith('delete_') || name.startsWith('reorder_'))
+      this.storefrontCache.invalidate();
     return data;
   }
 }

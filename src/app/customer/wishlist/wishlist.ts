@@ -12,7 +12,6 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth';
-import { SupabaseService } from '../../core/services/supabase';
 import { LanguageService } from '../../shared/services/language.service';
 import {
   array,
@@ -36,7 +35,6 @@ export class Wishlist {
   readonly withinAccount = input(false);
   protected readonly wishlist = inject(WishlistState);
   private readonly auth = inject(AuthService);
-  private readonly client = inject(SupabaseService).client;
   private readonly language = inject(LanguageService);
   protected readonly page = signal(1);
   protected readonly selected = signal<CatalogProduct | null>(null);
@@ -52,11 +50,7 @@ export class Wishlist {
           }
         : undefined,
     loader: async ({ params, abortSignal }) => {
-      const { data, error } = await this.client
-        .rpc('get_wishlist_products', { p_locale: params.locale, p_page: params.page })
-        .abortSignal(abortSignal);
-      if (error) throw new Error('Wishlist unavailable');
-      const value = record(data);
+      const value = record(await this.wishlist.loadPage(params.locale, params.page, abortSignal));
       return {
         total: number(value['total']),
         items: array(value['items']).map((item) => {

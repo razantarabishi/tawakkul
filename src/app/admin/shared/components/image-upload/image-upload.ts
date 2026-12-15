@@ -11,6 +11,7 @@ import { FormControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { startWith } from 'rxjs';
 import { AdminMedia, AdminMediaError } from '../../services/admin-media';
+import { LanguageService } from '../../../../shared/services/language.service';
 
 @Component({
   selector: 'app-admin-image-upload',
@@ -28,6 +29,41 @@ export class ImageUpload {
   protected readonly uploading = signal(false);
   protected readonly imageUrl = signal('');
   protected readonly error = signal('');
+  protected readonly language = inject(LanguageService);
+  protected readonly optimizing = signal(false);
+  protected readonly optimizedUrl = signal('');
+  protected readonly optimization = signal<{
+    originalBytes: number;
+    optimizedBytes: number;
+  } | null>(null);
+  protected canOptimize(): boolean {
+    return this.media.canOptimize(this.imageUrl());
+  }
+  protected kilobytes(bytes: number): string {
+    return this.language.formatInteger(Math.round(bytes / 1024));
+  }
+  protected async optimize(): Promise<void> {
+    if (this.disabled() || this.uploading() || !this.canOptimize()) return;
+    this.uploading.set(true);
+    this.optimizing.set(true);
+    this.busy.emit(true);
+    this.error.set('');
+    try {
+      const result = await this.media.optimizeExisting(this.imageUrl());
+      if (result.url !== this.imageUrl()) {
+        this.control().setValue(result.url);
+        this.control().markAsDirty();
+      }
+      this.optimizedUrl.set(result.url);
+      this.optimization.set(result);
+    } catch {
+      this.error.set('ADMIN.CATALOG.OPTIMIZE_ERROR');
+    } finally {
+      this.uploading.set(false);
+      this.optimizing.set(false);
+      this.busy.emit(false);
+    }
+  }
   constructor() {
     effect((onCleanup) => {
       const control = this.control();
@@ -43,6 +79,8 @@ export class ImageUpload {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    this.optimization.set(null);
+    this.optimizedUrl.set('');
     this.uploading.set(true);
     this.busy.emit(true);
     this.error.set('');
@@ -65,5 +103,7 @@ export class ImageUpload {
     this.control().setValue('');
     this.control().markAsDirty();
     this.error.set('');
+    this.optimization.set(null);
+    this.optimizedUrl.set('');
   }
 }

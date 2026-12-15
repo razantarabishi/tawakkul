@@ -43,7 +43,7 @@
     </div>
     <div class="relative aspect-[16/9] overflow-hidden bg-[#f7f6f5] md:col-span-7 md:aspect-[16/8]">
       @if (content()?.heroUrl; as url) {
-        <img
+        <img decoding="async"
           [src]="url"
           [alt]="content()?.heroAlt ?? ''"
           class="absolute inset-0 size-full object-cover object-[center_30%]"
@@ -61,7 +61,7 @@
     <ul class="mb-7 grid grid-cols-2 gap-4 md:grid-cols-3">
       @for (image of content()?.campaignImages ?? []; track image) {
         <li class="overflow-hidden bg-[#f7f6f5]">
-          <img
+          <img decoding="async"
             [src]="image"
             [alt]="content()?.title ?? ''"
             loading="lazy"

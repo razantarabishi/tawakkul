@@ -36,6 +36,19 @@
       />
     </label>
     @if (imageUrl()) {
+      @if (canOptimize()) {
+        <button
+          type="button"
+          (click)="optimize()"
+          [disabled]="disabled() || uploading() || optimizedUrl() === imageUrl()"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-sm text-[#811a3d] disabled:opacity-50"
+        >
+          <i aria-hidden="true" class="pi pi-image me-2"></i
+          >{{
+            (optimizing() ? 'ADMIN.CATALOG.OPTIMIZING' : 'ADMIN.CATALOG.OPTIMIZE_IMAGE') | translate
+          }}
+        </button>
+      }
       <button
         type="button"
         (click)="remove()"
@@ -51,5 +64,17 @@
   </p>
   @if (error()) {
     <p role="alert" class="text-sm text-red-800">{{ error() | translate }}</p>
+  }
+  @if (optimization(); as result) {
+    <p role="status" class="text-xs leading-relaxed text-[#777583]">
+      {{
+        (result.originalBytes > result.optimizedBytes
+          ? 'ADMIN.CATALOG.OPTIMIZED_IMAGE'
+          : 'ADMIN.CATALOG.IMAGE_ALREADY_OPTIMIZED'
+        )
+          | translate
+            : { before: kilobytes(result.originalBytes), after: kilobytes(result.optimizedBytes) }
+      }}
+    </p>
   }
 </div>

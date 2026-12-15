@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../../shared/services/storefront-cache';
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from '../../../core/services/supabase';
 import { AppLanguage } from '../../../shared/services/language.service';
@@ -23,6 +24,7 @@ const fields = [...KIDS_TEXT_FIELDS, ...imageUrls];
 
 @Injectable()
 export class KidsEditorService {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly client = inject(SupabaseService).client;
 
   async load(locale: AppLanguage, signal: AbortSignal) {
@@ -73,6 +75,7 @@ export class KidsEditorService {
       .maybeSingle();
     if (error) throw new Error('Unable to save Kids page');
     const updated: unknown = data?.updated_at;
+    if (typeof updated === 'string') this.storefrontCache.invalidate();
     return typeof updated === 'string' ? updated : null;
   }
 }

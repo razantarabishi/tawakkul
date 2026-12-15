@@ -172,7 +172,7 @@
             <article>
               <div class="aspect-[3/4] bg-[#f7f6f5]">
                 @if (section.imageUrl; as url) {
-                  <img
+                  <img decoding="async"
                     [src]="url"
                     [alt]="section.imageAlt"
                     loading="lazy"

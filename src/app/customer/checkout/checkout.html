@@ -196,7 +196,7 @@
                             >
                               <ng-template #selectedItem let-country>
                                 <span class="flex items-center gap-1.5"
-                                  ><img
+                                  ><img decoding="async"
                                     [src]="country.flagUrl"
                                     alt=""
                                     class="h-3.5 w-5 shrink-0 object-contain"
@@ -205,7 +205,7 @@
                               </ng-template>
                               <ng-template #item let-country>
                                 <span class="flex min-w-0 items-center gap-3"
-                                  ><img
+                                  ><img decoding="async"
                                     [src]="country.flagUrl"
                                     alt=""
                                     loading="lazy"

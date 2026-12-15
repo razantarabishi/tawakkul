@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../shared/services/storefront-cache';
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
 import { NotificationService } from '../../shared/services/notification.service';
@@ -44,6 +45,7 @@ function parseQuote(value: unknown): CheckoutQuote {
 }
 @Injectable({ providedIn: 'root' })
 export class CheckoutState {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly client = inject(SupabaseService).client;
   private readonly bag = inject(CartState);
   private readonly language = inject(LanguageService);
@@ -210,6 +212,7 @@ export class CheckoutState {
     const query = this.client.rpc(name, args);
     const { data, error } = await (signal ? query.abortSignal(signal) : query);
     if (error) throw new Error(error.message);
+    if (name === 'submit_checkout_order') this.storefrontCache.invalidate();
     return data;
   }
 }

@@ -1,4 +1,6 @@
-import { computed, inject, Injectable, resource, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, resource, signal } from '@angular/core';
+import { ResponseCache } from '../../shared/utils/response-cache';
+import { AppLanguage } from '../../shared/services/language.service';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { SupabaseService } from '../../core/services/supabase';
@@ -12,6 +14,36 @@ export class WishlistState {
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
   private readonly userId = computed(() => this.auth.user()?.id);
+  private readonly pages = new ResponseCache(12);
+  private pageOwner: string | undefined;
+  constructor() {
+    effect(() => this.synchronizePages());
+  }
+  private synchronizePages(): void {
+    const userId = this.userId();
+    if (this.pageOwner !== userId) {
+      this.pages.clear();
+      this.pageOwner = userId;
+    }
+  }
+  async loadPage(locale: AppLanguage, page: number, signal: AbortSignal): Promise<unknown> {
+    this.synchronizePages();
+    if (!this.userId()) throw new Error('Wishlist unavailable');
+    return this.pages.read(
+      JSON.stringify([this.userId(), locale, page, this.revision()]),
+      async (sharedSignal) => {
+        const { data, error } = await this.client
+          .rpc('get_wishlist_products', { p_locale: locale, p_page: page })
+          .abortSignal(sharedSignal);
+        if (error) throw new Error('Wishlist unavailable');
+        const value: unknown = data;
+        const document = record(value);
+        array(document['items']);
+        return value;
+      },
+      signal,
+    );
+  }
   readonly revision = signal(0);
   private readonly pending = signal<ReadonlySet<string>>(new Set());
   private readonly membership = resource({
@@ -88,6 +120,7 @@ export class WishlistState {
         return { userId, ids: [...ids] };
       });
       this.revision.update((value) => value + 1);
+      this.pages.clear();
       this.notifications.success('CUSTOMER.WISHLIST.' + (saved ? 'REMOVED' : 'ADDED'));
     } catch {
       if (this.userId() === userId) this.notifications.error('CUSTOMER.WISHLIST.ERROR');

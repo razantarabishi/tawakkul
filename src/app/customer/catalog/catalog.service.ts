@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
+import { StorefrontCache } from '../../shared/services/storefront-cache';
 import { AppLanguage } from '../../shared/services/language.service';
 import { CatalogPage, CatalogSelection, CatalogSort, parseCatalogPage } from './catalog';
 import {
@@ -13,6 +14,7 @@ import {
 @Injectable()
 export class CatalogService {
   private readonly client = inject(SupabaseService).client;
+  private readonly cache = inject(StorefrontCache);
   async load(
     slug: string,
     language: AppLanguage,
@@ -26,6 +28,7 @@ export class CatalogService {
       slug === 'new-arrivals' ? 'get_new_arrivals' : 'get_catalog',
       slug === 'new-arrivals' ? args : { ...args, p_slug: slug },
       signal,
+      parseCatalogPage,
     );
     return value === null ? null : parseCatalogPage(value);
   }
@@ -33,7 +36,12 @@ export class CatalogService {
     language: AppLanguage,
     signal: AbortSignal,
   ): Promise<CollectionsContent | null> {
-    const value = await this.request('get_collections_page', { p_locale: language }, signal);
+    const value = await this.request(
+      'get_collections_page',
+      { p_locale: language },
+      signal,
+      parseCollections,
+    );
     return value === null ? null : parseCollections(value);
   }
   async product(
@@ -45,21 +53,31 @@ export class CatalogService {
       'get_product_detail',
       { p_reference: reference, p_locale: language },
       signal,
+      parseProductDetail,
     );
     return value === null ? null : parseProductDetail(value);
   }
   async navigation(language: AppLanguage, signal: AbortSignal): Promise<readonly CatalogPromo[]> {
     return parsePromos(
-      await this.request('get_storefront_navigation', { p_locale: language }, signal),
+      await this.request('get_storefront_navigation', { p_locale: language }, signal, parsePromos),
     );
   }
   private async request(
     name: string,
     args: Record<string, unknown>,
     signal: AbortSignal,
+    validate: (value: unknown) => unknown,
   ): Promise<unknown> {
-    const { data, error } = await this.client.rpc(name, args).abortSignal(signal);
-    if (error) throw new Error('Unable to load storefront content.');
-    return data;
+    return this.cache.read(
+      name + ':' + JSON.stringify(args),
+      async (sharedSignal) => {
+        const { data, error } = await this.client.rpc(name, args).abortSignal(sharedSignal);
+        if (error) throw new Error('Unable to load storefront content.');
+        const value: unknown = data;
+        if (value !== null) validate(value);
+        return value;
+      },
+      signal,
+    );
   }
 }

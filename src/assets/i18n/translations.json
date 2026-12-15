@@ -936,12 +936,18 @@
         "COVER_IMAGE": "Cover image",
         "UPLOAD_IMAGE": "Upload image",
         "UPLOADING": "Uploading…",
-        "UPLOAD_HINT": "JPG, PNG or WebP, up to 5 MB. Save the form to apply your image.",
+        "UPLOAD_HINT": "JPG, PNG or WebP, up to 5 MB. Save the form to apply your image. Images are resized and compressed automatically before upload.",
         "IMAGE_PREVIEW": "Selected image preview",
         "REMOVE_IMAGE": "Remove image",
         "UPLOAD_INVALID": "Choose a valid JPG, PNG or WebP image up to 5 MB.",
         "UPLOAD_ERROR": "Unable to upload the image. Check your connection and media permissions, then try again.",
-        "CLOSE": "Close"
+        "CLOSE": "Close",
+        "OPTIMIZE_IMAGE": "Optimize image",
+        "OPTIMIZING": "Optimizing…",
+        "OPTIMIZED_IMAGE": "Reduced from {{before}} KB to {{after}} KB. Save the form to apply.",
+        "IMAGE_ALREADY_OPTIMIZED": "This image is already suitably sized.",
+        "OPTIMIZE_ERROR": "Unable to optimize this image. Try again or upload the original file.",
+        "OPTIMIZE_SAVED_HINT": "Image optimized. Save the product to apply it."
       },
       "HEADER": {
         "SEARCH": "Search products…",
@@ -2675,12 +2681,18 @@
         "COVER_IMAGE": "صورة الغلاف",
         "UPLOAD_IMAGE": "رفع صورة",
         "UPLOADING": "جارٍ الرفع…",
-        "UPLOAD_HINT": "JPG أو PNG أو WebP، حتى 5 ميغابايت. احفظي النموذج لتطبيق الصورة.",
+        "UPLOAD_HINT": "JPG أو PNG أو WebP، حتى 5 ميغابايت. احفظي النموذج لتطبيق الصورة. يتم تصغير الصور وضغطها تلقائيًا قبل الرفع.",
         "IMAGE_PREVIEW": "معاينة الصورة المختارة",
         "REMOVE_IMAGE": "إزالة الصورة",
         "UPLOAD_INVALID": "اختاري صورة JPG أو PNG أو WebP صالحة بحجم لا يتجاوز 5 ميغابايت.",
         "UPLOAD_ERROR": "تعذر رفع الصورة. تحققي من الاتصال وصلاحيات الوسائط ثم حاولي مجدداً.",
-        "CLOSE": "إغلاق"
+        "CLOSE": "إغلاق",
+        "OPTIMIZE_IMAGE": "تحسين الصورة",
+        "OPTIMIZING": "جارٍ التحسين…",
+        "OPTIMIZED_IMAGE": "تم تقليل الحجم من {{before}} كيلوبايت إلى {{after}} كيلوبايت. احفظي النموذج لتطبيق التغيير.",
+        "IMAGE_ALREADY_OPTIMIZED": "حجم هذه الصورة مناسب بالفعل.",
+        "OPTIMIZE_ERROR": "تعذّر تحسين الصورة. حاولي مجددًا أو ارفعي الملف الأصلي.",
+        "OPTIMIZE_SAVED_HINT": "تم تحسين الصورة. احفظي المنتج لتطبيق التغيير."
       },
       "HEADER": {
         "SEARCH": "البحث عن منتجات…",

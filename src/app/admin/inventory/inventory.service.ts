@@ -1,3 +1,4 @@
+import { StorefrontCache } from '../../shared/services/storefront-cache';
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
 import { InventoryQuery, parseInventory } from './inventory.model';
@@ -9,6 +10,7 @@ export class InventoryError extends Error {
 }
 @Injectable()
 export class InventoryService {
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly client = inject(SupabaseService).client;
   async list(query: InventoryQuery, signal: AbortSignal) {
     return parseInventory(await this.request('get_admin_inventory', { p_query: query }, signal));
@@ -50,6 +52,7 @@ export class InventoryService {
         throw new InventoryError('INVALID');
       throw new InventoryError('REQUEST_ERROR');
     }
+    if (name === 'adjust_admin_inventory') this.storefrontCache.invalidate();
     return data;
   }
 }

@@ -15,7 +15,7 @@
 >
   @if (media(); as image) {
     @if (image.url) {
-      <img
+      <img decoding="async"
         [src]="image.url"
         [alt]="image.alt"
         [loading]="eager() ? 'eager' : 'lazy'"
