@@ -3,7 +3,7 @@
   class="mx-auto w-full max-w-[1440px] px-5 pt-4 pb-16 text-[#0e0e0f] md:px-10 xl:px-16 [font-family:Roboto,ui-sans-serif,system-ui,sans-serif] [&_button:enabled]:cursor-pointer"
 >
   <nav
-    class="flex items-center gap-2 text-xs leading-[1.5] tracking-[0.02em] text-[#636369]"
+    class="flex flex-wrap items-center gap-2 text-xs leading-[1.5] tracking-[0.02em] text-[#636369]"
     [attr.aria-label]="'CATALOG.BREADCRUMB' | translate"
   >
     <a
@@ -14,13 +14,21 @@
     @if (config().women) {
       <span aria-hidden="true">/</span><span>{{ 'NAVBAR.WOMEN' | translate }}</span>
     }
+    @if (config().categoryPath?.length) {
+      <span aria-hidden="true">/</span>
+      <a routerLink="/shop" class="underline-offset-4 hover:text-[#801e3e] hover:underline">{{ 'NAVBAR.SHOP_ALL' | translate }}</a>
+      @for (parent of content()?.categoryTrail ?? []; track parent.route) {
+        <span aria-hidden="true">/</span>
+        <a [routerLink]="parent.route" class="underline-offset-4 hover:text-[#801e3e] hover:underline">{{ parent.label }}</a>
+      }
+    }
     <span aria-hidden="true">/</span
     ><span aria-current="page" class="text-[#0e0e0f]">{{
       content()?.title ?? (config().labelKey | translate)
     }}</span>
   </nav>
   <header class="grid gap-6 pt-6 pb-7 md:grid-cols-12 md:items-end md:gap-6 lg:pb-10">
-    <div class="min-w-0 md:col-span-5">
+    <div class="min-w-0 md:col-span-5" [class.md:col-span-12]="config().categoryPath?.length && !content()?.heroUrl">
       <p
         class="mb-4 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#801e3e] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
@@ -41,6 +49,7 @@
         {{ content()?.description ?? (config().descriptionKey | translate) }}
       </p>
     </div>
+    @if (!config().categoryPath?.length || content()?.heroUrl) {
     <div class="relative aspect-[16/9] overflow-hidden bg-[#f7f6f5] md:col-span-7 md:aspect-[16/8]">
       @if (content()?.heroUrl; as url) {
         <img decoding="async"
@@ -51,6 +60,7 @@
         />
       }
     </div>
+    }
   </header>
   @if (content()?.editorial; as editorial) {
     <section class="mb-7 max-w-3xl text-[0.8125rem] leading-7 whitespace-pre-line text-[#2b2b2e]">

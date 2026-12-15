@@ -20,6 +20,14 @@ export const CUSTOMER_ROUTES: Routes = [
       { path: 'cart', redirectTo: 'bag', pathMatch: 'full' },
       { path: 'shop', loadComponent: () => import('./shop/shop/shop').then((m) => m.Shop) },
       {
+        path: 'shop/:category/:subcategory',
+        loadComponent: () => import('./shop/shop/shop').then((m) => m.Shop),
+      },
+      {
+        path: 'shop/:category',
+        loadComponent: () => import('./shop/shop/shop').then((m) => m.Shop),
+      },
+      {
         path: 'collections',
         loadComponent: () =>
           import('./collections/collections/collections').then((m) => m.Collections),

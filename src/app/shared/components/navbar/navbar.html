@@ -39,10 +39,33 @@
                                   ? 'max-w-xs text-2xl font-semibold tracking-tight uppercase [&>*]:min-h-12'
                                   : '[&>*]:min-h-7'
                               ">
-                      <ng-container *ngTemplateOutlet="
-                                  textLink;
-                                  context: { $implicit: item, trailingIcon: first ? 'arrow' : null }
-                                " />
+                      @if (item.children?.length) {
+                        <details name="desktop-category" class="group/category">
+                          <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-1 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-[#801e3e]">
+                            {{ item.label | translate }}
+                            <i aria-hidden="true" class="pi pi-angle-down text-sm transition-transform group-open/category:rotate-180"></i>
+                          </summary>
+                        <ul
+                          class="mb-4 border-s border-[#e9e6e7] ps-4 text-sm font-normal tracking-normal text-[#5c5759] normal-case"
+                        >
+                          <li>
+                            <ng-container *ngTemplateOutlet="textLink; context: { $implicit: { label: 'NAVBAR.SHOP_ALL', route: item.route } }" />
+                          </li>
+                          @for (
+                            child of item.children;
+                            track child.route ?? child.label
+                          ) {
+                            <li>
+                              <ng-container
+                                *ngTemplateOutlet="textLink; context: { $implicit: child }"
+                              />
+                            </li>
+                          }
+                        </ul>
+                        </details>
+                      } @else {
+                        <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item, trailingIcon: first ? 'arrow' : null }" />
+                      }
                     </li>
                     }
                   </ul>
@@ -133,7 +156,49 @@
               [hidden]="mobileGroup() !== link.label">
               @for (item of link.sections[0]?.links ?? []; track item.label) {
               <li class="hover:text-[#801e3e]">
-                <ng-container *ngTemplateOutlet="textLink; context: { $implicit: item }" />
+                @if (item.children?.length) {
+                  <details name="mobile-category" class="group/category border-b border-[#e9e6e7]">
+                    <summary
+                      class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 font-semibold [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-[#801e3e]"
+                    >
+                      {{ item.label | translate }}
+                      <i
+                        aria-hidden="true"
+                        class="pi pi-angle-down text-xs transition-transform group-open/category:rotate-180"
+                      ></i>
+                    </summary>
+                    <ul class="border-s border-[#e9e6e7] pb-2 ps-4 text-[#5c5759]">
+                      <li>
+                        <ng-container
+                          *ngTemplateOutlet="
+                            textLink;
+                            context: {
+                              $implicit: {
+                                label: 'NAVBAR.SHOP_ALL',
+                                route: item.route,
+                                queryParams: item.queryParams,
+                              },
+                            }
+                          "
+                        />
+                      </li>
+                      @for (
+                        child of item.children;
+                        track child.route ?? child.label
+                      ) {
+                        <li>
+                          <ng-container
+                            *ngTemplateOutlet="textLink; context: { $implicit: child }"
+                          />
+                        </li>
+                      }
+                    </ul>
+                  </details>
+                } @else {
+                  <ng-container
+                    *ngTemplateOutlet="textLink; context: { $implicit: item }"
+                  />
+                }
               </li>
               }
               @for (section of link.sections.slice(1); track section.label) {
@@ -223,6 +288,7 @@
 <ng-template #textLink let-link let-trailingIcon="trailingIcon">
   @if (link.route) {
   <a class="flex min-h-11 items-center justify-between gap-3 py-1" [routerLink]="link.route"
+    [queryParams]="link.queryParams"
     routerLinkActive="text-[#801e3e]" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }"
     (click)="close()">
     <ng-container *ngTemplateOutlet="

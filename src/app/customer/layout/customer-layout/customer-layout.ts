@@ -25,6 +25,8 @@ import { WishlistState } from '../../wishlist/wishlist-state';
 import { AuthService } from '../../../core/services/auth';
 import { LanguageService } from '../../../shared/services/language.service';
 import { CatalogService } from '../../catalog/catalog.service';
+import { CatalogCategory } from '../../catalog/catalog';
+import { categoryRoute } from '../../catalog/category-navigation';
 
 const NEW_ARRIVALS = { label: 'NAVBAR.NEW_ARRIVALS', route: '/new-arrivals' };
 const KIDS = { label: 'NAVBAR.KIDS', route: '/kids' };
@@ -70,13 +72,36 @@ export class CustomerLayout {
     params: () => this.language.language(),
     loader: ({ params, abortSignal }) => this.catalogService.collections(params, abortSignal),
   });
+  private readonly categories = resource({
+    loader: ({ abortSignal }) => this.catalogService.categories(abortSignal),
+  });
+  private categoryLink(
+    category: CatalogCategory,
+    categories: readonly CatalogCategory[],
+    ancestors: readonly string[] = [],
+  ): NavbarLink {
+    const path = [...ancestors, category.id];
+    const children = categories
+      .filter((child) => child.parentId === category.id && !path.includes(child.id))
+      .map((child) => this.categoryLink(child, categories, path));
+    return {
+      label: category.name,
+      route: categoryRoute(category, categories),
+      children,
+    };
+  }
   private readonly womenLinks = computed<readonly NavbarLink[]>(() => [
     { label: 'NAVBAR.SHOP_ALL', route: '/shop' },
-    ...(this.collections.hasValue() ? (this.collections.value()?.collections ?? []) : [])
-      .filter((collection) => collection.route.startsWith('/collections/'))
-      .map((collection) => ({ label: collection.title, route: collection.route })),
+    ...(this.categories.hasValue() ? this.categories.value() : [])
+      .filter((category) => category.parentId === null)
+      .map((category) => this.categoryLink(category, this.categories.value() ?? [])),
   ]);
-  protected readonly searchCollections = computed(() => this.womenLinks().slice(1, 5));
+  protected readonly searchCollections = computed<readonly NavbarLink[]>(() =>
+    (this.collections.hasValue() ? (this.collections.value()?.collections ?? []) : [])
+      .filter((collection) => collection.route.startsWith('/collections/'))
+      .slice(0, 4)
+      .map((collection) => ({ label: collection.title, route: collection.route })),
+  );
 
   protected readonly brand = {
     nameKey: 'COMMON.BRAND_NAME',
@@ -88,7 +113,17 @@ export class CustomerLayout {
     {
       label: 'NAVBAR.WOMEN',
       sections: [
-        { label: 'NAVBAR.WOMEN', links: this.womenLinks() },
+        {
+          label: 'NAVBAR.WOMEN',
+          links: [
+            ...this.womenLinks(),
+            ...(this.categories.isLoading()
+              ? [{ label: 'CATALOG.LOADING' }]
+              : this.categories.error()
+                ? [{ label: 'CATALOG.ERROR' }]
+                : []),
+          ],
+        },
         {
           label: 'NAVBAR.DISCOVER',
           links: [

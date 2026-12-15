@@ -111,7 +111,7 @@
 
 <ng-template #footerLink let-link>
   @if (link.route) {
-  <a class="inline-flex min-h-11 items-center justify-start py-2 leading-relaxed" [routerLink]="link.route">{{
+  <a class="inline-flex min-h-11 items-center justify-start py-2 leading-relaxed" [routerLink]="link.route" [queryParams]="link.queryParams">{{
     link.label | translate }}</a>
   } @else {
   <span class="inline-flex min-h-11 items-center justify-start py-2 leading-relaxed" role="link" aria-disabled="true">{{

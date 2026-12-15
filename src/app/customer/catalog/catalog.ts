@@ -2,6 +2,29 @@ export type FilterKind = 'category' | 'size' | 'color' | 'price' | 'availability
 export type CatalogSort = 'featured' | 'newest' | 'price_asc' | 'price_desc';
 export type CatalogSelection = Readonly<Record<FilterKind, readonly string[]>>;
 
+export interface CatalogCategory {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly slug: string;
+  readonly description: string;
+  readonly imageUrl: string | null;
+}
+
+export function parseCategories(value: unknown): readonly CatalogCategory[] {
+  return array(value).map((value) => {
+    const row = record(value);
+    return {
+      id: text(row['id']),
+      parentId: row['parent_id'] === null ? null : text(row['parent_id']),
+      name: text(row['name']),
+      slug: text(row['slug']),
+      description: row['description'] === null ? '' : text(row['description']),
+      imageUrl: url(row['image_url']),
+    };
+  });
+}
+
 export interface CatalogOption {
   readonly value: string;
   readonly label: string;
@@ -28,6 +51,7 @@ export interface CatalogProduct {
   readonly available: boolean;
 }
 export interface CatalogPage {
+  readonly categoryTrail?: readonly { label: string; route: string }[];
   readonly editorial: string;
   readonly campaignImages: readonly string[];
   readonly seoTitle: string;
