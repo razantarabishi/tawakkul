@@ -159,6 +159,7 @@ export class CustomerLayout {
     SUPPORT_PAGES.privacy,
     SUPPORT_PAGES.terms,
     SUPPORT_PAGES.shipping,
+    SUPPORT_PAGES.about,
   ];
   protected readonly socialLinks: readonly FooterSocialLink[] = [
     { label: 'FOOTER.INSTAGRAM', icon: 'instagram' },

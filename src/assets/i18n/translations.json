@@ -2,6 +2,8 @@
   "en": {
     "COMMON": {
       "HOME": "Home",
+      "ABOUT": "About",
+      "ABOUT_ENQUIRY": "Would you like to know more about Tawakkul?",
       "HOME_LINK": "{{brand}} home",
       "LANGUAGE": "Language",
       "LANGUAGE_ENGLISH": "English",
@@ -756,6 +758,7 @@
         "SHIPPING": "Shipping & Returns",
         "PRIVACY": "Privacy Policy",
         "TERMS": "Terms & Conditions",
+        "ABOUT": "About",
         "MESSAGES": "Messages",
         "MEDIA": "Media",
         "SETTINGS": "Settings",
@@ -1747,6 +1750,8 @@
   "ar": {
     "COMMON": {
       "HOME": "الرئيسية",
+      "ABOUT": "عن المتجر",
+      "ABOUT_ENQUIRY": "هل ترغبين بمعرفة المزيد عن توكُّل؟",
       "HOME_LINK": "الصفحة الرئيسية لـ {{brand}}",
       "LANGUAGE": "اللغة",
       "LANGUAGE_ENGLISH": "الإنجليزية",
@@ -2501,6 +2506,7 @@
         "SHIPPING": "الشحن والإرجاع",
         "PRIVACY": "سياسة الخصوصية",
         "TERMS": "الشروط والأحكام",
+        "ABOUT": "عن المتجر",
         "MESSAGES": "الرسائل",
         "MEDIA": "الوسائط",
         "SETTINGS": "الإعدادات",
