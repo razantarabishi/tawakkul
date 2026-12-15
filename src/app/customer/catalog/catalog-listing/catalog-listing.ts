@@ -14,7 +14,8 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DrawerModule } from 'primeng/drawer';
 import { AutoFocus } from 'primeng/autofocus';
@@ -57,8 +58,15 @@ import { ProductCard } from '../product-card/product-card';
 })
 export class CatalogListing {
   readonly config = input.required<CatalogListingConfig>();
+  private readonly listingKey = computed(
+    () => this.config().slug + ':' + (this.config().categoryPath ?? []).join('/'),
+  );
   protected readonly language = inject(LanguageService);
   private readonly service = inject(CatalogService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly routeQuery = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
   private readonly document = inject(DOCUMENT);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
@@ -73,33 +81,54 @@ export class CatalogListing {
   protected readonly selection = signal<CatalogSelection>(EMPTY_SELECTION);
   protected readonly sort = signal<CatalogSort>('featured');
   protected readonly page = signal(1);
+  private readonly queryKey = computed(() =>
+    JSON.stringify({
+      listing: this.listingKey(),
+      language: this.language.language(),
+      selection: this.selection(),
+      sort: this.sort(),
+    }),
+  );
+  private readonly previous = signal<{ key: string; page: number; data: CatalogPage } | null>(null);
   protected readonly catalog = resource({
     params: () => ({
+      key: this.queryKey(),
       slug: this.config().slug,
       language: this.language.language(),
       selection: this.selection(),
       sort: this.sort(),
       page: this.page(),
+      categoryPath: this.config().categoryPath,
     }),
-    loader: ({ params, abortSignal }) =>
-      this.service.load(
+    loader: async ({ params, abortSignal }) => {
+      const previous = untracked(this.previous);
+      const data = await this.service.load(
         params.slug,
         params.language,
         params.selection,
         params.sort,
         params.page,
         abortSignal,
-      ),
+        params.categoryPath,
+      );
+      abortSignal.throwIfAborted();
+      if (!data || params.page === 1) return data;
+      if (previous?.key !== params.key || previous.page !== params.page - 1)
+        throw new Error('Unable to append catalog page.');
+      const ids = new Set(previous.data.products.map((product) => product.id));
+      return {
+        ...data,
+        products: [
+          ...previous.data.products,
+          ...data.products.filter((product) => !ids.has(product.id)),
+        ],
+      };
+    },
   });
-  private readonly previous = signal<{ slug: string; language: string; data: CatalogPage } | null>(
-    null,
-  );
   protected readonly content = computed(() => {
     if (this.catalog.hasValue()) return this.catalog.value();
     const previous = this.previous();
-    return previous?.language === this.language.language() && previous.slug === this.config().slug
-      ? previous.data
-      : null;
+    return previous?.key === this.queryKey() ? previous.data : null;
   });
   protected readonly desktopFilters = signal(true);
   protected readonly mobileFilters = signal(false);
@@ -125,9 +154,10 @@ export class CatalogListing {
           .map((option) => ({ ...option, kind: group.kind, id: group.kind + option.value })),
       ) ?? [],
   );
-  protected readonly pages = computed(() =>
-    Math.max(1, Math.ceil((this.content()?.total ?? 0) / (this.content()?.pageSize ?? 12))),
-  );
+  protected readonly hasMore = computed(() => {
+    const data = this.content();
+    return !!data && this.page() < Math.ceil(data.total / data.pageSize);
+  });
 
   constructor() {
     const originalTitle = this.title.getTitle();
@@ -148,12 +178,18 @@ export class CatalogListing {
       else this.meta.removeTag('name="description"');
     });
     effect(() => {
-      const slug = this.config().slug;
+      this.listingKey();
+      this.language.language();
+      const categories = this.routeQuery()
+        .getAll('category')
+        .filter((value) =>
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value),
+        );
       untracked(() => {
-        this.selection.set(EMPTY_SELECTION);
+        this.selection.set({ ...EMPTY_SELECTION, category: [...new Set(categories)] });
         this.sort.set('featured');
         this.page.set(1);
-        this.previous.update((previous) => (previous?.slug === slug ? previous : null));
+        this.previous.set(null);
         this.preview.set(null);
         this.mobileFilters.set(false);
       });
@@ -162,7 +198,7 @@ export class CatalogListing {
       if (this.catalog.hasValue()) {
         const data = this.catalog.value();
         this.previous.set(
-          data ? { slug: this.config().slug, language: this.language.language(), data } : null,
+          data ? { key: this.queryKey(), page: this.page(), data } : null,
         );
       }
     });
@@ -208,9 +244,9 @@ export class CatalogListing {
     }
   }
 
-  protected changePage(page: number): void {
-    if (Number.isSafeInteger(page) && page >= 1 && page <= this.pages()) {
-      this.page.set(page);
+  protected loadMore(): void {
+    if (!this.catalog.isLoading() && !this.catalog.error() && this.hasMore()) {
+      this.page.update((page) => page + 1);
     }
   }
 }

@@ -3,7 +3,7 @@
   class="mx-auto w-full max-w-[1440px] px-5 pt-4 pb-16 text-[#0e0e0f] md:px-10 xl:px-16 [font-family:Roboto,ui-sans-serif,system-ui,sans-serif] [&_button:enabled]:cursor-pointer"
 >
   <nav
-    class="flex items-center gap-2 text-xs leading-[1.5] tracking-[0.02em] text-[#636369]"
+    class="flex flex-wrap items-center gap-2 text-xs leading-[1.5] tracking-[0.02em] text-[#636369]"
     [attr.aria-label]="'CATALOG.BREADCRUMB' | translate"
   >
     <a
@@ -14,13 +14,21 @@
     @if (config().women) {
       <span aria-hidden="true">/</span><span>{{ 'NAVBAR.WOMEN' | translate }}</span>
     }
+    @if (config().categoryPath?.length) {
+      <span aria-hidden="true">/</span>
+      <a routerLink="/shop" class="underline-offset-4 hover:text-[#801e3e] hover:underline">{{ 'NAVBAR.SHOP_ALL' | translate }}</a>
+      @for (parent of content()?.categoryTrail ?? []; track parent.route) {
+        <span aria-hidden="true">/</span>
+        <a [routerLink]="parent.route" class="underline-offset-4 hover:text-[#801e3e] hover:underline">{{ parent.label }}</a>
+      }
+    }
     <span aria-hidden="true">/</span
     ><span aria-current="page" class="text-[#0e0e0f]">{{
       content()?.title ?? (config().labelKey | translate)
     }}</span>
   </nav>
   <header class="grid gap-6 pt-6 pb-7 md:grid-cols-12 md:items-end md:gap-6 lg:pb-10">
-    <div class="min-w-0 md:col-span-5">
+    <div class="min-w-0 md:col-span-5" [class.md:col-span-12]="config().categoryPath?.length && !content()?.heroUrl">
       <p
         class="mb-4 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#801e3e] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
@@ -41,6 +49,7 @@
         {{ content()?.description ?? (config().descriptionKey | translate) }}
       </p>
     </div>
+    @if (!config().categoryPath?.length || content()?.heroUrl) {
     <div class="relative aspect-[16/9] overflow-hidden bg-[#f7f6f5] md:col-span-7 md:aspect-[16/8]">
       @if (content()?.heroUrl; as url) {
         <img decoding="async"
@@ -51,6 +60,7 @@
         />
       }
     </div>
+    }
   </header>
   @if (content()?.editorial; as editorial) {
     <section class="mb-7 max-w-3xl text-[0.8125rem] leading-7 whitespace-pre-line text-[#2b2b2e]">
@@ -239,7 +249,7 @@
         class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4"
         [class.lg:grid-cols-4]="!desktopFilters()"
       >
-        @if (!catalog.isLoading() && !catalog.error() && content()?.products?.length) {
+        @if (content()?.products?.length) {
           @for (product of content()?.products; track product.id) {
             <app-product-card [product]="product" (opened)="openPreview($event)" />
           }
@@ -253,38 +263,26 @@
           }
         }
       </div>
-      @if (!catalog.isLoading() && !catalog.error() && pages() > 1) {
-        <nav
-          class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs"
-          [attr.aria-label]="'CATALOG.PAGINATION' | translate"
-        >
-          @if (page() > 1) {
-            <button
-              type="button"
-              (click)="changePage(page() - 1)"
-              class="flex min-h-11 items-center px-3 underline underline-offset-4"
-            >
-              {{ 'CATALOG.PREVIOUS' | translate }}
-            </button>
-          }
-          <span>{{
-            'CATALOG.PAGE'
-              | translate
-                : {
-                    current: language.formatInteger(page()),
-                    total: language.formatInteger(pages()),
-                  }
-          }}</span>
-          @if (page() < pages()) {
-            <button
-              type="button"
-              (click)="changePage(page() + 1)"
-              class="flex min-h-11 items-center px-3 underline underline-offset-4"
-            >
-              {{ 'CATALOG.NEXT' | translate }}
-            </button>
-          }
-        </nav>
+      @if (hasMore()) {
+        <div class="mt-8 flex flex-col items-center gap-4 border-b border-[#e4e1e2] pb-8 md:mt-10 md:pb-10">
+          <p class="text-xs tracking-wide text-[#636369]" aria-live="polite">
+            {{ 'CATALOG.SHOWN_COUNT' | translate: { shown: language.formatInteger(content()?.products?.length ?? 0), total: language.formatInteger(content()?.total ?? 0) } }}
+          </p>
+          <button
+            type="button"
+            (click)="loadMore()"
+            [disabled]="catalog.isLoading() || !!catalog.error()"
+            class="group flex min-h-12 w-full max-w-72 items-center justify-center gap-4 border border-[#0e0e0f] bg-[#0e0e0f] px-10 py-3.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition-colors duration-200 hover:border-[#801e3e] hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#801e3e] disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-60 [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          >
+            @if (catalog.isLoading()) {
+              <i aria-hidden="true" class="pi pi-spinner animate-spin"></i>
+            }
+            {{ (catalog.isLoading() ? 'CATALOG.LOADING' : 'CATALOG.MORE') | translate }}
+            @if (!catalog.isLoading()) {
+              <i aria-hidden="true" class="pi pi-plus text-xs transition-transform duration-200 group-hover:rotate-90"></i>
+            }
+          </button>
+        </div>
       }
     </div>
   </div>

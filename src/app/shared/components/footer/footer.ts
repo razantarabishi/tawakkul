@@ -7,6 +7,7 @@ import { LanguageService } from '../../services/language.service';
 export interface FooterLink {
   label: string;
   route?: string;
+  queryParams?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface FooterSocialLink {

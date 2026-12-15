@@ -4,6 +4,7 @@ export interface CatalogListingConfig {
   readonly eyebrowKey: string;
   readonly descriptionKey: string;
   readonly women: boolean;
+  readonly categoryPath?: readonly string[];
 }
 export const NEW_ARRIVALS_PAGE: CatalogListingConfig = {
   slug: 'new-arrivals',

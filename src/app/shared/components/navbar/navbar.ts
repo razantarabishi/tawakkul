@@ -22,6 +22,8 @@ import { NavigationPromo, NavigationPromoContent } from '../navigation-promo/nav
 export interface NavbarLink {
   label: string;
   route?: string;
+  queryParams?: Readonly<Record<string, readonly string[]>>;
+  children?: readonly NavbarLink[];
 }
 
 export interface NavbarGroup {
