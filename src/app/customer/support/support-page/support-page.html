@@ -50,7 +50,9 @@
     <div class="min-w-0 lg:col-start-2 lg:row-start-1">
       @if (managed) {
         @if (content.isLoading()) {
-          <p role="status" class="text-[0.8125rem] text-[#5c5759]">{{ 'ADMIN.CARE.LOADING' | translate }}</p>
+          <p role="status" class="text-[0.8125rem] text-[#5c5759]">
+            {{ 'ADMIN.CARE.LOADING' | translate }}
+          </p>
         } @else if (content.error()) {
           <p role="alert" class="text-[0.8125rem]">{{ 'CARE_CUSTOMER.ERROR' | translate }}</p>
           <button
@@ -120,7 +122,12 @@
         <div
           class="mt-7 flex flex-wrap items-center justify-between gap-4 border border-[#e9e6e7] p-5"
         >
-          <p>{{ 'SUPPORT.FAQ.MORE_QUESTIONS' | translate }}</p>
+          <p>
+            {{
+              (page.kind === 'about' ? 'COMMON.ABOUT_ENQUIRY' : 'SUPPORT.FAQ.MORE_QUESTIONS')
+                | translate
+            }}
+          </p>
           <a
             [routerLink]="contactRoute"
             class="inline-flex min-h-11 items-center bg-[#0e0e0f] px-5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"

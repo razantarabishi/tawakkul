@@ -3,6 +3,7 @@ export const CARE_PAGES = [
   { key: 'shipping', route: '/shipping-returns', label: 'COMMON.SHIPPING_AND_RETURNS' },
   { key: 'privacy', route: '/privacy', label: 'FOOTER.PRIVACY_POLICY' },
   { key: 'terms', route: '/terms', label: 'FOOTER.TERMS_AND_CONDITIONS' },
+  { key: 'about', route: '/about', label: 'COMMON.ABOUT' },
 ] as const;
 export type CarePageKey = (typeof CARE_PAGES)[number]['key'];
 export interface CareText {

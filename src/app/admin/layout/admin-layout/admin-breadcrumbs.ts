@@ -21,6 +21,7 @@ export function adminBreadcrumbs(
       shipping: 'SHIPPING',
       privacy: 'PRIVACY',
       terms: 'TERMS',
+      about: 'ABOUT',
     };
     return [
       home,

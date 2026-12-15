@@ -17,6 +17,7 @@ import { TableModule } from 'primeng/table';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { FormFields } from '../../shared/components/form-fields/form-fields';
 import { FormField } from '../../shared/components/form-fields/form-field';
+import { TableSearch } from '../../shared/components/table-search/table-search';
 import { Pagination, PaginationChange } from '../../shared/components/pagination/pagination';
 import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
@@ -29,7 +30,15 @@ function localTime(value: string): string {
 }
 @Component({
   selector: 'app-coupons',
-  imports: [TranslatePipe, ReactiveFormsModule, Dialog, TableModule, FormFields, Pagination],
+  imports: [
+    TranslatePipe,
+    ReactiveFormsModule,
+    Dialog,
+    TableModule,
+    FormFields,
+    TableSearch,
+    Pagination,
+  ],
   providers: [CouponsService],
   templateUrl: './coupons.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +62,7 @@ export class Coupons {
       placeholderKey: 'ADMIN.COUPONS.SEARCH',
       type: 'search',
       maxLength: 40,
+      hideLabel: true,
       icon: 'pi-search',
     },
   ];

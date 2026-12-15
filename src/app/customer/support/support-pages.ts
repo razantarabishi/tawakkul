@@ -7,7 +7,7 @@ interface SupportLink {
 
 type SupportPageConfig = SupportLink &
   (
-    | { kind: 'contact' | 'faq'; eyebrow: string; description: string }
+    | { kind: 'contact' | 'faq' | 'about'; eyebrow: string; description: string }
     | { kind: 'size' }
     | { kind: 'policy'; policy: string; sections: readonly string[] }
   );
@@ -48,6 +48,13 @@ export const SUPPORT_PAGES = {
     kind: 'policy',
     policy: 'SUPPORT.TERMS',
     sections: ['INTRODUCTION', 'ORDERS', 'PAYMENT', 'DELIVERY', 'INTELLECTUAL_PROPERTY'],
+  },
+  about: {
+    route: '/about',
+    label: 'COMMON.ABOUT',
+    kind: 'about',
+    eyebrow: 'FOOTER.ABOUT',
+    description: 'FOOTER.TAGLINE',
   },
 } as const satisfies Record<string, SupportPageConfig>;
 
