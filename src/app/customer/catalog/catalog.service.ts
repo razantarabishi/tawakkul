@@ -109,7 +109,12 @@ export class CatalogService {
           .filter((group) => group.options.length > 0),
       };
     }
-    const args = { p_locale: language, p_filters: selection, p_sort: sort, p_page: page };
+    const args = {
+      p_locale: language,
+      p_filters: { ...selection, _page_size: 10 },
+      p_sort: sort,
+      p_page: page,
+    };
     const value = await this.request(
       slug === 'new-arrivals' ? 'get_new_arrivals' : 'get_catalog',
       slug === 'new-arrivals' ? args : { ...args, p_slug: slug },

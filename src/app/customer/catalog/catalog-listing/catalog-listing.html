@@ -249,7 +249,7 @@
         class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4"
         [class.lg:grid-cols-4]="!desktopFilters()"
       >
-        @if (!catalog.isLoading() && !catalog.error() && content()?.products?.length) {
+        @if (content()?.products?.length) {
           @for (product of content()?.products; track product.id) {
             <app-product-card [product]="product" (opened)="openPreview($event)" />
           }
@@ -263,38 +263,26 @@
           }
         }
       </div>
-      @if (!catalog.isLoading() && !catalog.error() && pages() > 1) {
-        <nav
-          class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs"
-          [attr.aria-label]="'CATALOG.PAGINATION' | translate"
-        >
-          @if (page() > 1) {
-            <button
-              type="button"
-              (click)="changePage(page() - 1)"
-              class="flex min-h-11 items-center px-3 underline underline-offset-4"
-            >
-              {{ 'CATALOG.PREVIOUS' | translate }}
-            </button>
-          }
-          <span>{{
-            'CATALOG.PAGE'
-              | translate
-                : {
-                    current: language.formatInteger(page()),
-                    total: language.formatInteger(pages()),
-                  }
-          }}</span>
-          @if (page() < pages()) {
-            <button
-              type="button"
-              (click)="changePage(page() + 1)"
-              class="flex min-h-11 items-center px-3 underline underline-offset-4"
-            >
-              {{ 'CATALOG.NEXT' | translate }}
-            </button>
-          }
-        </nav>
+      @if (hasMore()) {
+        <div class="mt-8 flex flex-col items-center gap-4 border-b border-[#e4e1e2] pb-8 md:mt-10 md:pb-10">
+          <p class="text-xs tracking-wide text-[#636369]" aria-live="polite">
+            {{ 'CATALOG.SHOWN_COUNT' | translate: { shown: language.formatInteger(content()?.products?.length ?? 0), total: language.formatInteger(content()?.total ?? 0) } }}
+          </p>
+          <button
+            type="button"
+            (click)="loadMore()"
+            [disabled]="catalog.isLoading() || !!catalog.error()"
+            class="group flex min-h-12 w-full max-w-72 items-center justify-center gap-4 border border-[#0e0e0f] bg-[#0e0e0f] px-10 py-3.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase transition-colors duration-200 hover:border-[#801e3e] hover:bg-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#801e3e] disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-60 [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          >
+            @if (catalog.isLoading()) {
+              <i aria-hidden="true" class="pi pi-spinner animate-spin"></i>
+            }
+            {{ (catalog.isLoading() ? 'CATALOG.LOADING' : 'CATALOG.MORE') | translate }}
+            @if (!catalog.isLoading()) {
+              <i aria-hidden="true" class="pi pi-plus text-xs transition-transform duration-200 group-hover:rotate-90"></i>
+            }
+          </button>
+        </div>
       }
     </div>
   </div>

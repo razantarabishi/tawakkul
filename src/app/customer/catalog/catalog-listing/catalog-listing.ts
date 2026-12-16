@@ -81,8 +81,18 @@ export class CatalogListing {
   protected readonly selection = signal<CatalogSelection>(EMPTY_SELECTION);
   protected readonly sort = signal<CatalogSort>('featured');
   protected readonly page = signal(1);
+  private readonly queryKey = computed(() =>
+    JSON.stringify({
+      listing: this.listingKey(),
+      language: this.language.language(),
+      selection: this.selection(),
+      sort: this.sort(),
+    }),
+  );
+  private readonly previous = signal<{ key: string; page: number; data: CatalogPage } | null>(null);
   protected readonly catalog = resource({
     params: () => ({
+      key: this.queryKey(),
       slug: this.config().slug,
       language: this.language.language(),
       selection: this.selection(),
@@ -90,8 +100,9 @@ export class CatalogListing {
       page: this.page(),
       categoryPath: this.config().categoryPath,
     }),
-    loader: ({ params, abortSignal }) =>
-      this.service.load(
+    loader: async ({ params, abortSignal }) => {
+      const previous = untracked(this.previous);
+      const data = await this.service.load(
         params.slug,
         params.language,
         params.selection,
@@ -99,17 +110,25 @@ export class CatalogListing {
         params.page,
         abortSignal,
         params.categoryPath,
-      ),
+      );
+      abortSignal.throwIfAborted();
+      if (!data || params.page === 1) return data;
+      if (previous?.key !== params.key || previous.page !== params.page - 1)
+        throw new Error('Unable to append catalog page.');
+      const ids = new Set(previous.data.products.map((product) => product.id));
+      return {
+        ...data,
+        products: [
+          ...previous.data.products,
+          ...data.products.filter((product) => !ids.has(product.id)),
+        ],
+      };
+    },
   });
-  private readonly previous = signal<{ slug: string; language: string; data: CatalogPage } | null>(
-    null,
-  );
   protected readonly content = computed(() => {
     if (this.catalog.hasValue()) return this.catalog.value();
     const previous = this.previous();
-    return previous?.language === this.language.language() && previous.slug === this.listingKey()
-      ? previous.data
-      : null;
+    return previous?.key === this.queryKey() ? previous.data : null;
   });
   protected readonly desktopFilters = signal(true);
   protected readonly mobileFilters = signal(false);
@@ -135,9 +154,10 @@ export class CatalogListing {
           .map((option) => ({ ...option, kind: group.kind, id: group.kind + option.value })),
       ) ?? [],
   );
-  protected readonly pages = computed(() =>
-    Math.max(1, Math.ceil((this.content()?.total ?? 0) / (this.content()?.pageSize ?? 12))),
-  );
+  protected readonly hasMore = computed(() => {
+    const data = this.content();
+    return !!data && this.page() < Math.ceil(data.total / data.pageSize);
+  });
 
   constructor() {
     const originalTitle = this.title.getTitle();
@@ -158,7 +178,8 @@ export class CatalogListing {
       else this.meta.removeTag('name="description"');
     });
     effect(() => {
-      const slug = this.listingKey();
+      this.listingKey();
+      this.language.language();
       const categories = this.routeQuery()
         .getAll('category')
         .filter((value) =>
@@ -168,7 +189,7 @@ export class CatalogListing {
         this.selection.set({ ...EMPTY_SELECTION, category: [...new Set(categories)] });
         this.sort.set('featured');
         this.page.set(1);
-        this.previous.update((previous) => (previous?.slug === slug ? previous : null));
+        this.previous.set(null);
         this.preview.set(null);
         this.mobileFilters.set(false);
       });
@@ -177,7 +198,7 @@ export class CatalogListing {
       if (this.catalog.hasValue()) {
         const data = this.catalog.value();
         this.previous.set(
-          data ? { slug: this.listingKey(), language: this.language.language(), data } : null,
+          data ? { key: this.queryKey(), page: this.page(), data } : null,
         );
       }
     });
@@ -223,9 +244,9 @@ export class CatalogListing {
     }
   }
 
-  protected changePage(page: number): void {
-    if (Number.isSafeInteger(page) && page >= 1 && page <= this.pages()) {
-      this.page.set(page);
+  protected loadMore(): void {
+    if (!this.catalog.isLoading() && !this.catalog.error() && this.hasMore()) {
+      this.page.update((page) => page + 1);
     }
   }
 }

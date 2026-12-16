@@ -18,7 +18,7 @@
 >
   <ng-template #headless>
     <h2 id="storefront-search-title" class="sr-only">{{ 'NAVBAR.SEARCH' | translate }}</h2>
-    <div class="min-h-0 flex-auto overflow-y-auto overscroll-contain">
+    <div [dir]="language.direction()" class="min-h-0 flex-auto overflow-y-auto overscroll-contain">
       <div
         class="mx-auto w-full max-w-[88rem] px-5 pt-4 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-6 lg:px-12 lg:pb-10 [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-[#801e3e]"
       >
@@ -27,7 +27,13 @@
           class="sticky top-0 z-10 flex min-h-[3.875rem] items-center gap-3 border-b border-[#0e0e0f] bg-white pb-4"
           (submit)="$event.preventDefault(); search()"
         >
-          <i class="pi pi-search shrink-0 text-lg" aria-hidden="true"></i>
+          <button
+            type="submit"
+            class="grid size-11 shrink-0 place-items-center hover:text-[#801e3e]"
+            [attr.aria-label]="'CUSTOMER.SEARCH.INPUT_LABEL' | translate"
+          >
+            <i class="pi pi-search text-lg" aria-hidden="true"></i>
+          </button>
           <label for="storefront-search" class="sr-only">{{
             'CUSTOMER.SEARCH.INPUT_LABEL' | translate
           }}</label>
@@ -51,12 +57,6 @@
             <i class="pi pi-times text-lg" aria-hidden="true"></i>
           </button>
         </form>
-
-        @if (submitted()) {
-          <p role="status" class="mt-4 text-[0.8125rem] text-[#5c5759]">
-            {{ 'CUSTOMER.SEARCH.UNAVAILABLE' | translate }}
-          </p>
-        }
 
         <div class="grid gap-7 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
           <div class="min-w-0 space-y-6">
@@ -106,14 +106,14 @@
                 {{ 'CUSTOMER.SEARCH.SUGGESTED' | translate }}
               </h2>
               <ul class="mt-3 flex flex-wrap gap-2">
-                @for (suggestion of suggestions; track suggestion) {
+                @for (suggestion of suggestions(); track suggestion) {
                   <li>
                     <button
                       type="button"
                       class="min-h-9 border border-[#e5e0e2] px-4 py-1.5 text-[0.8125rem] transition-colors hover:border-[#801e3e] hover:text-[#801e3e]"
-                      (click)="selectSuggestion('CUSTOMER.SEARCH.QUERIES.' + suggestion)"
+                      (click)="search(suggestion)"
                     >
-                      {{ 'CUSTOMER.SEARCH.QUERIES.' + suggestion | translate }}
+                      {{ suggestion }}
                     </button>
                   </li>
                 }
@@ -164,38 +164,88 @@
               id="search-trending-title"
               class="text-[0.6875rem] font-medium tracking-[0.18em] text-[#5c5759] uppercase"
             >
-              {{ 'CUSTOMER.SEARCH.TRENDING' | translate }}
+              {{ (term() ? 'CUSTOMER.SEARCH.RESULTS' : 'CUSTOMER.SEARCH.DISCOVER') | translate }}
             </h2>
-            @if (trendingItems().length) {
-              <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4">
-                @for (item of trendingItems(); track item.id) {
-                  <li class="min-w-0">
-                    <a
-                      [routerLink]="item.route"
-                      class="group block hover:text-[#801e3e]"
-                      (click)="setVisible(false)"
-                      ><img decoding="async"
-                        [src]="item.imageUrl"
-                        [alt]="item.name"
-                        loading="lazy"
-                        class="aspect-[3/4] w-full bg-[#f2f0ef] object-cover"
-                      />
-                      <h3 class="mt-2 text-[0.8125rem] font-medium uppercase">{{ item.name }}</h3>
-                      <p class="mt-1 text-xs text-[#5c5759]">{{ item.priceText }}</p></a
-                    >
-                  </li>
-                }
-              </ul>
-            } @else {
-              <div aria-hidden="true" class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                @for (slot of emptySlots; track slot) {
-                  <div class="aspect-[3/4] bg-[#f2f0ef]"></div>
-                }
-              </div>
-              <p class="mt-4 text-[0.8125rem] text-[#717078]">
-                {{ 'CUSTOMER.SEARCH.NO_TRENDING' | translate }}
-              </p>
-            }
+            <div aria-live="polite" class="mt-3 text-[0.8125rem] text-[#717078]">
+              @if (results.isLoading()) {
+                <p role="status">{{ 'CATALOG.LOADING' | translate }}</p>
+              } @else if (results.error()) {
+                <div role="alert">
+                  <p>{{ 'CUSTOMER.SEARCH.UNAVAILABLE' | translate }}</p>
+                  <button
+                    type="button"
+                    (click)="results.reload()"
+                    class="mt-2 min-h-11 underline underline-offset-4"
+                  >
+                    {{ 'CATALOG.RETRY' | translate }}
+                  </button>
+                </div>
+              } @else if (term()) {
+                <p role="status">
+                  {{
+                    (content()?.total ? 'CUSTOMER.SEARCH.COUNT' : 'CUSTOMER.SEARCH.NO_RESULTS')
+                      | translate
+                        : { count: language.formatInteger(content()?.total ?? 0), query: term() }
+                  }}
+                </p>
+              }
+            </div>
+            <div [attr.aria-busy]="results.isLoading()">
+              @if (content()?.items?.length) {
+                <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+                  @for (item of content()?.items; track item.id) {
+                    <li class="min-w-0">
+                      <a
+                        [routerLink]="item.route"
+                        class="group block hover:text-[#801e3e]"
+                        (click)="setVisible(false)"
+                      >
+                        <div class="aspect-[3/4] overflow-hidden bg-[#f2f0ef]">
+                          @if (item.imageUrl) {
+                            <img
+                              decoding="async"
+                              [src]="item.imageUrl"
+                              [alt]="item.name"
+                              loading="lazy"
+                              class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          }
+                        </div>
+                        <h3 class="mt-2 text-[0.8125rem] font-medium wrap-anywhere uppercase">
+                          {{ item.name }}
+                        </h3>
+                        <p class="mt-1 text-xs text-[#5c5759]">
+                          @if (item.priceVaries) {
+                            {{ 'CATALOG.FROM' | translate }}
+                          }
+                          {{ item.priceText }}
+                        </p>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              } @else if (results.isLoading()) {
+                <div aria-hidden="true" class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  @for (slot of emptySlots; track slot) {
+                    <div class="aspect-[3/4] animate-pulse bg-[#f2f0ef]"></div>
+                  }
+                </div>
+              } @else if (!term() && !results.error()) {
+                <p class="mt-4 text-[0.8125rem] text-[#717078]">
+                  {{ 'CUSTOMER.SEARCH.NO_TRENDING' | translate }}
+                </p>
+              }
+              @if (hasMore()) {
+                <button
+                  type="button"
+                  (click)="loadMore()"
+                  [disabled]="results.isLoading() || !!results.error()"
+                  class="mt-6 min-h-12 border border-[#0e0e0f] px-8 text-xs tracking-widest uppercase transition-colors hover:bg-[#0e0e0f] hover:text-white disabled:opacity-50"
+                >
+                  {{ 'CATALOG.MORE' | translate }}
+                </button>
+              }
+            </div>
           </section>
         </div>
       </div>
