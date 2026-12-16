@@ -21,11 +21,11 @@
       }
     </a>
     <div
-      class="pointer-events-none absolute inset-x-2 top-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 md:inset-x-3 md:top-3"
+      class="pointer-events-none absolute inset-2 md:inset-3"
     >
       @if (!product().available || product().badge || product().isNewArrival) {
         <span
-          class="col-start-1 row-start-1 mt-1 min-w-0 justify-self-start rounded-sm px-2.5 py-2 text-[0.5625rem] leading-relaxed font-medium tracking-[0.1em] uppercase shadow-sm md:mt-1.5 md:tracking-[0.12em] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+          class="absolute start-0 bottom-0 max-w-full rounded-full px-2.5 py-1.5 text-[0.5625rem] leading-4 font-medium tracking-[0.06em] uppercase shadow-sm wrap-anywhere md:top-1.5 md:bottom-auto md:max-w-[calc(100%-3.5rem)] md:rounded-sm md:py-2 md:tracking-[0.12em] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
           [class]="product().available ? 'bg-white text-[#0e0e0f]' : 'bg-[#f2f0ef] text-[#5c5759]'"
         >
           {{
@@ -37,7 +37,7 @@
       }
       <app-wishlist-button
         [productId]="product().id"
-        class="pointer-events-auto col-start-2 row-start-1"
+        class="pointer-events-auto absolute end-0 top-0"
       />
     </div>
     <button
