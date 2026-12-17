@@ -1,0 +1,106 @@
+<section class="mx-auto max-w-5xl space-y-5" aria-labelledby="messages-title">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 id="messages-title" class="text-2xl font-semibold">
+        {{ 'ADMIN.SIDEBAR.MESSAGES' | translate }}
+      </h1>
+      <p class="mt-2 text-sm text-[#777583]">{{ 'ADMIN.NOTIFICATIONS.DESCRIPTION' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      class="min-h-11 rounded-lg border border-[#e4e3e7] bg-white px-4 text-xs font-medium focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+      [disabled]="notifications.busy() || !notifications.unread()"
+      (click)="notifications.markAllRead()"
+    >
+      {{ 'ADMIN.NOTIFICATIONS.MARK_ALL' | translate }}
+    </button>
+  </header>
+  <div
+    class="overflow-hidden rounded-xl border border-[#e4e3e7] bg-white"
+    aria-live="polite"
+    [attr.aria-busy]="notifications.messages.isLoading()"
+  >
+    @if (notifications.messages.error()) {
+      <div class="space-y-3 p-6 text-sm">
+        <p role="alert" class="text-red-700">{{ 'ADMIN.NOTIFICATIONS.ERROR' | translate }}</p>
+        <button
+          type="button"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-4 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+          (click)="notifications.refresh()"
+        >
+          {{ 'ADMIN.NOTIFICATIONS.RETRY' | translate }}
+        </button>
+      </div>
+    } @else if (notifications.messages.hasValue()) {
+      @for (item of notifications.messages.value().items; track item.id) {
+        <a
+          [routerLink]="['/admin/orders', item.orderId]"
+          (click)="notifications.markRead(item.id)"
+          class="flex items-start gap-3 border-b border-[#e4e3e7] p-4 hover:bg-[#faf9fb] focus-visible:outline-2 focus-visible:outline-[#811a3d] sm:gap-4 sm:p-5"
+          [class.bg-[#f8f0f4]]="!item.read"
+        >
+          <span
+            class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f8f0f4] text-[#811a3d]"
+            ><i class="pi pi-shopping-bag" aria-hidden="true"></i
+          ></span>
+          <span class="min-w-0 flex-1"
+            ><span class="block text-sm font-semibold wrap-anywhere">{{
+              'ADMIN.NOTIFICATIONS.NEW_ORDER' | translate: { name: item.customer }
+            }}</span
+            ><span class="mt-1 block text-xs text-[#777583]">{{
+              'ADMIN.NOTIFICATIONS.REFERENCE' | translate: { reference: item.reference }
+            }}</span
+            ><time class="mt-2 block text-xs text-[#777583]" [attr.datetime]="item.createdAt">{{
+              item.createdAt | date: 'medium' : undefined : language.language()
+            }}</time></span
+          >
+          @if (!item.read) {
+            <span class="shrink-0 rounded-full bg-[#811a3d] px-2 py-1 text-[10px] text-white">{{
+              'ADMIN.NOTIFICATIONS.UNREAD' | translate
+            }}</span>
+          }
+        </a>
+      } @empty {
+        <p class="p-8 text-center text-sm text-[#777583]">
+          {{ 'ADMIN.NOTIFICATIONS.EMPTY' | translate }}
+        </p>
+      }
+      <nav
+        class="flex flex-wrap items-center justify-between gap-3 p-4 text-xs"
+        [attr.aria-label]="'ADMIN.NOTIFICATIONS.PAGINATION' | translate"
+      >
+        <button
+          type="button"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+          [disabled]="(notifications.page() ?? 1) <= 1 || notifications.messages.isLoading()"
+          (click)="changePage(-1)"
+        >
+          {{ 'ADMIN.NOTIFICATIONS.PREVIOUS' | translate }}
+        </button>
+        <span>{{
+          'ADMIN.NOTIFICATIONS.PAGE'
+            | translate
+              : {
+                  page: language.formatInteger(notifications.page() ?? 1),
+                  total: language.formatInteger(notifications.messages.value().total),
+                }
+        }}</span>
+        <button
+          type="button"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+          [disabled]="
+            (notifications.page() ?? 1) * 20 >= notifications.messages.value().total ||
+            notifications.messages.isLoading()
+          "
+          (click)="changePage(1)"
+        >
+          {{ 'ADMIN.NOTIFICATIONS.NEXT' | translate }}
+        </button>
+      </nav>
+    } @else {
+      <p class="p-8 text-center text-sm text-[#777583]">
+        {{ 'ADMIN.NOTIFICATIONS.LOADING' | translate }}
+      </p>
+    }
+  </div>
+</section>

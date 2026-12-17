@@ -27,11 +27,15 @@ import { NotificationService } from '../../../shared/services/notification.servi
 import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
 import { adminBreadcrumbs } from './admin-breadcrumbs';
+import { OrderNotificationBell } from '../order-notification-bell/order-notification-bell';
+import { AdminOrderNotifications } from '../../shared/services/admin-order-notifications';
 
 @Component({
   selector: 'app-admin-layout',
+  providers: [AdminOrderNotifications],
   imports: [
     RouterOutlet,
+    OrderNotificationBell,
     RouterLink,
     TranslatePipe,
     Drawer,

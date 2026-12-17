@@ -1,0 +1,93 @@
+<button
+  type="button"
+  class="relative grid size-11 place-items-center rounded-md hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+  [attr.aria-label]="'ADMIN.NOTIFICATIONS.BELL' | translate: { count: notifications.unread() ?? 0 }"
+  aria-haspopup="dialog"
+  (click)="panel.toggle($event); notifications.refresh()"
+>
+  <i class="pi pi-bell text-base" aria-hidden="true"></i>
+  @if (notifications.unread(); as count) {
+    <span
+      class="absolute end-0 top-0 min-w-4 rounded-full bg-[#811a3d] px-1 text-center text-[10px] leading-4 text-white"
+      aria-hidden="true"
+      >{{ count > 99 ? '99+' : language.formatInteger(count) }}</span
+    >
+  }
+</button>
+<p-popover
+  #panel
+  [appendTo]="'body'"
+  styleClass="!rounded-xl !border-[#e4e3e7] !bg-white !text-[#141416]"
+  [pt]="{ content: { class: '!p-0' } }"
+>
+  <section
+    [dir]="language.direction()"
+    class="w-88 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl"
+    aria-labelledby="order-notification-title"
+  >
+    <h2
+      id="order-notification-title"
+      class="border-b border-[#e4e3e7] px-4 py-3 text-sm font-semibold"
+    >
+      {{ 'ADMIN.NOTIFICATIONS.TITLE' | translate }}
+    </h2>
+    <div class="max-h-[60dvh] overflow-y-auto" aria-live="polite">
+      @if (notifications.latest.error()) {
+        <p class="px-4 py-5 text-sm text-red-700">{{ 'ADMIN.NOTIFICATIONS.ERROR' | translate }}</p>
+        <button
+          type="button"
+          class="m-3 min-h-11 rounded-md border border-[#e4e3e7] px-3 focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+          (click)="notifications.refresh()"
+        >
+          {{ 'ADMIN.NOTIFICATIONS.RETRY' | translate }}
+        </button>
+      } @else if (notifications.latest.hasValue()) {
+        @for (item of notifications.latest.value().items; track item.id) {
+          <a
+            [routerLink]="['/admin/orders', item.orderId]"
+            (click)="notifications.markRead(item.id); panel.hide()"
+            class="flex gap-3 border-b border-[#e4e3e7] px-4 py-4 text-start text-xs hover:bg-[#faf9fb] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+            [class.bg-[#f8f0f4]]="!item.read"
+          >
+            <span
+              class="mt-1 size-2 shrink-0 rounded-full"
+              [class]="item.read ? 'bg-[#e4e3e7]' : 'bg-[#811a3d]'"
+              aria-hidden="true"
+            ></span>
+            <span class="min-w-0"
+              ><span class="block font-semibold wrap-anywhere">{{
+                'ADMIN.NOTIFICATIONS.NEW_ORDER' | translate: { name: item.customer }
+              }}</span>
+              <span class="mt-1 block text-[#777583]">{{
+                'ADMIN.NOTIFICATIONS.REFERENCE' | translate: { reference: item.reference }
+              }}</span>
+              <time
+                class="mt-2 block text-[10px] text-[#777583]"
+                [attr.datetime]="item.createdAt"
+                >{{ item.createdAt | date: 'medium' : undefined : language.language() }}</time
+              >
+              @if (!item.read) {
+                <span class="sr-only">{{ 'ADMIN.NOTIFICATIONS.UNREAD' | translate }}</span>
+              }
+            </span>
+          </a>
+        } @empty {
+          <p class="px-4 py-8 text-sm text-[#777583]">
+            {{ 'ADMIN.NOTIFICATIONS.EMPTY' | translate }}
+          </p>
+        }
+      } @else {
+        <p class="px-4 py-8 text-sm text-[#777583]">
+          {{ 'ADMIN.NOTIFICATIONS.LOADING' | translate }}
+        </p>
+      }
+    </div>
+    <a
+      routerLink="/admin/messages"
+      (click)="panel.hide()"
+      class="flex min-h-12 items-center justify-between gap-3 px-4 text-xs font-semibold text-[#811a3d] hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
+      >{{ 'ADMIN.NOTIFICATIONS.VIEW_ALL' | translate
+      }}<i class="pi pi-arrow-right rtl:rotate-180" aria-hidden="true"></i
+    ></a>
+  </section>
+</p-popover>

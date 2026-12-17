@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Select } from 'primeng/select';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -109,16 +109,18 @@ export class Checkout {
     phoneCountry: [''],
     phone: ['', [Validators.required, Validators.maxLength(40)]],
   });
-  private readonly contactValue = toSignal(this.contact.valueChanges, {
-    initialValue: this.contact.getRawValue(),
-  });
-  protected readonly internationalPhone = computed(() => {
-    const values = this.contactValue();
-    const phone = (values.phone ?? '').trim();
+  protected internationalPhone(): string {
+    const contact = this.contact.getRawValue();
+    return this.formatPhone(contact.phone, contact.phoneCountry);
+  }
+
+  private formatPhone(value: string, countryCode: string): string {
+    const phone = value.trim();
+    if (!phone) return '';
     if (phone.startsWith('+')) return '+' + phone.replace(/\D/g, '');
-    const country = this.phoneCountryOptions().find((item) => item.isoCode === values.phoneCountry);
+    const country = this.phoneCountryOptions().find((item) => item.isoCode === countryCode);
     return (country?.dialCode ?? '') + phone.replace(/\D/g, '');
-  });
+  }
   protected readonly address = this.fb.group({
     address: ['', [...required, Validators.maxLength(200)]],
     apartment: ['', Validators.maxLength(100)],
@@ -257,9 +259,9 @@ export class Checkout {
           (item) => item.isoCode === this.contact.controls.phoneCountry.value,
         ),
       );
-      const number = value.trim().startsWith('+')
-        ? '+' + value.replace(/\D/g, '')
-        : (country?.dialCode ?? '') + value.replace(/\D/g, '');
+      const number = untracked(() =>
+        this.formatPhone(value, this.contact.controls.phoneCountry.value),
+      );
       return !/^\+[1-9][0-9]{6,14}$/.test(number) ||
         (!!country && value.trim().startsWith('+') && !number.startsWith(country.dialCode))
         ? { phone: true }
@@ -426,11 +428,24 @@ export class Checkout {
   }
   protected async submit(): Promise<void> {
     if (this.submitting() || !this.checkout.ready() || this.step() !== 5) return;
+    this.contact.controls.phone.updateValueAndValidity();
     if (this.contact.invalid || this.address.invalid) {
       this.step.set(this.contact.invalid ? 1 : 2);
+      this.contact.markAllAsTouched();
+      this.address.markAllAsTouched();
+      if (this.contact.controls.phone.invalid) this.phoneFieldsView()?.focusInvalid();
       this.notifications.warn('CHECKOUT.REQUIRED');
       return;
     }
+    // Read the live controls before disabling them. A saved national number and
+    // the customer's selected calling code must form the same submission snapshot.
+    const contact = this.contact.getRawValue();
+    const details = {
+      name: contact.name,
+      email: contact.email,
+      phone: this.formatPhone(contact.phone, contact.phoneCountry),
+      ...this.address.getRawValue(),
+    };
     const owner = this.auth.user()?.id ?? null;
     const revision = this.bag.requestKey();
     this.submitting.set(true);
@@ -438,12 +453,7 @@ export class Checkout {
     this.contact.disable();
     this.address.disable();
     try {
-      const result = await this.checkout.submit({
-        name: this.contact.controls.name.value,
-        email: this.contact.controls.email.value,
-        phone: this.internationalPhone(),
-        ...this.address.getRawValue(),
-      });
+      const result = await this.checkout.submit(details);
       if ((this.auth.user()?.id ?? null) !== owner || this.bag.requestKey() !== revision) return;
       this.confirmation.set(result);
       this.bag.clear();

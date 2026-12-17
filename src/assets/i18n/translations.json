@@ -1100,6 +1100,25 @@
         "SECTIONS": "Home sections",
         "SECTIONS_SHORT": "Sections",
         "FEATURED_SHORT": "Featured"
+      },
+      "NOTIFICATIONS": {
+        "TITLE": "Notifications",
+        "BELL": "Order notifications, {{count}} unread",
+        "NEW_ORDER": "New order from {{name}}",
+        "REFERENCE": "Order #{{reference}} · View order details",
+        "UNREAD": "Unread",
+        "EMPTY": "No order notifications yet.",
+        "ERROR": "Unable to load notifications. Please try again.",
+        "READ_ERROR": "Unable to mark notifications as read. Please try again.",
+        "RETRY": "Try again",
+        "LOADING": "Loading notifications…",
+        "VIEW_ALL": "View all notifications",
+        "DESCRIPTION": "New customer orders and their details, in one place.",
+        "MARK_ALL": "Mark all as read",
+        "PAGINATION": "Notification pages",
+        "PREVIOUS": "Previous",
+        "NEXT": "Next",
+        "PAGE": "Page {{page}} · {{total}} notifications"
       }
     },
     "CARE_CUSTOMER": {
@@ -2854,6 +2873,25 @@
         "SECTIONS": "أقسام الصفحة الرئيسية",
         "SECTIONS_SHORT": "الأقسام",
         "FEATURED_SHORT": "المحتوى المميز"
+      },
+      "NOTIFICATIONS": {
+        "TITLE": "الإشعارات",
+        "BELL": "إشعارات الطلبات، {{count}} غير مقروءة",
+        "NEW_ORDER": "طلب جديد من {{name}}",
+        "REFERENCE": "الطلب #{{reference}} · عرض تفاصيل الطلب",
+        "UNREAD": "غير مقروء",
+        "EMPTY": "لا توجد إشعارات طلبات بعد.",
+        "ERROR": "تعذّر تحميل الإشعارات. يرجى المحاولة مجدداً.",
+        "READ_ERROR": "تعذّر تحديد الإشعارات كمقروءة. يرجى المحاولة مجدداً.",
+        "RETRY": "إعادة المحاولة",
+        "LOADING": "جارٍ تحميل الإشعارات…",
+        "VIEW_ALL": "عرض جميع الإشعارات",
+        "DESCRIPTION": "طلبات الزبائن الجديدة وتفاصيلها في مكان واحد.",
+        "MARK_ALL": "تحديد الكل كمقروء",
+        "PAGINATION": "صفحات الإشعارات",
+        "PREVIOUS": "السابق",
+        "NEXT": "التالي",
+        "PAGE": "الصفحة {{page}} · {{total}} إشعاراً"
       }
     },
     "CARE_CUSTOMER": {
