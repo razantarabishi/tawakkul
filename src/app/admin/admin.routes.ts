@@ -19,6 +19,10 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       {
+        path: 'messages',
+        loadComponent: () => import('./messages/messages').then((m) => m.Messages),
+      },
+      {
         path: 'storefront-content/home',
         canDeactivate: [homeEditorCanDeactivate],
         loadComponent: () =>

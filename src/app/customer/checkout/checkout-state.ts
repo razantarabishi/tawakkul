@@ -174,7 +174,7 @@ export class CheckoutState {
       const result = record(
         await this.request('submit_checkout_order', {
           p_key: this.bag.requestKey(),
-          p_contact: contact,
+          p_contact: { ...contact, locale: this.language.language() },
           p_items: this.items(),
           p_method: this.method()!.id,
           p_code: this.coupon(),
