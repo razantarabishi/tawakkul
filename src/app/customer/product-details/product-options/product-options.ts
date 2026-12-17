@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -27,6 +28,10 @@ import { ProductDetail, ProductVariant } from '../../catalog/catalog-content';
 export class ProductOptions {
   readonly detail = input.required<ProductDetail>();
   readonly idPrefix = input('product');
+  /** Position of the chosen colour, so the gallery can show the image in the same position. */
+  readonly colorSelected = output<number>();
+  /** Colour position chosen elsewhere (e.g. a gallery thumbnail); ignored when no colour sits there. */
+  readonly activeColor = input<number | null>(null);
   private readonly bag = inject(CartState);
   private readonly document = inject(DOCUMENT);
   private modalTrigger: HTMLElement | null = null;
@@ -148,6 +153,13 @@ export class ProductOptions {
   );
   constructor() {
     effect(() => {
+      const index = this.activeColor();
+      untracked(() => {
+        const option = index === null ? undefined : this.colors()[index];
+        if (option && option.value !== this.color()) this.selectColor(option.value);
+      });
+    });
+    effect(() => {
       const first = this.detail().variants[0];
       untracked(() => {
         this.color.set(first?.color?.value ?? null);
@@ -161,6 +173,7 @@ export class ProductOptions {
   }
   protected selectColor(value: string): void {
     this.color.set(value);
+    this.colorSelected.emit(this.colors().findIndex((option) => option.value === value));
     if (
       !this.custom() &&
       this.size() &&

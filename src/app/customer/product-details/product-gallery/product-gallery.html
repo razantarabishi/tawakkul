@@ -72,27 +72,27 @@
     </div>
   }
 </div>
-<div class="hidden grid-cols-2 gap-2 lg:grid">
-  @for (image of gallery(); track image.id; let index = $index) {
+<div class="hidden lg:block">
+  @if (featuredImage(); as image) {
     <button
       #desktopImage
       type="button"
-      (click)="open(index, desktopImage)"
+      (click)="open(featured(), desktopImage)"
       [disabled]="!image.url"
       [attr.aria-label]="
-        'WOMEN.OPEN_IMAGE' | translate: { index: language.formatInteger(index + 1) }
+        'WOMEN.OPEN_IMAGE' | translate: { index: language.formatInteger(featured() + 1) }
       "
-      class="group relative cursor-zoom-in overflow-hidden bg-[#f7f6f5] focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-default"
-      [class.col-span-2]="index === 0"
-      [class.aspect-[4/5]]="index === 0 && !editorial()"
-      [class.aspect-[3/4]]="index !== 0 || editorial()"
+      class="group relative block w-full cursor-zoom-in overflow-hidden bg-[#f7f6f5] focus-visible:outline-2 focus-visible:outline-[#801e3e] disabled:cursor-default"
+      [class.aspect-[4/5]]="!editorial()"
+      [class.aspect-[3/4]]="editorial()"
     >
       @if (image.url; as url) {
-        <img decoding="async"
+        <img
+          decoding="async"
           [src]="url"
           [alt]="image.alt || name()"
-          [loading]="index === 0 ? 'eager' : 'lazy'"
-          class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          loading="eager"
+          class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
         /><span
           class="absolute end-4 bottom-4 grid size-10 place-items-center bg-white/90 transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100"
           [class.opacity-0]="!editorial()"
@@ -106,20 +106,47 @@
           >{{ image.caption }}</span
         >
       }
-      @if (index === 0 && image.url) {
+      @if (image.url) {
         <ng-container *ngTemplateOutlet="productBadge" />
       }
     </button>
-  } @empty {
-    @for (slot of placeholders; track slot) {
-      <div
-        aria-hidden="true"
-        class="bg-[#f7f6f5]"
-        [class.col-span-2]="slot === 0"
-        [class.aspect-[4/5]]="slot === 0"
-        [class.aspect-[3/4]]="slot !== 0"
-      ></div>
-    }
+  } @else {
+    <div aria-hidden="true" class="aspect-[4/5] w-full bg-[#f7f6f5]"></div>
+  }
+  @if (gallery().length > 1) {
+    <div
+      role="group"
+      [attr.aria-label]="'WOMEN.PRODUCT_IMAGES' | translate"
+      class="mt-3 flex flex-wrap gap-2"
+    >
+      @for (image of gallery(); track image.id; let index = $index) {
+        <button
+          type="button"
+          (click)="select(index)"
+          [disabled]="!image.url"
+          [attr.aria-pressed]="featured() === index"
+          [attr.aria-label]="
+            'WOMEN.VIEW_IMAGE' | translate: { index: language.formatInteger(index + 1) }
+          "
+          class="relative aspect-[3/4] w-[4.5rem] shrink-0 overflow-hidden border bg-[#f7f6f5] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-default"
+          [class]="
+            featured() === index
+              ? 'border-[#0e0e0f]'
+              : 'border-transparent opacity-70 hover:opacity-100'
+          "
+        >
+          @if (image.url; as url) {
+            <img
+              decoding="async"
+              [src]="url"
+              alt=""
+              loading="lazy"
+              class="absolute inset-0 size-full object-cover"
+            />
+          }
+        </button>
+      }
+    </div>
   }
 </div>
 <p-dialog

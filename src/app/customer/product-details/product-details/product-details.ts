@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   resource,
   signal,
 } from '@angular/core';
@@ -57,6 +58,11 @@ export class ProductDetails {
     params: () => ({ slug: this.params().get('slug') ?? '', language: this.language.language() }),
     loader: ({ params, abortSignal }) =>
       this.service.product(params.slug, params.language, abortSignal),
+  });
+  /** Position of the selected colour; resets to the first colour for each product. */
+  protected readonly colorIndex = linkedSignal({
+    source: () => (this.content.hasValue() ? this.content.value() : null),
+    computation: () => 0,
   });
   protected readonly information = computed(() => {
     this.language.language();
