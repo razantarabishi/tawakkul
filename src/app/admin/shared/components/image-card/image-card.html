@@ -1,0 +1,95 @@
+<div class="rounded-lg border border-[#e4e3e7] bg-white p-3 sm:p-4" [attr.aria-busy]="busy()">
+  <div
+    role="group"
+    [attr.aria-label]="heading()"
+    class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 sm:gap-x-4"
+  >
+    <div class="relative col-[1/2] row-[1/3] self-start sm:row-[1/2]">
+      <img
+        [src]="url()"
+        [alt]="alt() || heading()"
+        loading="lazy"
+        class="size-20 rounded-md object-cover ring-1 ring-[#e4e3e7] transition-opacity"
+        [class.opacity-50]="busy()"
+      />
+      @if (busy()) {
+        <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+          <i class="pi pi-spinner pi-spin text-lg text-[#811a3d]"></i>
+        </span>
+      }
+      <input
+        #fileInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        tabindex="-1"
+        aria-hidden="true"
+        class="hidden"
+        (change)="pick(fileInput)"
+      />
+      <button
+        type="button"
+        (click)="fileInput.click()"
+        [disabled]="disabled()"
+        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.CHANGE_IMAGE' | translate"
+        [title]="'ADMIN.PRODUCT_EDITOR.CHANGE_IMAGE' | translate"
+        class="absolute -end-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-[#e4e3e7] bg-white text-[#811a3d] shadow-sm transition-colors after:absolute after:-inset-2 hover:bg-[#811a3d] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] disabled:opacity-60 disabled:hover:bg-white disabled:hover:text-[#811a3d]"
+      >
+        <i aria-hidden="true" class="pi pi-pencil text-[11px]"></i>
+      </button>
+    </div>
+
+    <!-- Mobile: arrows on their own row under the top-end actions; sm+: one row. -->
+    @if (movable()) {
+      <div
+        class="col-[2/4] row-[2/3] flex items-center justify-end gap-1.5 sm:col-[2/3] sm:row-[1/2]"
+      >
+        <button
+          type="button"
+          (click)="moved.emit(-1)"
+          [disabled]="disabled() || first()"
+          [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.MOVE_UP' | translate"
+          [title]="'ADMIN.PRODUCT_EDITOR.MOVE_UP' | translate"
+          class="grid size-10 place-items-center rounded-md border border-[#e4e3e7] text-[#3f3e44] transition-colors hover:border-[#811a3d] hover:text-[#811a3d] disabled:opacity-35 disabled:hover:border-[#e4e3e7] disabled:hover:text-[#3f3e44]"
+        >
+          <i class="pi pi-arrow-up text-xs" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          (click)="moved.emit(1)"
+          [disabled]="disabled() || last()"
+          [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.MOVE_DOWN' | translate"
+          [title]="'ADMIN.PRODUCT_EDITOR.MOVE_DOWN' | translate"
+          class="grid size-10 place-items-center rounded-md border border-[#e4e3e7] text-[#3f3e44] transition-colors hover:border-[#811a3d] hover:text-[#811a3d] disabled:opacity-35 disabled:hover:border-[#e4e3e7] disabled:hover:text-[#3f3e44]"
+        >
+          <i class="pi pi-arrow-down text-xs" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+    <div class="col-[3/4] row-[1/2] flex items-center justify-end gap-1.5">
+      <ng-content select="[imageCardAction]" />
+      @if (optimizable()) {
+        <button
+          type="button"
+          (click)="optimize.emit()"
+          [disabled]="disabled() || optimized()"
+          [attr.aria-label]="'ADMIN.CATALOG.OPTIMIZE_IMAGE' | translate"
+          [title]="'ADMIN.CATALOG.OPTIMIZE_IMAGE' | translate"
+          class="grid size-10 place-items-center rounded-md border border-[#e4e3e7] text-[#811a3d] transition-colors hover:border-[#811a3d] disabled:opacity-40 disabled:hover:border-[#e4e3e7]"
+        >
+          <i class="pi pi-bolt text-sm" aria-hidden="true"></i>
+        </button>
+      }
+      <button
+        type="button"
+        (click)="askRemove()"
+        [disabled]="disabled()"
+        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.REMOVE' | translate"
+        [title]="'ADMIN.PRODUCT_EDITOR.REMOVE' | translate"
+        class="grid size-10 place-items-center rounded-md border border-red-200 text-red-800 transition-colors hover:bg-red-50 disabled:opacity-40"
+      >
+        <i class="pi pi-trash text-sm" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <ng-content select="[imageCardFooter]" />
+</div>

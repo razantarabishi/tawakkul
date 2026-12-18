@@ -231,6 +231,16 @@
       "YOUTUBE": "YouTube"
     },
     "ADMIN": {
+      "CONFIRM": {
+        "DELETE_TITLE": "Delete this item?",
+        "DELETE_MESSAGE": "It will be removed from this page. Save or publish to apply the change.",
+        "DELETE": "Delete",
+        "CANCEL": "Cancel",
+        "LEAVE_TITLE": "Leave without saving?",
+        "LEAVE_MESSAGE": "You have changes that are not saved or published yet. If you leave now, they will be lost.",
+        "LEAVE": "Leave without saving",
+        "STAY": "Stay on page"
+      },
       "CUSTOMER_LIST": {
         "TITLE": "Customers",
         "SEARCH": "Search names, email addresses or phone numbers",
@@ -838,9 +848,14 @@
         "ALT_AR": "Image description · Arabic",
         "IMAGE_ENABLED": "Include in published gallery",
         "SET_COVER": "Use as cover",
+        "MOVE_UP": "Move up",
+        "MOVE_DOWN": "Move down",
+        "CHANGE_IMAGE": "Change image",
+        "IMAGE_NUMBER": "Image {{number}}",
+        "ORDER_HINT": "Use the arrows to set the order. The first image and the first colour are shown first in the store, and each colour shows the image in the same position.",
         "CURRENT_COVER": "Current cover",
         "REMOVE": "Remove",
-        "VARIANT_HINT": "Prices and availability are set per variant. Each color/size combination and SKU must be unique. Removed variants are unpublished.",
+        "VARIANT_HINT": "Each colour/size combination and SKU must be unique.",
         "ADD_VARIANT": "Add variant",
         "SKU": "SKU",
         "COLOR": "Color",
@@ -2004,6 +2019,16 @@
       "YOUTUBE": "يوتيوب"
     },
     "ADMIN": {
+      "CONFIRM": {
+        "DELETE_TITLE": "حذف هذا العنصر؟",
+        "DELETE_MESSAGE": "ستتم إزالته من هذه الصفحة. احفظ أو انشر لتطبيق التغيير.",
+        "DELETE": "حذف",
+        "CANCEL": "إلغاء",
+        "LEAVE_TITLE": "المغادرة دون حفظ؟",
+        "LEAVE_MESSAGE": "لديك تغييرات لم تُحفظ أو تُنشر بعد. إذا غادرت الآن فستفقدها.",
+        "LEAVE": "المغادرة دون حفظ",
+        "STAY": "البقاء في الصفحة"
+      },
       "CUSTOMER_LIST": {
         "TITLE": "العملاء",
         "SEARCH": "البحث بالاسم أو البريد الإلكتروني أو رقم الهاتف",
@@ -2611,9 +2636,14 @@
         "ALT_AR": "وصف الصورة · العربية",
         "IMAGE_ENABLED": "تضمينها في المعرض المنشور",
         "SET_COVER": "استخدام كغلاف",
+        "MOVE_UP": "نقل للأعلى",
+        "MOVE_DOWN": "نقل للأسفل",
+        "CHANGE_IMAGE": "تغيير الصورة",
+        "IMAGE_NUMBER": "الصورة {{number}}",
+        "ORDER_HINT": "استخدم الأسهم لتحديد الترتيب. تظهر الصورة الأولى واللون الأول أولاً في المتجر، ويعرض كل لون الصورة الموجودة في الموضع نفسه.",
         "CURRENT_COVER": "صورة الغلاف الحالية",
         "REMOVE": "إزالة",
-        "VARIANT_HINT": "السعر والتوفّر لكل متغير. يجب أن يكون رمز SKU ومزيج اللون والمقاس فريدين. تُخفى المتغيرات المُزالة عن الزبائن.",
+        "VARIANT_HINT": "يجب أن يكون مزيج اللون والمقاس ورمز SKU فريداً لكل متغير.",
         "ADD_VARIANT": "إضافة متغير",
         "SKU": "رمز SKU",
         "COLOR": "اللون",

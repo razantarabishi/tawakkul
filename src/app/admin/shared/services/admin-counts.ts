@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Injectable, resource, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent } from 'rxjs';
+import { filter, fromEvent } from 'rxjs';
 import { AuthService } from '../../../core/services/auth';
 import { SupabaseService } from '../../../core/services/supabase';
 import { parseOrderRequests } from '../../../shared/models/order-request';
@@ -9,11 +9,16 @@ import { numericValue, objectValue } from '../../../shared/utils/data-value';
 
 export type AdminCountKey = 'products' | 'customers' | 'orders' | 'customSizing';
 type AdminCountValues = Readonly<Record<AdminCountKey, number | null>>;
+/** Badges reload on return only after this long; pages refresh them after their own saves. */
+const STALE_AFTER_MS = 5 * 60_000;
 
 @Injectable()
 export class AdminCounts {
   private readonly client = inject(SupabaseService).client;
   private readonly auth = inject(AuthService);
+  private readonly document = inject(DOCUMENT);
+  /** When the counts were last requested; returning to the tab sooner reuses them. */
+  private loadedAt = 0;
   private readonly cached = signal<{
     user: string;
     values: AdminCountValues;
@@ -38,11 +43,14 @@ export class AdminCounts {
         this.cached.set({ user, values: this.state.value() });
       }
     });
-    const window = inject(DOCUMENT).defaultView;
-    if (window)
-      fromEvent(window, 'focus')
-        .pipe(takeUntilDestroyed())
-        .subscribe(() => this.refresh());
+    // Refresh when the admin returns to a hidden tab with stale counts. Window "focus"
+    // also fires for DevTools, the address bar and app switching, causing needless calls.
+    fromEvent(this.document, 'visibilitychange')
+      .pipe(
+        filter(() => !this.document.hidden && Date.now() - this.loadedAt > STALE_AFTER_MS),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.refresh());
   }
 
   refresh(): void {
@@ -56,6 +64,7 @@ export class AdminCounts {
   }
 
   private async load(signal: AbortSignal): Promise<AdminCountValues> {
+    this.loadedAt = Date.now();
     const [store, customers] = await Promise.all([
       this.loadStoreCounts(signal),
       this.client

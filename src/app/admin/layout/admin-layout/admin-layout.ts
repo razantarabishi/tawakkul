@@ -29,6 +29,7 @@ import { FormField } from '../../../shared/components/form-fields/form-field';
 import { adminBreadcrumbs } from './admin-breadcrumbs';
 import { OrderNotificationBell } from '../order-notification-bell/order-notification-bell';
 import { AdminOrderNotifications } from '../../shared/services/admin-order-notifications';
+import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-admin-layout',
@@ -44,6 +45,7 @@ import { AdminOrderNotifications } from '../../shared/services/admin-order-notif
     CdkMenuModule,
     Dir,
     ReactiveFormsModule,
+    ConfirmDialog,
     // FormFields,
   ],
   templateUrl: './admin-layout.html',

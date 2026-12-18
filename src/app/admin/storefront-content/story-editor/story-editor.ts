@@ -26,6 +26,7 @@ import { StorySection, StoryImage } from '../../../shared/models/story-content';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { ImageUpload } from '../../shared/components/image-upload/image-upload';
 import { STORY_LOCALES, StoryAdminPage, StoryAdminService } from './story-admin.service';
+import { AdminConfirm } from '../../shared/services/admin-confirm';
 
 const fb = new FormBuilder().nonNullable;
 const lines = (text: string) =>
@@ -117,6 +118,7 @@ export class StoryEditor {
   private readonly service = inject(StoryAdminService);
   private readonly notifications = inject(NotificationService);
   private readonly document = inject(DOCUMENT);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly translate = inject(TranslateService);
   protected readonly locales = STORY_LOCALES;
   protected readonly locale = signal<'en' | 'ar'>('en');
@@ -373,13 +375,9 @@ export class StoryEditor {
       : this.document.getElementById('story-add')
     )?.focus();
   }
-  canLeave(): boolean {
-    return (
-      !this.saving() &&
-      !this.uploads() &&
-      (!this.form.dirty ||
-        !!this.document.defaultView?.confirm(this.translate.instant('ADMIN.CARE.DISCARD')))
-    );
+  canLeave(): boolean | Promise<boolean> {
+    if (this.saving() || this.uploads()) return false;
+    return !this.form.dirty || this.dialogs.leave();
   }
   protected async save(draft: boolean): Promise<void> {
     if (this.saving() || this.uploads() || !this.state.hasValue()) return;

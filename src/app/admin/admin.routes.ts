@@ -4,6 +4,7 @@ import { managerCanActivateChild } from '../core/guards/manager-guard';
 import { AdminMedia } from './shared/services/admin-media';
 import { AdminCounts } from './shared/services/admin-counts';
 import { AdminPdf } from './shared/services/admin-pdf';
+import { AdminConfirm } from './shared/services/admin-confirm';
 import { collectionEditorCanDeactivate } from './catalog-management/collection-editor/collection-editor-guard';
 import { kidsEditorCanDeactivate } from './storefront-content/kids-editor/kids-editor-guard';
 import { careEditorCanDeactivate } from './customer-care/care-editor-guard';
@@ -14,7 +15,7 @@ import { homeEditorCanDeactivate } from './storefront-content/home-editor/home-e
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
-    providers: [AdminMedia, CustomerCareService, AdminCounts, AdminPdf],
+    providers: [AdminMedia, CustomerCareService, AdminCounts, AdminPdf, AdminConfirm],
     canActivateChild: [managerCanActivateChild],
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [

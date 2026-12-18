@@ -78,65 +78,67 @@
             <div class="my-5 flex flex-wrap items-center gap-3">
               <app-form-fields [fields]="uploadFields()" [columns]="1" size="sm" />
             </div>
+            @if (images.length > 1) {
+              <p class="text-xs leading-5 text-[#6b6a72]">
+                {{ 'ADMIN.PRODUCT_EDITOR.ORDER_HINT' | translate }}
+              </p>
+            }
             <div class="mt-5 space-y-4">
               @for (image of images.controls; track image.controls.id.value; let index = $index) {
-                <div class="rounded-md border border-[#e4e3e7] p-4">
-                  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    @if (image.controls.url.valid && image.controls.url.value) {
-                      <img
-                        [src]="image.controls.url.value"
-                        [alt]="image.controls.altEn.value"
-                        loading="lazy"
-                        class="size-20 rounded object-cover"
-                      />
-                    }
-                    <div class="flex gap-2">
-                      <button
-                        type="button"
-                        (click)="setCover(image.controls.url.value)"
-                        [disabled]="
-                          saving() ||
-                          uploading() ||
-                          !image.controls.url.valid ||
-                          !image.controls.url.value ||
-                          form.controls.imageUrl.value === image.controls.url.value
-                        "
-                        [attr.aria-pressed]="
-                          form.controls.imageUrl.value === image.controls.url.value
-                        "
-                        class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs disabled:opacity-50"
-                      >
-                        {{
-                          (form.controls.imageUrl.value === image.controls.url.value
-                            ? 'ADMIN.PRODUCT_EDITOR.CURRENT_COVER'
-                            : 'ADMIN.PRODUCT_EDITOR.SET_COVER'
-                          ) | translate
-                        }}</button>                      @if (canOptimize(image.controls.url.value)) {
-                        <button
-                          type="button"
-                          (click)="optimizeGalleryImage(image)"
-                          [disabled]="
-                            saving() ||
-                            uploading() ||
-                            optimizedImages().has(image.controls.url.value)
-                          "
-                          class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs text-[#811a3d] disabled:opacity-50"
-                        >
-                          {{ 'ADMIN.CATALOG.OPTIMIZE_IMAGE' | translate }}
-                        </button>
-                      }
-                      <button
-                        type="button"
-                        (click)="removeImage(index)"
-                        [disabled]="saving() || uploading()"
-                        class="min-h-11 rounded-md px-3 text-xs text-red-800"
-                      >
-                        {{ 'ADMIN.PRODUCT_EDITOR.REMOVE' | translate }}
-                      </button>
-                    </div>
+                @let isCover = form.controls.imageUrl.value === image.controls.url.value;
+                @let locked = saving() || uploading();
+                <app-admin-image-card
+                  [url]="image.controls.url.value"
+                  [alt]="image.controls.altEn.value"
+                  [heading]="
+                    'ADMIN.PRODUCT_EDITOR.IMAGE_NUMBER'
+                      | translate: { number: language.formatInteger(index + 1) }
+                  "
+                  [disabled]="locked"
+                  [busy]="replacingImage() === image.controls.id.value"
+                  [movable]="true"
+                  [first]="index === 0"
+                  [last]="index === images.length - 1"
+                  [optimizable]="canOptimize(image.controls.url.value)"
+                  [optimized]="optimizedImages().has(image.controls.url.value)"
+                  (replaced)="replaceImage(image, $event)"
+                  (moved)="moveImage(index, $event)"
+                  (optimize)="optimizeGalleryImage(image)"
+                  (remove)="removeImage(index)"
+                >
+                  <button
+                    imageCardAction
+                    type="button"
+                    (click)="setCover(image.controls.url.value)"
+                    [disabled]="
+                      locked || !image.controls.url.valid || !image.controls.url.value || isCover
+                    "
+                    [attr.aria-pressed]="isCover"
+                    [title]="
+                      (isCover
+                        ? 'ADMIN.PRODUCT_EDITOR.CURRENT_COVER'
+                        : 'ADMIN.PRODUCT_EDITOR.SET_COVER'
+                      ) | translate
+                    "
+                    class="grid size-10 place-items-center rounded-md border border-[#e4e3e7] text-[#3f3e44] transition-colors hover:border-[#811a3d] hover:text-[#811a3d] disabled:hover:border-[#e4e3e7]"
+                    [class]="isCover ? 'bg-[#811a3d]/5 text-[#811a3d]!' : ''"
+                  >
+                    <i
+                      class="pi text-sm"
+                      [class]="isCover ? 'pi-star-fill' : 'pi-star'"
+                      aria-hidden="true"
+                    ></i>
+                    <span class="sr-only">{{
+                      (isCover
+                        ? 'ADMIN.PRODUCT_EDITOR.CURRENT_COVER'
+                        : 'ADMIN.PRODUCT_EDITOR.SET_COVER'
+                      ) | translate
+                    }}</span>
+                  </button>
+                  <div imageCardFooter class="mt-3 border-t border-[#efeef1] pt-1">
+                    <app-form-fields size="sm" [fields]="imageFields(image)" />
                   </div>
-                  <app-form-fields size="sm" [fields]="imageFields(image)" />
-                </div>
+                </app-admin-image-card>
               }
             </div>
           </article>
@@ -148,24 +150,24 @@
             />
           }
           <article class="min-w-0 overflow-hidden rounded-lg border border-[#e4e3e7] bg-white">
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
-              <div>
+            <div class="p-5 sm:p-6">
+              <div class="flex items-center justify-between gap-3">
                 <h2 class="text-sm font-semibold">
                   {{ 'ADMIN.PRODUCT_EDITOR.VARIANTS' | translate }}
                 </h2>
-                <p class="mt-2 text-xs text-[#777583]">
-                  {{ 'ADMIN.PRODUCT_EDITOR.VARIANT_HINT' | translate }}
-                </p>
+                <button
+                  type="button"
+                  (click)="addVariant()"
+                  [disabled]="saving() || variants.length >= 100"
+                  class="inline-flex min-h-11 shrink-0 items-center rounded-md border border-[#e4e3e7] px-3 text-xs disabled:opacity-50"
+                >
+                  <i class="pi pi-plus me-2" aria-hidden="true"></i
+                  >{{ 'ADMIN.PRODUCT_EDITOR.ADD_VARIANT' | translate }}
+                </button>
               </div>
-              <button
-                type="button"
-                (click)="addVariant()"
-                [disabled]="saving() || variants.length >= 100"
-                class="min-h-11 rounded-md border border-[#e4e3e7] px-3 text-xs disabled:opacity-50"
-              >
-                <i class="pi pi-plus me-2" aria-hidden="true"></i
-                >{{ 'ADMIN.PRODUCT_EDITOR.ADD_VARIANT' | translate }}
-              </button>
+              <p class="mt-1 text-xs text-[#777583]">
+                {{ 'ADMIN.PRODUCT_EDITOR.VARIANT_HINT' | translate }}
+              </p>
             </div>
             <p-table [value]="variants.controls" [scrollable]="true" size="small"
               [pt]="{
@@ -237,12 +239,34 @@
                       size="sm"
                     />
                   </td>
-                  <td class="block min-w-0! border-0! p-0! sm:col-span-2 lg:table-cell lg:p-2!">
+                  <td class="flex min-w-0! items-center gap-2 border-0! p-0! sm:col-span-2 lg:table-cell lg:p-2! lg:whitespace-nowrap">
+                    <div class="flex shrink-0 gap-2 lg:inline-flex lg:align-middle">
+                      <button
+                        type="button"
+                        (click)="moveVariant(index, -1)"
+                        [disabled]="saving() || uploading() || index === 0"
+                        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.MOVE_UP' | translate"
+                        [title]="'ADMIN.PRODUCT_EDITOR.MOVE_UP' | translate"
+                        class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] text-[#3f3e44] transition-colors hover:border-[#811a3d] hover:text-[#811a3d] disabled:opacity-40 disabled:hover:border-[#e4e3e7] disabled:hover:text-[#3f3e44]"
+                      >
+                        <i class="pi pi-arrow-up text-xs" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="moveVariant(index, 1)"
+                        [disabled]="saving() || uploading() || index === variants.length - 1"
+                        [attr.aria-label]="'ADMIN.PRODUCT_EDITOR.MOVE_DOWN' | translate"
+                        [title]="'ADMIN.PRODUCT_EDITOR.MOVE_DOWN' | translate"
+                        class="grid size-11 place-items-center rounded-md border border-[#e4e3e7] text-[#3f3e44] transition-colors hover:border-[#811a3d] hover:text-[#811a3d] disabled:opacity-40 disabled:hover:border-[#e4e3e7] disabled:hover:text-[#3f3e44]"
+                      >
+                        <i class="pi pi-arrow-down text-xs" aria-hidden="true"></i>
+                      </button>
+                    </div>
                     <button
                       type="button"
                       (click)="removeVariant(index)"
                       [disabled]="saving() || variants.length <= 1"
-                      class="min-h-11 w-full rounded-md border border-[#e4e3e7] px-3 text-xs text-red-800 disabled:opacity-40 lg:w-auto lg:border-0"
+                      class="min-h-11 flex-1 rounded-md border border-[#e4e3e7] px-3 text-xs text-red-800 disabled:opacity-40 lg:w-auto lg:flex-none lg:border-0 lg:align-middle"
                     >
                       {{ 'ADMIN.PRODUCT_EDITOR.REMOVE' | translate }}
                     </button>

@@ -52,9 +52,6 @@ export class ProductContentFields {
       url: image.controls.url,
       translations: this.languages.map((locale) => ({
         locale,
-        alt: [
-          this.textField(locale, 'alt-' + index, 'ALT', image.controls.alt.controls[locale], 300),
-        ],
         callouts: image.controls.callouts.controls.map((callout, position) => ({
           number: position + 1,
           fields: [

@@ -20,6 +20,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
 import { ImagePlaceholder } from '../../../shared/components/image-placeholder/image-placeholder';
+import { ImageCard } from '../../shared/components/image-card/image-card';
 import { Pagination, PaginationChange } from '../../../shared/components/pagination/pagination';
 import { LanguageService } from '../../../shared/services/language.service';
 import { NotificationService } from '../../../shared/services/notification.service';
@@ -28,6 +29,7 @@ import { ProductsService } from '../../products/products.service';
 import { ProductRow } from '../../products/product.model';
 import { CatalogText, CollectionProduct, CollectionEditorData } from '../catalog-management.model';
 import { CatalogError, CatalogManagementService } from '../catalog-management.service';
+import { AdminConfirm } from '../../shared/services/admin-confirm';
 
 @Component({
   selector: 'app-collection-editor',
@@ -40,6 +42,7 @@ import { CatalogError, CatalogManagementService } from '../catalog-management.se
     ImagePlaceholder,
     Dialog,
     Pagination,
+    ImageCard,
   ],
   providers: [CatalogManagementService, ProductsService],
   templateUrl: './collection-editor.html',
@@ -47,6 +50,7 @@ import { CatalogError, CatalogManagementService } from '../catalog-management.se
 })
 export class CollectionEditor {
   protected readonly language = inject(LanguageService);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly service = inject(CatalogManagementService);
   private readonly productService = inject(ProductsService);
   private readonly media = inject(AdminMedia);
@@ -295,26 +299,6 @@ export class CollectionEditor {
       control: this.form.controls.ruleNewArrivals,
     },
   ]);
-  protected readonly altFields: readonly FormField[] = [
-    {
-      kind: 'input',
-      id: 'collection-alt-en',
-      labelKey: 'ADMIN.CATALOG.ALT_EN',
-      control: this.form.controls.altEn,
-      direction: 'ltr',
-      optional: true,
-      maxLength: 300,
-    },
-    {
-      kind: 'input',
-      id: 'collection-alt-ar',
-      labelKey: 'ADMIN.CATALOG.ALT_AR',
-      control: this.form.controls.altAr,
-      direction: 'rtl',
-      optional: true,
-      maxLength: 300,
-    },
-  ];
   private readonly coverUpload = new FormControl<readonly File[]>([], { nonNullable: true });
   private readonly campaignUpload = new FormControl<readonly File[]>([], { nonNullable: true });
   protected readonly coverFields: readonly FormField[] = [
@@ -468,7 +452,8 @@ export class CollectionEditor {
     ]);
     this.form.markAsDirty();
   }
-  protected removeProduct(id: string): void {
+  protected async removeProduct(id: string): Promise<void> {
+    if (!(await this.dialogs.delete())) return;
     this.productItems.update((items) => items.filter((p) => p.id !== id));
     this.form.markAsDirty();
   }
@@ -483,6 +468,45 @@ export class CollectionEditor {
   protected removeCampaign(index: number): void {
     this.campaigns.update((items) => items.filter((_, i) => i !== index));
     this.form.markAsDirty();
+  }
+  /** Key of the image being replaced ('cover' or 'campaign-<index>'), for its progress state. */
+  protected readonly replacing = signal<string | null>(null);
+  protected replaceCover(file: File): void {
+    void this.replace(file, 'cover', (url) => this.form.controls.imageUrl.setValue(url));
+  }
+  protected replaceCampaign(index: number, file: File): void {
+    void this.replace(file, 'campaign-' + index, (url) =>
+      this.campaigns.update((items) => items.map((item, i) => (i === index ? url : item))),
+    );
+  }
+  protected moveCampaign(index: number, direction: -1 | 1): void {
+    const items = [...this.campaigns()];
+    const target = index + direction;
+    if (target < 0 || target >= items.length) return;
+    [items[index], items[target]] = [items[target], items[index]];
+    this.campaigns.set(items);
+    this.form.markAsDirty();
+  }
+  private async replace(file: File, key: string, apply: (url: string) => void): Promise<void> {
+    if (this.saving() || this.uploading()) return;
+    this.uploading.set(true);
+    this.replacing.set(key);
+    this.coverUpload.disable();
+    this.campaignUpload.disable();
+    this.error.set('');
+    try {
+      apply(await this.media.upload(file));
+      this.form.markAsDirty();
+    } catch (error) {
+      this.error.set(
+        'ADMIN.CATALOG.' + (error instanceof AdminMediaError ? error.key : 'UPLOAD_ERROR'),
+      );
+    } finally {
+      this.coverUpload.enable();
+      this.campaignUpload.enable();
+      this.replacing.set(null);
+      this.uploading.set(false);
+    }
   }
   protected removeCover(): void {
     this.form.controls.imageUrl.setValue('');
@@ -595,11 +619,8 @@ export class CollectionEditor {
       this.saving.set(false);
     }
   }
-  canLeave(): boolean {
-    return (
-      !this.saving() &&
-      !this.uploading() &&
-      (!this.form.dirty || window.confirm(this.translate.instant('ADMIN.PRODUCT_EDITOR.UNSAVED')))
-    );
+  canLeave(): boolean | Promise<boolean> {
+    if (this.saving() || this.uploading()) return false;
+    return !this.form.dirty || this.dialogs.leave();
   }
 }

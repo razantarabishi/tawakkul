@@ -12,10 +12,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { startWith } from 'rxjs';
 import { AdminMedia, AdminMediaError } from '../../services/admin-media';
 import { LanguageService } from '../../../../shared/services/language.service';
+import { ImageCard } from '../image-card/image-card';
 
 @Component({
   selector: 'app-admin-image-upload',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ImageCard],
   templateUrl: './image-upload.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -73,12 +74,16 @@ export class ImageUpload {
       onCleanup(() => subscription.unsubscribe());
     });
   }
-  protected async upload(event: Event): Promise<void> {
-    if (!(event.target instanceof HTMLInputElement) || this.disabled() || this.uploading()) return;
+  protected upload(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
     const input = event.target;
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
+    if (file) void this.uploadFile(file);
+  }
+  /** Uploads a new image, or replaces the current one from the card's change button. */
+  protected async uploadFile(file: File): Promise<void> {
+    if (this.disabled() || this.uploading()) return;
     this.optimization.set(null);
     this.optimizedUrl.set('');
     this.uploading.set(true);

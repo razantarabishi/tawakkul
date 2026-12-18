@@ -18,6 +18,7 @@ import { SizeGuideService } from '../../shared/services/size-guide.service';
 import { LanguageService } from '../../shared/services/language.service';
 import { AdminMedia } from '../shared/services/admin-media';
 import { NotificationService } from '../../shared/services/notification.service';
+import { AdminConfirm } from '../shared/services/admin-confirm';
 
 const fb = new FormBuilder().nonNullable;
 function starter(id: string, title: GuideText, kids = false): SizeGuide {
@@ -87,6 +88,7 @@ export class SizeGuides {
   private readonly notifications = inject(NotificationService);
   private readonly media = inject(AdminMedia);
   private readonly document = inject(DOCUMENT);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
   protected readonly state = resource({
@@ -148,19 +150,16 @@ export class SizeGuides {
   protected label(value: GuideText): string {
     return value[this.language.language()] || value.en || value.ar;
   }
-  canLeave(): boolean {
-    return (
-      !this.busy() &&
-      (!this.form.dirty ||
-        !!this.document.defaultView?.confirm(this.translate.instant('SIZE_GUIDES.DISCARD')))
-    );
+  canLeave(): boolean | Promise<boolean> {
+    if (this.busy()) return false;
+    return !this.form.dirty || this.dialogs.leave();
   }
   @HostListener('window:beforeunload', ['$event'])
   protected beforeUnload(event: BeforeUnloadEvent): void {
     if (this.form.dirty || this.busy()) event.preventDefault();
   }
-  protected choose(guide: SizeGuide | null): void {
-    if (!this.canLeave()) return;
+  protected async choose(guide: SizeGuide | null): Promise<void> {
+    if (!(await this.canLeave())) return;
     if (guide) this.load(guide);
     else {
       const draft = starter(crypto.randomUUID(), { en: 'New size guide', ar: 'دليل مقاسات جديد' });
@@ -188,8 +187,8 @@ export class SizeGuides {
     this.error.set('');
     this.success.set(false);
   }
-  protected discard(): void {
-    if (this.canLeave()) this.load(this.selected());
+  protected async discard(): Promise<void> {
+    if (await this.canLeave()) this.load(this.selected());
   }
   protected addColumn(): void {
     if (this.columns.length >= 12) return;
@@ -203,7 +202,8 @@ export class SizeGuides {
       );
     this.form.markAsDirty();
   }
-  protected removeColumn(index: number): void {
+  protected async removeColumn(index: number): Promise<void> {
+    if (!(await this.dialogs.delete())) return;
     this.columns.removeAt(index);
     for (const r of this.rows.controls) r.controls.values.removeAt(index);
     this.form.markAsDirty();
@@ -214,7 +214,8 @@ export class SizeGuides {
       this.form.markAsDirty();
     }
   }
-  protected removeRow(index: number): void {
+  protected async removeRow(index: number): Promise<void> {
+    if (!(await this.dialogs.delete())) return;
     this.rows.removeAt(index);
     this.form.markAsDirty();
   }
@@ -298,7 +299,7 @@ export class SizeGuides {
     if (
       !guide ||
       this.busy() ||
-      !this.document.defaultView?.confirm(this.translate.instant('SIZE_GUIDES.DELETE_CONFIRM'))
+      !(await this.dialogs.delete('SIZE_GUIDES.DELETE_CONFIRM'))
     )
       return;
     this.busy.set(true);

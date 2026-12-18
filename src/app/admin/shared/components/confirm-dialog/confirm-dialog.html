@@ -1,0 +1,53 @@
+<p-dialog
+  [visible]="confirm.pending() !== null"
+  (visibleChange)="!$event && confirm.answer(false)"
+  (onHide)="confirm.restoreFocus()"
+  [modal]="true"
+  [dismissableMask]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [showHeader]="false"
+  styleClass="!w-md !max-w-[calc(100vw-2rem)] !rounded-xl"
+>
+  @if (confirm.pending(); as request) {
+    <div class="pt-6 text-center sm:pt-7" role="group" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
+      <span
+        aria-hidden="true"
+        class="mx-auto grid size-12 place-items-center rounded-full"
+        [class]="
+          request.tone === 'danger' ? 'bg-red-50 text-red-700' : 'bg-[#811a3d]/10 text-[#811a3d]'
+        "
+      >
+        <i class="pi text-lg" [class]="request.icon"></i>
+      </span>
+      <h2 id="admin-confirm-title" class="mt-4 text-base font-semibold text-[#1f1e22]">
+        {{ request.titleKey | translate }}
+      </h2>
+      <p id="admin-confirm-message" class="mt-2 text-sm leading-relaxed text-[#666474]">
+        {{ request.messageKey | translate }}
+      </p>
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
+        <button
+          type="button"
+          (click)="confirm.answer(false)"
+          class="min-h-11 rounded-md border border-[#e4e3e7] px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811a3d] sm:min-w-32"
+        >
+          {{ request.cancelKey | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="confirm.answer(true)"
+          class="min-h-11 rounded-md px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-w-32"
+          [class]="
+            request.tone === 'danger'
+              ? 'bg-red-700 hover:bg-red-800 focus-visible:outline-red-700'
+              : 'bg-[#811a3d] hover:bg-[#6d1534] focus-visible:outline-[#811a3d]'
+          "
+        >
+          {{ request.confirmKey | translate }}
+        </button>
+      </div>
+    </div>
+  }
+</p-dialog>

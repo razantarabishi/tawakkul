@@ -21,6 +21,8 @@ export class AdminOrderNotifications {
   private readonly document = inject(DOCUMENT);
   private readonly toast = inject(NotificationService);
   readonly page = signal<number | undefined>(undefined);
+  /** When notifications were last requested; returning to the tab sooner reuses them. */
+  private loadedAt = 0;
   readonly busy = signal(false);
   readonly latest = resource({
     params: () => this.auth.user()?.id,
@@ -50,15 +52,14 @@ export class AdminOrderNotifications {
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') this.refresh();
         });
-      // Reconcile missed events, read receipts from other tabs, and reconnects.
-      const timer = setInterval(() => {
-        if (!this.document.hidden) this.refresh();
-      }, 30_000);
-      const focus = () => this.refresh();
-      this.document.defaultView?.addEventListener('focus', focus);
+      // New orders arrive through realtime, so there is no polling. After the tab was
+      // hidden for a while, reconcile once in case events were missed while away.
+      const visible = () => {
+        if (!this.document.hidden && Date.now() - this.loadedAt > 5 * 60_000) this.refresh();
+      };
+      this.document.addEventListener('visibilitychange', visible);
       cleanup(() => {
-        clearInterval(timer);
-        this.document.defaultView?.removeEventListener('focus', focus);
+        this.document.removeEventListener('visibilitychange', visible);
         void this.client.removeChannel(channel);
       });
     });
@@ -102,6 +103,7 @@ export class AdminOrderNotifications {
     unread: number;
     total: number;
   }> {
+    this.loadedAt = Date.now();
     const { data, error } = await this.client
       .rpc('get_order_notifications', { p_page: page, p_size: size })
       .abortSignal(signal);

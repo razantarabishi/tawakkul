@@ -39,6 +39,7 @@ import {
   HomeSectionAdmin,
   HomeText,
 } from './home-admin.service';
+import { AdminConfirm } from '../../shared/services/admin-confirm';
 
 const fb = new FormBuilder().nonNullable;
 const route = Validators.pattern(
@@ -148,6 +149,7 @@ type SelectionGroup = ReturnType<typeof selectionGroup>;
 export class HomeEditor {
   private readonly service = inject(HomeAdminService);
   private readonly document = inject(DOCUMENT);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly translate = inject(TranslateService);
   protected readonly locale = signal<HomeLocale>('en');
   protected readonly activeView = signal<'sections' | 'featured'>('sections');
@@ -351,20 +353,15 @@ export class HomeEditor {
     array.insert(target, control);
     this.form.markAsDirty();
   }
-  protected remove<
+  protected async remove<
     T extends
       | SectionGroup
       | MediaGroup
       | SelectionGroup
       | ReturnType<typeof itemGroup>
       | ReturnType<typeof annotationGroup>,
-  >(array: FormArray<T>, index: number): void {
-    if (
-      !this.document.defaultView?.confirm(
-        this.translate.instant('ADMIN.HOME_EDITOR.CONFIRM_REMOVE'),
-      )
-    )
-      return;
+  >(array: FormArray<T>, index: number): Promise<void> {
+    if (!(await this.dialogs.delete('ADMIN.HOME_EDITOR.CONFIRM_REMOVE'))) return;
     if (Object.is(array, this.sections)) {
       const section = this.sections.at(index);
       if (section.controls.key.value === 'signature') this.products.clear();
@@ -402,13 +399,9 @@ export class HomeEditor {
   protected uploading(busy: boolean): void {
     this.uploads.update((count) => Math.max(0, count + (busy ? 1 : -1)));
   }
-  canLeave(): boolean {
-    return (
-      !this.saving() &&
-      !this.uploads() &&
-      (!this.form.dirty ||
-        !!this.document.defaultView?.confirm(this.translate.instant('ADMIN.CARE.DISCARD')))
-    );
+  canLeave(): boolean | Promise<boolean> {
+    if (this.saving() || this.uploads()) return false;
+    return !this.form.dirty || this.dialogs.leave();
   }
   protected beforeUnload(event: BeforeUnloadEvent): void {
     if (this.form.dirty || this.saving() || this.uploads()) event.preventDefault();

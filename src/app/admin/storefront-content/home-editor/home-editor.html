@@ -313,20 +313,20 @@
                         [disabled]="saving()"
                         (busy)="uploading($event)"
                       />
-                      <div class="mt-4" [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'">
-                        <app-form-fields
-                          [fields]="
-                            fields(
-                              media.controls[locale()],
-                              media.controls.slot.value.startsWith('tile-')
-                                ? ['alt', 'title', 'body']
-                                : ['alt'],
-                              media.controls.id.value + '-' + locale()
-                            )
-                          "
-                          size="sm"
-                        />
-                      </div>
+                      @if (media.controls.slot.value.startsWith('tile-')) {
+                        <div class="mt-4" [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'">
+                          <app-form-fields
+                            [fields]="
+                              fields(
+                                media.controls[locale()],
+                                ['title', 'body'],
+                                media.controls.id.value + '-' + locale()
+                              )
+                            "
+                            size="sm"
+                          />
+                        </div>
+                      }
                       @if (
                         section.controls.key.value === 'anatomy' ||
                         media.controls.slot.value.startsWith('figure-')

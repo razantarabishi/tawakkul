@@ -21,6 +21,7 @@ import { NotificationService } from '../../shared/services/notification.service'
 import { FormField } from '../../shared/components/form-fields/form-field';
 import { CARE_PAGES, CareContent, CareEntry, CareText } from '../../shared/models/customer-care';
 import { CustomerCareService } from '../../shared/services/customer-care.service';
+import { AdminConfirm } from '../shared/services/admin-confirm';
 
 const LANGUAGES = ['en', 'ar'] as const;
 const PREFIX = 'ADMIN.CARE.';
@@ -61,6 +62,7 @@ export class CareEditor {
   private readonly service = inject(CustomerCareService);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly document = inject(DOCUMENT);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly translate = inject(TranslateService);
   private readonly notifications = inject(NotificationService);
   protected readonly pendingRemoval = signal<ReturnType<typeof entryGroup> | null>(null);
@@ -208,12 +210,9 @@ export class CareEditor {
     this.form.markAsDirty();
     this.document.getElementById('care-move-' + delta + '-' + entry.controls.id.value)?.focus();
   }
-  canLeave(): boolean {
-    return (
-      !this.saving() &&
-      (!this.form.dirty ||
-        !!this.document.defaultView?.confirm(this.translate.instant(PREFIX + 'DISCARD')))
-    );
+  canLeave(): boolean | Promise<boolean> {
+    if (this.saving()) return false;
+    return !this.form.dirty || this.dialogs.leave();
   }
   protected async save(published: boolean): Promise<void> {
     const config = this.config();

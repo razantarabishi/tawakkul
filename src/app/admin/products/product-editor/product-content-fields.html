@@ -64,7 +64,6 @@
                 <h4 class="border-b border-[#e4e3e7] pb-3 text-sm font-semibold">
                   {{ 'ADMIN.CONTENT_EDITOR.' + translation.locale | translate }}
                 </h4>
-                <app-form-fields [fields]="translation.alt" [columns]="1" size="sm" />
                 @for (callout of translation.callouts; track callout.number) {
                   <fieldset class="min-w-0 border-t border-[#e4e3e7] pt-3">
                     <legend class="pe-2 text-xs font-semibold">

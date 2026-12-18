@@ -1,5 +1,5 @@
 import { CanDeactivateFn, Routes } from '@angular/router';
-const unsavedProduct: CanDeactivateFn<{ canLeave(): boolean }> = (component) =>
+const unsavedProduct: CanDeactivateFn<{ canLeave(): boolean | Promise<boolean> }> = (component) =>
   component.canLeave();
 export const PRODUCT_ROUTES: Routes = [
   {

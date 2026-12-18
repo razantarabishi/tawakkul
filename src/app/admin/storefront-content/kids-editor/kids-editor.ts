@@ -21,6 +21,7 @@ import {
   KIDS_TEXT_FIELDS,
   KidsEditorService,
 } from './kids-editor.service';
+import { AdminConfirm } from '../../shared/services/admin-confirm';
 
 const PREFIX = 'ADMIN.KIDS_EDITOR.';
 const LANGUAGES = ['en', 'ar'] as const;
@@ -36,6 +37,7 @@ export class KidsEditor {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly service = inject(KidsEditorService);
   private readonly document = inject(DOCUMENT);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly translate = inject(TranslateService);
   private readonly versions: Partial<Record<AppLanguage, string>> = {};
   protected readonly locale = signal<AppLanguage>('en');
@@ -145,12 +147,9 @@ export class KidsEditor {
     this.editingSaved.set(true);
   }
 
-  canLeave(): boolean {
+  canLeave(): boolean | Promise<boolean> {
     if (this.saving() || this.uploads()) return false;
-    return (
-      !this.form.dirty ||
-      !!this.document.defaultView?.confirm(this.translate.instant(PREFIX + 'DISCARD'))
-    );
+    return !this.form.dirty || this.dialogs.leave();
   }
 
   protected uploadBusy(busy: boolean): void {

@@ -67,23 +67,20 @@
             <h2 class="mb-5 text-sm font-semibold">
               {{ 'ADMIN.PRODUCT_EDITOR.MEDIA' | translate }}
             </h2>
-            @if (preview().imageUrl) {
-              <div class="mb-4 overflow-hidden rounded-md">
-                <app-image-placeholder
-                  shape="landscape"
-                  [image]="{ url: preview().imageUrl || null, alt: previewName() }"
-                />
-              </div>
-              <button
-                type="button"
-                (click)="removeCover()"
+            @if (form.controls.imageUrl.value; as cover) {
+              <app-admin-image-card
+                [url]="cover"
+                [alt]="previewName()"
+                [heading]="'ADMIN.CATALOG.COVER_IMAGE' | translate"
                 [disabled]="saving() || uploading()"
-                class="mb-4 min-h-11 px-2 text-sm text-[#811a3d] underline disabled:opacity-50"
-              >
-                {{ 'ADMIN.CATALOG.REMOVE_IMAGE' | translate }}
-              </button>
+                [busy]="replacing() === 'cover'"
+                (replaced)="replaceCover($event)"
+                (remove)="removeCover()"
+              />
+            } @else {
+              <app-form-fields [fields]="coverFields" [columns]="1" size="sm" />
             }
-            <app-form-fields [fields]="coverFields" [columns]="1" size="sm" /><button
+            <button
               type="button"
               (click)="library.set('cover'); libraryPage.set(0)"
               [disabled]="saving() || uploading()"
@@ -91,7 +88,6 @@
             >
               {{ 'ADMIN.COLLECTIONS.MEDIA_LIBRARY' | translate }}
             </button>
-            <div class="mt-5"><app-admin-bilingual-fields [fields]="altFields" /></div>
             <div class="mt-6">
               <app-form-fields [fields]="campaignFields" [columns]="1" size="sm" />
             </div>
@@ -103,18 +99,25 @@
             >
               {{ 'ADMIN.COLLECTIONS.MEDIA_LIBRARY' | translate }}
             </button>
-            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              @for (image of campaigns(); track image; let index = $index) {
-                <li class="relative overflow-hidden rounded-md">
-                  <app-image-placeholder [image]="{ url: image, alt: previewName() }" /><button
-                    type="button"
-                    (click)="removeCampaign(index)"
+            <ul class="mt-4 space-y-3">
+              @for (image of campaigns(); track $index; let index = $index) {
+                <li>
+                  <app-admin-image-card
+                    [url]="image"
+                    [alt]="previewName()"
+                    [heading]="
+                      'ADMIN.PRODUCT_EDITOR.IMAGE_NUMBER'
+                        | translate: { number: language.formatInteger(index + 1) }
+                    "
                     [disabled]="saving() || uploading()"
-                    [attr.aria-label]="'ADMIN.CATALOG.REMOVE_IMAGE' | translate"
-                    class="absolute end-2 top-2 grid size-11 place-items-center rounded-md bg-white text-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
-                  >
-                    <i class="pi pi-times" aria-hidden="true"></i>
-                  </button>
+                    [busy]="replacing() === 'campaign-' + index"
+                    [movable]="true"
+                    [first]="index === 0"
+                    [last]="index === campaigns().length - 1"
+                    (replaced)="replaceCampaign(index, $event)"
+                    (moved)="moveCampaign(index, $event)"
+                    (remove)="removeCampaign(index)"
+                  />
                 </li>
               }
             </ul>

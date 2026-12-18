@@ -32,6 +32,8 @@ import { AdminProduct, ProductImage, ProductVariant, LocalizedText, ProductOptio
 import { ProductError, ProductsService } from '../products.service';
 import { createProductPageForm } from '../product-page-content';
 import { ProductContentFields } from './product-content-fields';
+import { ImageCard } from '../../shared/components/image-card/image-card';
+import { AdminConfirm } from '../../shared/services/admin-confirm';
 
 function variantGroup(value?: ProductVariant) {
   return new FormGroup({
@@ -85,6 +87,7 @@ type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled
     ProductContentFields,
     Dialog,
     ColorPicker,
+    ImageCard,
   ],
   providers: [ProductsService],
   templateUrl: './product-editor.html',
@@ -92,6 +95,7 @@ type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled
 })
 export class ProductEditor {
   protected readonly language = inject(LanguageService);
+  private readonly dialogs = inject(AdminConfirm);
   private readonly service = inject(ProductsService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
@@ -498,8 +502,25 @@ export class ProductEditor {
       this.form.markAsDirty();
     }
   }
-  protected removeVariant(index: number): void {
-    if (this.variants.length > 1) {
+  // The saved array order is the storefront display order.
+  protected moveVariant(index: number, delta: -1 | 1): void {
+    const target = index + delta;
+    if (target < 0 || target >= this.variants.length) return;
+    const control = this.variants.at(index);
+    this.variants.removeAt(index, { emitEvent: false });
+    this.variants.insert(target, control);
+    this.form.markAsDirty();
+  }
+  protected moveImage(index: number, delta: -1 | 1): void {
+    const target = index + delta;
+    if (target < 0 || target >= this.images.length) return;
+    const control = this.images.at(index);
+    this.images.removeAt(index, { emitEvent: false });
+    this.images.insert(target, control);
+    this.form.markAsDirty();
+  }
+  protected async removeVariant(index: number): Promise<void> {
+    if (this.variants.length > 1 && (await this.dialogs.delete())) {
       this.variants.removeAt(index);
       this.form.markAsDirty();
     }
@@ -518,24 +539,6 @@ export class ProductEditor {
   protected imageFields(image: ReturnType<typeof imageGroup>): readonly FormField[] {
     const id = image.controls.id.value;
     return [
-      {
-        kind: 'input',
-        id: 'alt-en-' + id,
-        labelKey: 'ADMIN.PRODUCT_EDITOR.ALT_EN',
-        control: image.controls.altEn,
-        maxLength: 300,
-        direction: 'ltr',
-        optional: true,
-      },
-      {
-        kind: 'input',
-        id: 'alt-ar-' + id,
-        labelKey: 'ADMIN.PRODUCT_EDITOR.ALT_AR',
-        control: image.controls.altAr,
-        maxLength: 300,
-        direction: 'rtl',
-        optional: true,
-      },
       {
         kind: 'checkbox',
         id: 'image-enabled-' + id,
@@ -574,6 +577,34 @@ export class ProductEditor {
     } catch (error) {
       this.errorKey.set(error instanceof ProductError ? error.key : 'UPLOAD_ERROR');
     } finally {
+      this.galleryUploading.set(false);
+    }
+  }
+  /** Id of the gallery image being replaced, to show its progress. */
+  protected readonly replacingImage = signal<string | null>(null);
+  /** Uploads a new file in place of an image, keeping its position, description and cover status. */
+  protected async replaceImage(
+    image: ReturnType<typeof imageGroup>,
+    file: File,
+  ): Promise<void> {
+    if (this.uploading() || this.saving()) return;
+    const previous = image.controls.url.value;
+    this.galleryUploading.set(true);
+    this.replacingImage.set(image.controls.id.value);
+    this.errorKey.set('');
+    try {
+      const url = await this.service.upload(file);
+      image.controls.url.setValue(url);
+      image.controls.url.markAsDirty();
+      if (this.form.controls.imageUrl.value === previous) {
+        this.form.controls.imageUrl.setValue(url);
+        this.form.controls.imageUrl.markAsDirty();
+      }
+      this.form.markAsDirty();
+    } catch (error) {
+      this.errorKey.set(error instanceof ProductError ? error.key : 'UPLOAD_ERROR');
+    } finally {
+      this.replacingImage.set(null);
       this.galleryUploading.set(false);
     }
   }
@@ -720,10 +751,8 @@ export class ProductEditor {
     const error = this.state.error();
     return error instanceof ProductError ? error.key : 'LOAD_ERROR';
   }
-  canLeave(): boolean {
+  canLeave(): boolean | Promise<boolean> {
     if (this.saving() || this.uploading() || this.savingColor()) return false;
-    return (
-      !this.form.dirty || window.confirm(this.translate.instant('ADMIN.PRODUCT_EDITOR.UNSAVED'))
-    );
+    return !this.form.dirty || this.dialogs.leave();
   }
 }
