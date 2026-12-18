@@ -28,31 +28,29 @@ import { LanguageService } from '../../../shared/services/language.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
-import { AdminProduct, ProductImage, ProductVariant, LocalizedText, ProductOption } from '../product.model';
+import {
+  AdminProduct,
+  ProductImage,
+  ProductOptions,
+  ProductVariant,
+  LocalizedText,
+  ProductOption,
+} from '../product.model';
 import { ProductError, ProductsService } from '../products.service';
 import { createProductPageForm } from '../product-page-content';
 import { ProductContentFields } from './product-content-fields';
 import { ImageCard } from '../../shared/components/image-card/image-card';
+import { VariantSizes } from './variant-sizes/variant-sizes';
+import {
+  ColorGroup,
+  groupVariants,
+  NO_SIZE,
+  newColorGroup,
+  syncSize,
+  variantSku,
+} from './variant-form';
 import { AdminConfirm } from '../../shared/services/admin-confirm';
 
-function variantGroup(value?: ProductVariant) {
-  return new FormGroup({
-    id: new FormControl(value?.id ?? crypto.randomUUID(), { nonNullable: true }),
-    sku: new FormControl(value?.sku ?? '', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(100)],
-    }),
-    colorId: new FormControl(value?.colorId ?? '', { nonNullable: true }),
-    sizeId: new FormControl(value?.sizeId ?? '', { nonNullable: true }),
-    price: new FormControl<number | null>(value?.price ?? null, [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(9999999999.99),
-    ]),
-    inStock: new FormControl(value?.inStock ?? false, { nonNullable: true }),
-    enabled: new FormControl(value?.enabled ?? true, { nonNullable: true }),
-  });
-}
 function imageGroup(value?: ProductImage) {
   return new FormGroup({
     id: new FormControl(value?.id ?? crypto.randomUUID(), { nonNullable: true }),
@@ -75,7 +73,7 @@ function imageGroup(value?: ProductImage) {
     enabled: new FormControl(value?.enabled ?? true, { nonNullable: true }),
   });
 }
-type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled';
+type VariantFieldKey = 'sku' | 'color' | 'price' | 'enabled';
 @Component({
   selector: 'app-product-editor',
   imports: [
@@ -88,6 +86,7 @@ type VariantFieldKey = 'sku' | 'color' | 'size' | 'price' | 'inStock' | 'enabled
     Dialog,
     ColorPicker,
     ImageCard,
+    VariantSizes,
   ],
   providers: [ProductsService],
   templateUrl: './product-editor.html',
@@ -108,7 +107,7 @@ export class ProductEditor {
   private readonly routeId = computed(() => this.params().get('id'));
   private readonly newId = crypto.randomUUID();
   private readonly fb = inject(FormBuilder);
-  protected readonly variants = new FormArray<ReturnType<typeof variantGroup>>([]);
+  protected readonly variants = new FormArray<ColorGroup>([]);
   protected readonly images = new FormArray<ReturnType<typeof imageGroup>>([]);
   protected readonly form = this.fb.nonNullable.group({
     nameEn: ['', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]],
@@ -153,7 +152,7 @@ export class ProductEditor {
     },
   ]);
   private variantFieldCache = new WeakMap<
-    ReturnType<typeof variantGroup>,
+    ColorGroup,
     Readonly<Record<VariantFieldKey, readonly FormField[]>>
   >();
   protected readonly errorKey = signal('');
@@ -194,10 +193,10 @@ export class ProductEditor {
       control: this.colorForm.controls.hexCode, direction: 'ltr', maxLength: 7,
       errorKey: 'ADMIN.PRODUCT_EDITOR.COLOR_HEX_INVALID' },
   ];
-  private colorTarget: ReturnType<typeof variantGroup> | null = null;
+  private colorTarget: ColorGroup | null = null;
   private colorRequestId = '';
 
-  protected openColor(variant: ReturnType<typeof variantGroup>): void {
+  protected openColor(variant: ColorGroup): void {
     if (this.saving() || this.savingColor() || this.colorDialog()) return;
     this.colorTarget = variant;
     this.colorRequestId = crypto.randomUUID();
@@ -210,7 +209,7 @@ export class ProductEditor {
   }
   protected restoreColorFocus(): void {
     if (this.colorTarget) {
-      this.document.getElementById('variant-color-' + this.colorTarget.controls.id.value)?.focus();
+      this.document.getElementById('variant-color-' + this.colorTarget.controls.key.value)?.focus();
       this.colorTarget = null;
     }
   }
@@ -348,13 +347,40 @@ export class ProductEditor {
     },
   ]);
 
+  /** Size labels by id, for the sizes-and-quantity picker of each colour. */
+  protected readonly sizeLabels = computed<ReadonlyMap<string, string>>(
+    () => new Map((this.options()?.sizes ?? []).map((size) => [size.id, size.label])),
+  );
+  /** Counted units across every colour and size of the product. */
+  protected totalStock(): number {
+    return this.variants.controls.reduce(
+      (sum, group) =>
+        sum +
+        group.controls.sizes.controls.reduce(
+          (count, size) =>
+            count + (size.controls.selected.value ? (size.controls.stock.value ?? 0) : 0),
+          0,
+        ),
+      0,
+    );
+  }
+  /** Saved sizes of a colour have different prices; they are kept until the price is edited. */
+  protected mixedPrice(group: ColorGroup): boolean {
+    if (group.controls.price.dirty) return false;
+    const prices = new Set(
+      group.controls.sizes.controls
+        .filter((size) => size.controls.selected.value && size.controls.existing.value)
+        .map((size) => size.controls.price.value),
+    );
+    return prices.size > 1;
+  }
   protected variantFields(
-    variant: ReturnType<typeof variantGroup>,
+    variant: ColorGroup,
     key: VariantFieldKey,
   ): readonly FormField[] {
     let fields = this.variantFieldCache.get(variant);
     if (!fields) {
-      const id = variant.controls.id.value;
+      const id = variant.controls.key.value;
       fields = {
         sku: [
           {
@@ -362,7 +388,7 @@ export class ProductEditor {
             id: 'variant-sku-' + id,
             labelKey: 'ADMIN.PRODUCT_EDITOR.SKU',
             control: variant.controls.sku,
-            maxLength: 100,
+            maxLength: 90,
             direction: 'ltr',
             hideLabel: true,
           },
@@ -386,23 +412,6 @@ export class ProductEditor {
             ],
           },
         ],
-        size: [
-          {
-            kind: 'select',
-            id: 'variant-size-' + id,
-            labelKey: 'ADMIN.PRODUCT_EDITOR.SIZE',
-            control: variant.controls.sizeId,
-            hideLabel: true,
-            options: [
-              { value: '', label: 'ADMIN.PRODUCT_EDITOR.NONE' },
-              ...(this.options()?.sizes ?? []).map((option) => ({
-                value: option.id,
-                label: option.label,
-                disabled: !option.active,
-              })),
-            ],
-          },
-        ],
         price: [
           {
             kind: 'number',
@@ -413,15 +422,6 @@ export class ProductEditor {
             max: 9999999999.99,
             step: 0.01,
             direction: 'ltr',
-            hideLabel: true,
-          },
-        ],
-        inStock: [
-          {
-            kind: 'checkbox',
-            id: 'variant-stock-' + id,
-            labelKey: 'ADMIN.PRODUCT_EDITOR.IN_STOCK',
-            control: variant.controls.inStock,
             hideLabel: true,
           },
         ],
@@ -456,11 +456,12 @@ export class ProductEditor {
     effect(() => {
       if (this.state.hasValue()) {
         const value = this.state.value();
-        untracked(() => this.populate(value.product, value.options.currency));
+        untracked(() => this.populate(value.product, value.options));
       }
     });
   }
-  private populate(product: AdminProduct | null, currency: string | null): void {
+  private populate(product: AdminProduct | null, options: ProductOptions): void {
+    const currency = options.currency;
     this.saved.set(product);
     this.variants.clear();
     this.images.clear();
@@ -477,8 +478,9 @@ export class ProductEditor {
       collections: [...(product?.collections ?? [])],
     });
     this.form.setControl('content', createProductPageForm(this.fb, product?.content));
-    for (const variant of product?.variants ?? []) this.variants.push(variantGroup(variant));
-    if (!this.variants.length) this.variants.push(variantGroup());
+    for (const group of groupVariants(product?.variants ?? [], options.sizes))
+      this.variants.push(group);
+    if (!this.variants.length) this.variants.push(newColorGroup(options.sizes));
     for (const image of product?.images ?? []) if (image.url) this.images.push(imageGroup(image));
     this.form.markAsPristine();
   }
@@ -498,7 +500,7 @@ export class ProductEditor {
   }
   protected addVariant(): void {
     if (this.variants.length < 100) {
-      this.variants.push(variantGroup());
+      this.variants.push(newColorGroup(this.options()?.sizes ?? []));
       this.form.markAsDirty();
     }
   }
@@ -659,22 +661,12 @@ export class ProductEditor {
       return;
     }
     const value = this.form.getRawValue();
-    const combinations = new Set<string>();
-    const skus = new Set<string>();
-    for (const variant of value.variants) {
-      const key = variant.colorId + '|' + variant.sizeId;
-      if (
-        combinations.has(key) ||
-        skus.has(variant.sku.trim()) ||
-        variant.price === null ||
-        Math.round(variant.price * 100) / 100 !== variant.price
-      ) {
-        this.errorKey.set('VARIANT_INVALID');
-        return;
-      }
-      combinations.add(key);
-      skus.add(variant.sku.trim());
+    const built = this.buildVariants();
+    if (typeof built === 'string') {
+      this.errorKey.set(built);
+      return;
     }
+    const variants = built;
     if (
       publish &&
       (!this.options()?.categories.some((c) => c.id === value.categoryId && c.active) ||
@@ -687,20 +679,11 @@ export class ProductEditor {
             c.active &&
             c.currency === value.currency,
         ) ||
-        !value.variants.some((v) => v.enabled))
+        !variants.some((v) => v.enabled))
     ) {
       this.errorKey.set('PUBLISH_REQUIREMENTS');
       return;
     }
-    const variants: ProductVariant[] = value.variants.map((v) => ({
-      id: v.id,
-      sku: v.sku.trim(),
-      price: v.price ?? 0,
-      colorId: v.colorId || null,
-      sizeId: v.sizeId || null,
-      inStock: v.inStock,
-      enabled: v.enabled,
-    }));
     this.saving.set(true);
     this.form.disable();
     try {
@@ -729,20 +712,92 @@ export class ProductEditor {
         },
         publish,
       );
-      this.populate(product, product.currency);
+      this.populate(product, this.state.value().options);
       this.notifications.success(
         'ADMIN.PRODUCT_EDITOR.' + (publish ? 'PUBLISH_SUCCESS' : 'DRAFT_SUCCESS'),
       );
-      this.form.enable();
+      this.enableForm();
       this.saving.set(false);
       if (!this.routeId())
         await this.router.navigate(['/admin/products', product.id], { replaceUrl: true });
     } catch (error) {
       this.errorKey.set(error instanceof ProductError ? error.key : 'SAVE_ERROR');
     } finally {
-      this.form.enable();
+      this.enableForm();
       this.saving.set(false);
     }
+  }
+  /** Re-enables the form while keeping unselected sizes' quantities disabled. */
+  private enableForm(): void {
+    this.form.enable();
+    for (const group of this.variants.controls)
+      for (const size of group.controls.sizes.controls) syncSize(size);
+  }
+  /**
+   * Expands each colour row into one variant per selected size. Every variant keeps
+   * its own quantity, so stock is never shared between colours or sizes. Saved SKUs
+   * and prices are kept unless the colour's SKU or price was edited.
+   */
+  private buildVariants(): ProductVariant[] | string {
+    const saved = this.saved()?.variants ?? [];
+    const inForm = new Set(
+      this.variants.controls.flatMap((group) =>
+        group.controls.sizes.controls
+          .filter((size) => size.controls.existing.value)
+          .map((size) => size.controls.variantId.value),
+      ),
+    );
+    const colors = new Set<string>();
+    const skus = new Set<string>();
+    const variants: ProductVariant[] = [];
+    for (const group of this.variants.controls) {
+      const color = group.getRawValue();
+      const sizes = color.sizes.filter((size) => size.selected);
+      if (!sizes.length) return 'SIZES_REQUIRED';
+      if (
+        colors.has(color.colorId) ||
+        color.price === null ||
+        Math.round(color.price * 100) / 100 !== color.price
+      )
+        return 'VARIANT_INVALID';
+      colors.add(color.colorId);
+      for (const size of sizes) {
+        // A size removed earlier still exists as a hidden variant; reuse it rather
+        // than creating a second variant for the same colour and size.
+        const hidden = size.existing
+          ? undefined
+          : saved.find(
+              (variant) =>
+                !inForm.has(variant.id) &&
+                (variant.colorId ?? '') === color.colorId &&
+                (variant.sizeId ?? NO_SIZE) === size.sizeId,
+            );
+        const keepSku = size.existing && !group.controls.sku.dirty && size.sku;
+        const sku = keepSku
+          ? size.sku
+          : variantSku(color.sku, this.sizeLabels().get(size.sizeId) ?? '');
+        const price =
+          size.existing && !group.controls.price.dirty && size.price !== null
+            ? size.price
+            : color.price;
+        const reserved = hidden?.reserved ?? size.reserved;
+        if (!sku || sku.length > 100 || skus.has(sku.toLowerCase())) return 'VARIANT_INVALID';
+        skus.add(sku.toLowerCase());
+        variants.push({
+          id: hidden?.id ?? size.variantId,
+          sku,
+          price,
+          colorId: color.colorId || null,
+          sizeId: size.sizeId || null,
+          inStock: size.stock === null ? size.inStock : size.stock > reserved,
+          enabled: color.enabled,
+          stock: size.stock,
+          reserved,
+          stockVersion: hidden?.stockVersion ?? size.stockVersion,
+        });
+      }
+    }
+    return variants.length ? variants : 'SIZES_REQUIRED';
   }
   protected label(value: LocalizedText): string {
     return value[this.language.language()] || value.en;

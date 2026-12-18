@@ -1,0 +1,80 @@
+@let panelId = 'variant-sizes-' + group().controls.key.value;
+<button
+  #trigger
+  type="button"
+  (click)="panel.toggle($event)"
+  [disabled]="disabled()"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? panelId : null"
+  [attr.aria-invalid]="invalid()"
+  [attr.aria-describedby]="panelId + '-total'"
+  class="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md border bg-white px-2 py-1.5 text-start transition-colors hover:border-[#811a3d] focus-visible:outline-2 focus-visible:outline-[#811a3d] disabled:opacity-50"
+  [class]="invalid() ? 'border-red-700' : open() ? 'border-[#811a3d]' : 'border-[#e4e3e7]'"
+>
+  <span class="sr-only">{{ 'ADMIN.PRODUCT_EDITOR.SIZES_QTY' | translate }}</span>
+  <span class="flex min-w-0 flex-1 flex-wrap gap-1.5">
+    @for (size of selectedSizes(); track size.controls.variantId.value) {
+      <span
+        class="rounded-md bg-[#811a3d]/10 px-2 py-1 text-xs whitespace-nowrap text-[#811a3d]"
+        [class.line-through]="size.controls.stock.value === 0"
+        >{{ label(size) | translate }} · {{ size.controls.stock.value ?? '—' }}</span
+      >
+    } @empty {
+      <span class="px-1 text-xs text-[#777583]">{{
+        'ADMIN.PRODUCT_EDITOR.SELECT_SIZES' | translate
+      }}</span>
+    }
+  </span>
+  <i
+    class="pi pi-chevron-down shrink-0 text-xs text-[#777583] transition-transform"
+    [class.rotate-180]="open()"
+    aria-hidden="true"
+  ></i>
+</button>
+<p [id]="panelId + '-total'" class="mt-1.5 text-xs text-[#777583]">
+  {{ 'ADMIN.PRODUCT_EDITOR.TOTAL_PCS' | translate: { count: total() } }}
+</p>
+@if (invalid()) {
+  <p role="alert" class="mt-1 text-xs text-red-800">
+    {{
+      'ADMIN.PRODUCT_EDITOR.' + (selectedSizes().length ? 'STOCK_INVALID' : 'SIZES_REQUIRED')
+        | translate
+    }}
+  </p>
+}
+<p-popover
+  #panel
+  appendTo="body"
+  [ariaLabel]="'ADMIN.PRODUCT_EDITOR.SIZES_QTY' | translate"
+  (onShow)="open.set(true)"
+  (onHide)="closed(trigger)"
+  styleClass="max-w-[calc(100vw-2rem)]!"
+>
+  <div [id]="panelId" class="max-h-80 w-72 max-w-full overflow-y-auto" role="group">
+    <p class="mb-2 text-xs leading-5 text-[#777583]">
+      {{ 'ADMIN.PRODUCT_EDITOR.SIZES_HINT' | translate }}
+    </p>
+    @for (size of group().controls.sizes.controls; track size.controls.variantId.value) {
+      <div
+        class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-3 rounded-md px-2 py-1"
+        [class.bg-[#811a3d]/5]="size.controls.selected.value"
+      >
+        <app-form-fields [fields]="fields(size, 'selected')" [columns]="1" size="sm" />
+        <app-form-fields [fields]="fields(size, 'stock')" [columns]="1" size="sm" />
+        @if (size.controls.selected.value && size.controls.stock.value === null) {
+          <p class="col-span-2 text-xs leading-5 text-[#777583]">
+            {{ 'ADMIN.PRODUCT_EDITOR.NOT_COUNTED' | translate }}
+          </p>
+        }
+        @if (size.controls.selected.value && size.controls.reserved.value) {
+          <p class="col-span-2 text-xs leading-5 text-[#777583]">
+            {{
+              'ADMIN.PRODUCT_EDITOR.RESERVED' | translate: { count: size.controls.reserved.value }
+            }}
+          </p>
+        }
+      </div>
+    }
+  </div>
+</p-popover>

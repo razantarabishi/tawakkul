@@ -7,9 +7,9 @@
         class="block shrink-0 self-start overflow-hidden rounded-sm bg-[#f7f5f6]"
         [class]="mode() === 'summary' ? 'w-16' : mode() === 'drawer' ? 'w-24' : 'w-24 sm:w-36'"
       >
-        @if (line.product.imageUrl) {
+        @if (line.imageUrl) {
           <img decoding="async"
-            [src]="line.product.imageUrl"
+            [src]="line.imageUrl"
             [alt]="line.product.name"
             class="aspect-[3/4] w-full object-cover"
           />

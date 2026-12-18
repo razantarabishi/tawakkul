@@ -43,6 +43,26 @@ export interface ProductImage {
   readonly alt: string;
   readonly caption: string;
 }
+/**
+ * Images in the order the product gallery shows them. Colours map to images by
+ * position (colour N shows image N), so the bag uses this too to keep each line's
+ * photo matched to its colour.
+ */
+export function productGallery(
+  images: readonly ProductImage[],
+  cover: string | null,
+  name: string,
+  editorial: boolean,
+): readonly ProductImage[] {
+  if (!cover || (images.length && !editorial)) return images;
+  const primary = images.find((image) => image.url === cover) ?? {
+    id: 'primary',
+    url: cover,
+    alt: name,
+    caption: '',
+  };
+  return [primary, ...images.filter((image) => image.url !== cover)];
+}
 export interface ProductSection {
   readonly id: string;
   readonly kind: 'information' | 'design';

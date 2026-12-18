@@ -17,7 +17,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../shared/services/language.service';
-import { ProductImage } from '../../catalog/catalog-content';
+import { ProductImage, productGallery } from '../../catalog/catalog-content';
+import { CatalogOption } from '../../catalog/catalog';
 @Component({
   selector: 'app-product-gallery',
   imports: [DialogModule, NgTemplateOutlet, TranslatePipe],
@@ -34,24 +35,29 @@ export class ProductGallery {
   readonly active = input(0);
   /** Emits the position of a thumbnail the shopper picked, so the matching colour can follow. */
   readonly imageSelected = output<number>();
+  /** Product colours in order; colour N is shown by image N, so the lightbox can switch colour. */
+  readonly colors = input<readonly CatalogOption[]>([]);
+  /** Colour of the image open in the lightbox, if a colour sits at that position. */
+  protected readonly lightboxColor = computed(() => {
+    const index = this.lightbox();
+    return index === null ? null : (this.colors()[index] ?? null);
+  });
+  /** Shows the colour's image in the lightbox and applies the colour to the page at once. */
+  protected pickColor(index: number): void {
+    const image = index < this.gallery().length ? index : 0;
+    this.lightbox.set(image);
+    this.featured.set(image);
+    this.imageSelected.emit(index);
+  }
   protected readonly language = inject(LanguageService);
   protected readonly lightbox = signal<number | null>(null);
   protected readonly current = signal(0);
   private readonly mobileGallery = viewChild<ElementRef<HTMLElement>>('mobileGallery');
   private trigger: HTMLButtonElement | null = null;
   private settle: ReturnType<typeof setTimeout> | undefined;
-  protected readonly gallery = computed<readonly ProductImage[]>(() => {
-    const images = this.images();
-    const cover = this.mainUrl();
-    if (!cover || (images.length && !this.editorial())) return images;
-    const primary = images.find((image) => image.url === cover) ?? {
-      id: 'primary',
-      url: cover,
-      alt: this.name(),
-      caption: '',
-    };
-    return [primary, ...images.filter((image) => image.url !== cover)];
-  });
+  protected readonly gallery = computed<readonly ProductImage[]>(() =>
+    productGallery(this.images(), this.mainUrl(), this.name(), this.editorial()),
+  );
   /** Requested position, falling back to the first image when it has no matching image. */
   private readonly activeIndex = computed(() => {
     const index = this.active();
@@ -105,6 +111,11 @@ export class ProductGallery {
   }
   protected step(delta: number): void {
     const count = this.gallery().length;
-    if (count) this.lightbox.update((index) => ((index ?? 0) + delta + count) % count);
+    if (!count) return;
+    const index = ((this.lightbox() ?? 0) + delta + count) % count;
+    this.lightbox.set(index);
+    // Keep the page in step: its featured image and colour follow the lightbox image.
+    this.featured.set(index);
+    this.imageSelected.emit(index);
   }
 }

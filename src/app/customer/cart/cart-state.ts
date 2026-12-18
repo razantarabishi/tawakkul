@@ -4,14 +4,21 @@ import { CatalogProduct } from '../catalog/catalog';
 import { ProductVariant } from '../catalog/catalog-content';
 import { MEASUREMENTS, Tailoring } from '../../shared/models/tailoring';
 import { LanguageService } from '../../shared/services/language.service';
+import { SupabaseService } from '../../core/services/supabase';
+import { StorefrontCache } from '../../shared/services/storefront-cache';
+import { record } from '../catalog/catalog';
 
 export interface BagLine {
   readonly id: string;
   readonly product: CatalogProduct;
   readonly variant: ProductVariant;
+  /** Photo of the chosen colour, captured when added, so each colour line shows its own image. */
+  readonly imageUrl: string | null;
   readonly quantity: number;
   readonly tailoring: Tailoring | null;
 }
+/** ADDED: saved. LIMIT: bag line/unit limits. STOCK: this colour/size cannot supply it. */
+export type BagResult = 'ADDED' | 'LIMIT' | 'STOCK' | 'ERROR';
 
 // Measurements stay in memory, scoped to this guest/account session. Signing out
 // or changing account clears the bag rather than exposing another person's data.
@@ -19,6 +26,8 @@ export interface BagLine {
 export class CartState {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly client = inject(SupabaseService).client;
+  private readonly storefrontCache = inject(StorefrontCache);
   private readonly state = signal<{ owner: string | null; lines: readonly BagLine[] }>({
     owner: null,
     lines: [],
@@ -41,7 +50,8 @@ export class CartState {
       amount,
     );
   }
-  setQuantity(id: string, quantity: number): boolean {
+  /** Changes a line's quantity; an increase is first checked against that colour/size's stock. */
+  async setQuantity(id: string, quantity: number): Promise<BagResult> {
     const line = this.lines().find((line) => line.id === id);
     if (
       this.pending() ||
@@ -49,17 +59,72 @@ export class CartState {
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 99 ||
-      this.lines()
-        .filter((other) => other.id !== id && other.variant.id === line.variant.id)
-        .reduce((sum, other) => sum + other.quantity, quantity) > 99
+      this.variantUnits(line.variant.id, id) + quantity > 99
     )
-      return false;
+      return 'LIMIT';
+    if (quantity > line.quantity) {
+      const result = await this.check(
+        line.variant.id,
+        this.variantUnits(line.variant.id, id) + quantity,
+      );
+      if (result !== 'ADDED') return result;
+    }
     this.state.update((state) => ({
       ...state,
       lines: state.lines.map((line) => (line.id === id ? { ...line, quantity } : line)),
     }));
     this.revision.set(crypto.randomUUID());
-    return true;
+    return 'ADDED';
+  }
+  /** Units of a variant already in the bag, optionally leaving out one line. */
+  private variantUnits(variantId: string, except = ''): number {
+    return this.lines()
+      .filter((line) => line.variant.id === variantId && line.id !== except)
+      .reduce((sum, line) => sum + line.quantity, 0);
+  }
+  /**
+   * Current availability of each colour/size of a product, read live (never cached) so
+   * a size sold out or restocked since the page was cached shows correctly.
+   */
+  async availability(
+    productId: string,
+    signal: AbortSignal,
+  ): Promise<ReadonlyMap<string, boolean>> {
+    const { data, error } = await this.client
+      .rpc('get_product_availability', { p_product_id: productId })
+      .abortSignal(signal);
+    if (error || !Array.isArray(data)) throw new Error('Unable to load availability.');
+    return new Map(
+      data.map((value: unknown) => {
+        const row = record(value);
+        if (typeof row['id'] !== 'string' || typeof row['inStock'] !== 'boolean')
+          throw new Error('Invalid availability.');
+        return [row['id'], row['inStock']];
+      }),
+    );
+  }
+  /**
+   * Asks the server whether this exact colour/size variant can supply the units.
+   * The answer is yes/no only; checkout validates again and deducts atomically.
+   */
+  private async check(variantId: string, units: number): Promise<BagResult> {
+    this.pending.set(true);
+    try {
+      const { data, error } = await this.client.rpc('check_bag_availability', {
+        p_items: [{ variant_id: variantId, quantity: units }],
+      });
+      if (error) return 'ERROR';
+      const unavailable = record(data)['unavailable'];
+      if (!Array.isArray(unavailable)) return 'ERROR';
+      if (!unavailable.includes(variantId)) return 'ADDED';
+      // Product pages reload current availability next time they are opened.
+      this.storefrontCache.invalidate();
+      return 'STOCK';
+    } catch {
+      return 'ERROR';
+    } finally {
+      this.pending.set(false);
+    }
   }
   private readonly revision = signal(crypto.randomUUID());
   readonly pending = signal(false);
@@ -75,12 +140,25 @@ export class CartState {
         }));
     });
   }
-  add(
+  async add(
     product: CatalogProduct,
     variant: ProductVariant,
     quantity: number,
     tailoring: Tailoring | null,
-  ): boolean {
+    imageUrl: string | null = product.imageUrl,
+  ): Promise<BagResult> {
+    if (
+      this.pending() ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 99 ||
+      this.variantUnits(variant.id) + quantity > 99
+    )
+      return 'LIMIT';
+    if (!variant.inStock) return 'STOCK';
+    // Checkout counts every line of a variant, made-to-measure included, so check the same total.
+    const result = await this.check(variant.id, this.variantUnits(variant.id) + quantity);
+    if (result !== 'ADDED') return result;
     const matching = this.lines().find(
       (line) =>
         line.product.id === product.id &&
@@ -101,7 +179,7 @@ export class CartState {
         .filter((line) => line.variant.id === variant.id)
         .reduce((total, line) => total + line.quantity, quantity) > 99
     )
-      return false;
+      return 'LIMIT';
     const owner = this.auth.user()?.id ?? null;
     this.state.set({
       owner,
@@ -109,10 +187,13 @@ export class CartState {
         ? this.lines().map((line) =>
             line.id === matching.id ? { ...line, quantity: line.quantity + quantity } : line,
           )
-        : [...this.lines(), { id: crypto.randomUUID(), product, variant, quantity, tailoring }],
+        : [
+            ...this.lines(),
+            { id: crypto.randomUUID(), product, variant, imageUrl, quantity, tailoring },
+          ],
     });
     this.revision.set(crypto.randomUUID());
-    return true;
+    return 'ADDED';
   }
   remove(id: string): void {
     if (this.pending()) return;

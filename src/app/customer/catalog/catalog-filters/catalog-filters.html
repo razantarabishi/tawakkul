@@ -10,8 +10,8 @@
       ></i>
     </summary>
     <div class="pt-3">
-      <div class="flex flex-wrap gap-2">
-        @for (option of group.options; track option.value) {
+      <div class="flex flex-wrap gap-2" [id]="idPrefix() + '-' + group.kind + '-options'">
+        @for (option of visible().get(group.kind)?.options ?? group.options; track option.value) {
           @if (group.kind === 'availability') {
             <label
               class="flex min-h-6 w-full cursor-pointer items-center justify-between gap-3 text-[0.8125rem] leading-[1.55]"
@@ -69,6 +69,26 @@
           }
         }
       </div>
+      @if (collapsible(group)) {
+        @let hidden = visible().get(group.kind)?.hidden ?? 0;
+        <button
+          type="button"
+          (click)="toggle(group.kind)"
+          [attr.aria-expanded]="hidden === 0"
+          [attr.aria-controls]="idPrefix() + '-' + group.kind + '-options'"
+          class="mt-3 inline-flex min-h-11 items-center gap-2 text-xs underline underline-offset-4 hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+        >
+          {{
+            hidden
+              ? ('CATALOG.SHOW_MORE_OPTIONS' | translate: { count: hidden })
+              : ('CATALOG.SHOW_FEWER_OPTIONS' | translate)
+          }}<i
+            aria-hidden="true"
+            class="pi text-[10px]"
+            [class]="hidden ? 'pi-plus' : 'pi-minus'"
+          ></i>
+        </button>
+      }
     </div>
   </details>
 }

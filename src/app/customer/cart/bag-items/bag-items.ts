@@ -17,9 +17,11 @@ export class BagItems {
   protected readonly bag = inject(CartState);
   protected readonly wishlist = inject(WishlistState);
   private readonly notifications = inject(NotificationService);
-  protected quantity(line: BagLine, delta: number): void {
-    if (!this.bag.setQuantity(line.id, line.quantity + delta))
-      this.notifications.warn('TAILOR.BAG_LIMIT');
+  protected async quantity(line: BagLine, delta: number): Promise<void> {
+    const result = await this.bag.setQuantity(line.id, line.quantity + delta);
+    if (result === 'LIMIT') this.notifications.warn('TAILOR.BAG_LIMIT');
+    else if (result === 'STOCK') this.notifications.warn('TAILOR.STOCK_LIMIT');
+    else if (result === 'ERROR') this.notifications.error('TAILOR.CHECK_ERROR');
   }
   protected remove(id: string): void {
     this.bag.remove(id);

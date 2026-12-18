@@ -13,7 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../shared/services/language.service';
 import { CatalogService } from '../../catalog/catalog.service';
-import { CatalogProduct } from '../../catalog/catalog';
+import { CatalogOption, CatalogProduct } from '../../catalog/catalog';
 import { ProductCard } from '../../catalog/product-card/product-card';
 import { ProductQuickView } from '../../catalog/product-quick-view/product-quick-view';
 import { ProductGallery } from '../product-gallery/product-gallery';
@@ -63,6 +63,13 @@ export class ProductDetails {
   protected readonly colorIndex = linkedSignal({
     source: () => (this.content.hasValue() ? this.content.value() : null),
     computation: () => 0,
+  });
+  /** Colours in the same order as the colour selector, for the gallery lightbox. */
+  protected readonly colors = computed(() => {
+    const options = new Map<string, CatalogOption>();
+    for (const variant of this.content.hasValue() ? (this.content.value()?.variants ?? []) : [])
+      if (variant.color) options.set(variant.color.value, variant.color);
+    return [...options.values()];
   });
   protected readonly information = computed(() => {
     this.language.language();

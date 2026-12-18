@@ -33,6 +33,12 @@ export interface ProductVariant {
   readonly price: number;
   readonly inStock: boolean;
   readonly enabled: boolean;
+  /** Counted units of this colour/size; null when the variant has never been counted. */
+  readonly stock: number | null;
+  /** Units held back in the inventory screen; stock cannot go below this. */
+  readonly reserved: number;
+  /** Balance version the editor loaded, so concurrent stock changes are detected. */
+  readonly stockVersion: string;
 }
 export interface ProductImage {
   readonly id: string;
@@ -93,6 +99,11 @@ function number(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
     throw new Error('Invalid product amount.');
   return value;
+}
+function integer(value: unknown): number {
+  const result = number(value);
+  if (!Number.isSafeInteger(result)) throw new Error('Invalid product quantity.');
+  return result;
 }
 function array(value: unknown): unknown[] {
   if (!Array.isArray(value)) throw new Error('Invalid product array.');
@@ -179,6 +190,9 @@ export function parseProduct(value: unknown): AdminProduct {
         price: number(v['price']),
         inStock: bool(v['inStock']),
         enabled: bool(v['enabled']),
+        stock: v['stock'] == null ? null : integer(v['stock']),
+        reserved: v['reserved'] == null ? 0 : integer(v['reserved']),
+        stockVersion: v['stockVersion'] == null ? '0' : text(v['stockVersion']),
       };
     }),
     images: array(row['images']).map((item) => {

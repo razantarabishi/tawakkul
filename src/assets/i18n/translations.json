@@ -399,7 +399,8 @@
         "MIGRATION_REQUIRED": "Inventory setup is required. Run the unified_inventory migration in Supabase, then retry.",
         "CONFLICT": "Stock changed or a variant was deleted. Close this dialog, reload the table and try again.",
         "INVALID": "Check quantities and whole-unit thresholds. Count stock before adding/removing units or reserving it; physical stock cannot be below zero or reserved units.",
-        "MIXED_CURRENCY": "Unit cost cannot be applied to products with different currencies. Adjust these separately."
+        "MIXED_CURRENCY": "Unit cost cannot be applied to products with different currencies. Adjust these separately.",
+        "REASON_SALE": "Online order"
       },
       "DASHBOARD": "Dashboard",
       "OVERVIEW": "OVERVIEW",
@@ -855,7 +856,7 @@
         "ORDER_HINT": "Use the arrows to set the order. The first image and the first colour are shown first in the store, and each colour shows the image in the same position.",
         "CURRENT_COVER": "Current cover",
         "REMOVE": "Remove",
-        "VARIANT_HINT": "Each colour/size combination and SKU must be unique.",
+        "VARIANT_HINT": "One row per colour. Choose its sizes and enter the quantity of each: every colour and size keeps its own stock. Size SKUs are created from the colour SKU (for example willa-lynn-black-xs).",
         "ADD_VARIANT": "Add variant",
         "SKU": "SKU",
         "COLOR": "Color",
@@ -891,7 +892,21 @@
         "UPLOAD_ERROR": "The image could not be uploaded. Please try again.",
         "IMAGE_LIMIT": "You can add up to 12 gallery images.",
         "NOT_FOUND": "This product could not be found.",
-        "UNSAVED": "Leave this page and discard your unsaved product changes?"
+        "UNSAVED": "Leave this page and discard your unsaved product changes?",
+        "SIZES_QTY": "Sizes and qty",
+        "SELECT_SIZES": "Select sizes",
+        "TOTAL_PCS": "Total {{count}} pcs",
+        "PRODUCT_TOTAL": "Total stock across all colours: {{count}} pcs",
+        "SIZES_HINT": "Tick each size sold in this colour and enter its quantity. A size at 0 shows as sold out to customers.",
+        "QUANTITY": "Quantity",
+        "ONE_SIZE": "One size",
+        "STOCK_INVALID": "Enter a whole quantity of 0 or more, not below reserved units.",
+        "SIZES_REQUIRED": "Select at least one size for each colour.",
+        "NOT_COUNTED": "Not counted yet. Enter the quantity in stock to save; 0 shows this size as sold out.",
+        "RESERVED": "{{count}} reserved units cannot be removed here.",
+        "PRICE_MIXED": "Sizes in this colour have different prices. They are kept unless you change this price.",
+        "STOCK_CONFLICT": "Stock for this product changed (an order or inventory adjustment). Reopen the product to load the latest quantities before saving.",
+        "STOCK_RESERVED": "A quantity is below its reserved units. Increase it or release the reservation in Inventory."
       },
       "CATALOG": {
         "INTRO": "Manage your permanent catalog structure and editorial collections in one place.",
@@ -1399,7 +1414,12 @@
       "SIZES": "Size",
       "AVAILABLE": "Available to order",
       "COLLECTION_EMPTY": "No pieces are available in this collection yet",
-      "PIECE": "{{count}} piece"
+      "PIECE": "{{count}} piece",
+      "CHOOSE_COLOUR": "Choose colour",
+      "SELECT_COLOUR": "Select this colour",
+      "COLOUR_SOLD_OUT": "This colour is currently sold out in every size.",
+      "SHOW_MORE_OPTIONS": "More (+{{count}})",
+      "SHOW_FEWER_OPTIONS": "Show less"
     },
     "PRODUCT_INFORMATION": {
       "DETAILS": "Product details",
@@ -1557,7 +1577,9 @@
       "SUBMIT_STOCK": "The requested item or quantity is no longer available. Review your bag before submitting.",
       "SUBMIT_VARIANT": "This product’s custom size options changed. Remove the item and add Custom Size again.",
       "SUBMIT_AUTH": "Sign in again before submitting your request.",
-      "REFRESH": "Refresh"
+      "REFRESH": "Refresh",
+      "STOCK_LIMIT": "This colour and size is not available in that quantity. Choose a smaller quantity or another size.",
+      "CHECK_ERROR": "We could not check availability. Please try again."
     },
     "SIZE_GUIDES": {
       "TITLE": "Size guides",
@@ -2187,7 +2209,8 @@
         "MIGRATION_REQUIRED": "يلزم إعداد المخزون. شغّلي ترحيل unified_inventory في Supabase ثم أعيدي المحاولة.",
         "CONFLICT": "تغيّر المخزون أو حُذف متغير. أغلقي النافذة وأعيدي تحميل الجدول ثم حاولي مجدداً.",
         "INVALID": "راجعي الكميات وحدود الوحدات الصحيحة. اجردي المخزون قبل إضافة الوحدات أو إزالتها أو حجزها؛ لا يمكن أن يكون الفعلي سالباً أو أقل من المحجوز.",
-        "MIXED_CURRENCY": "لا يمكن تطبيق تكلفة واحدة على منتجات بعملات مختلفة. عدّليها بشكل منفصل."
+        "MIXED_CURRENCY": "لا يمكن تطبيق تكلفة واحدة على منتجات بعملات مختلفة. عدّليها بشكل منفصل.",
+        "REASON_SALE": "طلب عبر المتجر"
       },
       "DASHBOARD": "لوحة التحكم",
       "OVERVIEW": "نظرة عامة",
@@ -2643,7 +2666,7 @@
         "ORDER_HINT": "استخدم الأسهم لتحديد الترتيب. تظهر الصورة الأولى واللون الأول أولاً في المتجر، ويعرض كل لون الصورة الموجودة في الموضع نفسه.",
         "CURRENT_COVER": "صورة الغلاف الحالية",
         "REMOVE": "إزالة",
-        "VARIANT_HINT": "يجب أن يكون مزيج اللون والمقاس ورمز SKU فريداً لكل متغير.",
+        "VARIANT_HINT": "صف واحد لكل لون. اختر المقاسات وأدخل كمية كل مقاس، فلكل لون ومقاس مخزونه الخاص. تُنشأ رموز SKU للمقاسات من رمز اللون (مثل willa-lynn-black-xs).",
         "ADD_VARIANT": "إضافة متغير",
         "SKU": "رمز SKU",
         "COLOR": "اللون",
@@ -2679,7 +2702,21 @@
         "UPLOAD_ERROR": "تعذّر رفع الصورة. يرجى إعادة المحاولة.",
         "IMAGE_LIMIT": "يمكن إضافة ١٢ صورة كحد أقصى في المعرض.",
         "NOT_FOUND": "تعذّر العثور على هذا المنتج.",
-        "UNSAVED": "هل تريد مغادرة الصفحة وتجاهل تغييرات المنتج غير المحفوظة؟"
+        "UNSAVED": "هل تريد مغادرة الصفحة وتجاهل تغييرات المنتج غير المحفوظة؟",
+        "SIZES_QTY": "المقاسات والكمية",
+        "SELECT_SIZES": "اختر المقاسات",
+        "TOTAL_PCS": "الإجمالي {{count}} قطعة",
+        "PRODUCT_TOTAL": "إجمالي المخزون لكل الألوان: {{count}} قطعة",
+        "SIZES_HINT": "حدّد كل مقاس متوفر بهذا اللون وأدخل كميته. يظهر المقاس بكمية 0 للعملاء على أنه نفد.",
+        "QUANTITY": "الكمية",
+        "ONE_SIZE": "مقاس واحد",
+        "STOCK_INVALID": "أدخل كمية صحيحة من 0 فأكثر، ولا تقل عن الوحدات المحجوزة.",
+        "SIZES_REQUIRED": "اختر مقاساً واحداً على الأقل لكل لون.",
+        "NOT_COUNTED": "لم يُجرد بعد. أدخل الكمية المتوفرة للحفظ؛ الكمية 0 تُظهر المقاس على أنه نفد.",
+        "RESERVED": "{{count}} وحدات محجوزة لا يمكن إزالتها من هنا.",
+        "PRICE_MIXED": "لمقاسات هذا اللون أسعار مختلفة، وتبقى كما هي ما لم تغيّر هذا السعر.",
+        "STOCK_CONFLICT": "تغيّر مخزون هذا المنتج (بطلب أو تعديل مخزون). أعد فتح المنتج لتحميل أحدث الكميات قبل الحفظ.",
+        "STOCK_RESERVED": "إحدى الكميات أقل من الوحدات المحجوزة. ارفعها أو ألغِ الحجز من صفحة المخزون."
       },
       "CATALOG": {
         "INTRO": "أديري بنية الكتالوج الدائمة والمجموعات التحريرية من مكان واحد.",
@@ -3187,7 +3224,12 @@
       "SIZES": "المقاس",
       "AVAILABLE": "متاح للطلب",
       "COLLECTION_EMPTY": "لا توجد قطع متاحة في هذه المجموعة حاليًا",
-      "PIECE": "{{count}} قطعة"
+      "PIECE": "{{count}} قطعة",
+      "CHOOSE_COLOUR": "اختاري اللون",
+      "SELECT_COLOUR": "اختيار هذا اللون",
+      "COLOUR_SOLD_OUT": "هذا اللون غير متوفر حالياً بجميع المقاسات.",
+      "SHOW_MORE_OPTIONS": "المزيد (+{{count}})",
+      "SHOW_FEWER_OPTIONS": "عرض أقل"
     },
     "PRODUCT_INFORMATION": {
       "DETAILS": "تفاصيل المنتج",
@@ -3345,7 +3387,9 @@
       "SUBMIT_STOCK": "القطعة أو الكمية المطلوبة لم تعد متوفّرة. راجعي الحقيبة قبل الإرسال.",
       "SUBMIT_VARIANT": "تغيّرت خيارات المقاس الخاص لهذا المنتج. أزيلي القطعة وأضيفي المقاس الخاص مجدداً.",
       "SUBMIT_AUTH": "سجّلي الدخول مجدداً قبل إرسال الطلب.",
-      "REFRESH": "تحديث"
+      "REFRESH": "تحديث",
+      "STOCK_LIMIT": "هذا اللون والمقاس غير متوفر بهذه الكمية. اختاري كمية أقل أو مقاساً آخر.",
+      "CHECK_ERROR": "تعذّر التحقق من التوفر. يرجى المحاولة مجدداً."
     },
     "SIZE_GUIDES": {
       "TITLE": "أدلة المقاسات",

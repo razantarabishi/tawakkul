@@ -97,6 +97,8 @@ export class ProductsService {
     if (error) {
       if (error.code === '23505' || error.message.includes('Option name already exists'))
         throw new ProductError('DUPLICATE');
+      if (error.message.includes('INVENTORY_CONFLICT')) throw new ProductError('STOCK_CONFLICT');
+      if (error.message.includes('STOCK_BELOW_RESERVED')) throw new ProductError('STOCK_RESERVED');
       if (error.code === '40001') throw new ProductError('CONFLICT');
       if (error.code === '42501') throw new ProductError('ACCESS_ERROR');
       if (error.message.includes('PRODUCT_PUBLISH_REQUIREMENTS'))

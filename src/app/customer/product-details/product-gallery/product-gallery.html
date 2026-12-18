@@ -192,5 +192,48 @@
         </button>
       }
     </div>
+    @if (colors().length) {
+      <fieldset class="mt-4 text-[#0e0e0f]">
+        <legend
+          class="mb-3 text-[11px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        >
+          {{ 'WOMEN.COLOUR' | translate }}
+          @if (lightboxColor(); as color) {
+            <span class="text-xs font-normal tracking-normal normal-case text-[#636369]"
+              >— {{ color.label }}</span
+            >
+          }
+        </legend>
+        <div class="flex flex-wrap gap-3">
+          @for (option of colors(); track option.value; let index = $index) {
+            <label
+              class="relative grid min-h-11 min-w-11 cursor-pointer place-items-center border border-transparent p-1 has-checked:border-[#0e0e0f] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#801e3e]"
+              ><input
+                type="radio"
+                name="product-lightbox-color"
+                class="sr-only"
+                [value]="option.value"
+                [checked]="lightboxColor()?.value === option.value"
+                (change)="pickColor(index)"
+              /><span class="sr-only">{{ option.label }}</span>
+              @if (option.swatch) {
+                <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                  <rect
+                    x="0.5"
+                    y="0.5"
+                    width="31"
+                    height="31"
+                    [attr.fill]="option.swatch"
+                    stroke="#00000033"
+                  />
+                </svg>
+              } @else {
+                <span class="text-xs">{{ option.label }}</span>
+              }
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
   }
 </p-dialog>
