@@ -287,6 +287,13 @@
               {{ 'ADMIN.PRODUCT_EDITOR.ORGANIZATION' | translate }}
             </h2>
             <app-form-fields size="sm" [fields]="organizationFields()" [columns]="1" />
+            @if (storeCurrency(); as currency) {
+              <app-currency-rate
+                [baseCurrency]="currency"
+                [prices]="variantPrices()"
+                [disabled]="saving()"
+              />
+            }
           </article>
           <article class="rounded-lg border border-[#e4e3e7] bg-white p-5">
             <h2 class="text-sm font-semibold">

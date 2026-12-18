@@ -37,6 +37,7 @@ import {
   ProductOption,
 } from '../product.model';
 import { ProductError, ProductsService } from '../products.service';
+import { CurrencyRate } from './currency-rate/currency-rate';
 import { createProductPageForm } from '../product-page-content';
 import { ProductContentFields } from './product-content-fields';
 import { ImageCard } from '../../shared/components/image-card/image-card';
@@ -87,6 +88,7 @@ type VariantFieldKey = 'sku' | 'color' | 'price' | 'enabled';
     ColorPicker,
     ImageCard,
     VariantSizes,
+    CurrencyRate,
   ],
   providers: [ProductsService],
   templateUrl: './product-editor.html',
@@ -351,6 +353,27 @@ export class ProductEditor {
   protected readonly sizeLabels = computed<ReadonlyMap<string, string>>(
     () => new Map((this.options()?.sizes ?? []).map((size) => [size.id, size.label])),
   );
+  /** Form changes as a signal, so the euro preview follows edited prices. */
+  private readonly formValue = toSignal(this.form.valueChanges, { initialValue: null });
+  /** Store currency the prices are entered in. */
+  protected readonly storeCurrency = computed(() => {
+    this.formValue();
+    return this.form.controls.currency.value;
+  });
+  /** Price of each selected size, as it will be saved (colour price once edited). */
+  protected readonly variantPrices = computed(() => {
+    this.formValue();
+    return this.variants.controls.flatMap((group) =>
+      group.controls.sizes.controls
+        .filter((size) => size.controls.selected.value)
+        .map((size) =>
+          group.controls.price.dirty
+            ? group.controls.price.value
+            : (size.controls.price.value ?? group.controls.price.value),
+        )
+        .filter((price): price is number => price !== null),
+    );
+  });
   /** Counted units across every colour and size of the product. */
   protected totalStock(): number {
     return this.variants.controls.reduce(

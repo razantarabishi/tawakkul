@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { LanguageService } from '../../../shared/services/language.service';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 import { CatalogProduct } from '../catalog';
 import { CatalogService } from '../catalog.service';
 import { ProductOptions } from '../../product-details/product-options/product-options';
@@ -30,6 +31,7 @@ export class ProductQuickView {
   readonly hidden = output<void>();
   private readonly language = inject(LanguageService);
   private readonly service = inject(CatalogService);
+  private readonly currency = inject(DisplayCurrency);
   protected readonly imageIndex = signal(0);
   protected readonly detail = resource({
     params: () => {
@@ -49,12 +51,7 @@ export class ProductQuickView {
   );
   protected readonly price = computed(() => {
     const product = this.product();
-    return product
-      ? new Intl.NumberFormat(this.language.language(), {
-          style: 'currency',
-          currency: product.currency,
-        }).format(product.price)
-      : '';
+    return product ? this.currency.format(product.price, product.currency) : '';
   });
   protected readonly attributes = {
     title: { class: 'sr-only' },

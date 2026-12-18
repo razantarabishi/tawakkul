@@ -9,7 +9,9 @@ export interface SearchPreviewItem {
   readonly id: string;
   readonly name: string;
   readonly imageUrl: string | null;
-  readonly priceText: string;
+  /** Lowest price, in `currency`. */
+  readonly price: number;
+  readonly currency: string;
   readonly priceVaries: boolean;
   readonly route: string;
 }
@@ -89,10 +91,8 @@ export class SearchService {
           imageUrl: url(row['image_url']),
           route: '/product/' + text(row['slug']),
           priceVaries: new Set(prices).size > 1,
-          priceText: new Intl.NumberFormat(language, {
-            style: 'currency',
-            currency: text(row['currency']),
-          }).format(Math.min(...prices)),
+          price: Math.min(...prices),
+          currency: text(row['currency']),
         };
       }),
     };

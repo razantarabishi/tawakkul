@@ -18,6 +18,7 @@ import { NavbarLink } from '../../shared/components/navbar/navbar';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, map } from 'rxjs';
 import { LanguageService } from '../../shared/services/language.service';
+import { DisplayCurrency } from '../../shared/services/display-currency.service';
 import { SearchResults, SearchService } from './search.service';
 import { CatalogService } from '../catalog/catalog.service';
 
@@ -35,6 +36,7 @@ export class SearchOverlay {
   protected readonly recentSearches = signal<readonly string[]>([]);
   protected readonly term = signal('');
   protected readonly language = inject(LanguageService);
+  protected readonly currency = inject(DisplayCurrency);
   protected readonly page = signal(1);
   private readonly service = inject(SearchService);
   private readonly previous = signal<{ key: string; page: number; data: SearchResults } | null>(

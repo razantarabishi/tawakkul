@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CartState, BagLine } from '../cart-state';
 import { WishlistState } from '../../wishlist/wishlist-state';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 
 @Component({
   selector: 'app-bag-items',
@@ -15,6 +16,8 @@ export class BagItems {
   readonly mode = input<'drawer' | 'bag' | 'summary'>('bag');
   readonly followed = output<void>();
   protected readonly bag = inject(CartState);
+  /** Bag prices follow the shopper's display currency; the checkout summary shows charged amounts. */
+  protected readonly currency = inject(DisplayCurrency);
   protected readonly wishlist = inject(WishlistState);
   private readonly notifications = inject(NotificationService);
   protected async quantity(line: BagLine, delta: number): Promise<void> {

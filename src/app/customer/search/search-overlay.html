@@ -218,7 +218,7 @@
                           @if (item.priceVaries) {
                             {{ 'CATALOG.FROM' | translate }}
                           }
-                          {{ item.priceText }}
+                          {{ currency.format(item.price, item.currency) }}
                         </p>
                       </a>
                     </li>

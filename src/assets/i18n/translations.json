@@ -906,7 +906,17 @@
         "RESERVED": "{{count}} reserved units cannot be removed here.",
         "PRICE_MIXED": "Sizes in this colour have different prices. They are kept unless you change this price.",
         "STOCK_CONFLICT": "Stock for this product changed (an order or inventory adjustment). Reopen the product to load the latest quantities before saving.",
-        "STOCK_RESERVED": "A quantity is below its reserved units. Increase it or release the reservation in Inventory."
+        "STOCK_RESERVED": "A quantity is below its reserved units. Increase it or release the reservation in Inventory.",
+        "PRICE_EUR": "Price (€)",
+        "EUR_PRICE": "Price in euro",
+        "EUR_PRICE_NONE": "Save a euro rate to show euro prices.",
+        "EUR_RATE": "Euro exchange rate",
+        "EUR_RATE_INVALID": "Enter a rate greater than 0.",
+        "EUR_RATE_HINT": "How many {{code}} equal 1 {{base}}. Applies to every product. Customers can view prices in {{code}}; orders are still charged in {{base}}.",
+        "EUR_RATE_SAVE": "Save rate",
+        "EUR_RATE_SAVING": "Saving…",
+        "EUR_RATE_SAVED": "Euro rate saved.",
+        "EUR_RATE_ERROR": "Unable to save the euro rate. Try again."
       },
       "CATALOG": {
         "INTRO": "Manage your permanent catalog structure and editorial collections in one place.",
@@ -1807,6 +1817,11 @@
       "REFUND_UNAVAILABLE": "No payment was collected for this order.",
       "CANCEL_ORDER": "Cancel order",
       "ALL_ITEMS_STATUS": "Applies to all {{count}} open items. Changes are saved when you confirm below."
+    },
+    "CURRENCY": {
+      "LABEL": "Currency",
+      "CHARGED_IN": "Charged at checkout as {{amount}}.",
+      "SUMMARY_NOTE": "Bag prices are shown in your chosen currency for reference. Your order is charged in {{currency}}."
     }
   },
   "ar": {
@@ -2716,7 +2731,17 @@
         "RESERVED": "{{count}} وحدات محجوزة لا يمكن إزالتها من هنا.",
         "PRICE_MIXED": "لمقاسات هذا اللون أسعار مختلفة، وتبقى كما هي ما لم تغيّر هذا السعر.",
         "STOCK_CONFLICT": "تغيّر مخزون هذا المنتج (بطلب أو تعديل مخزون). أعد فتح المنتج لتحميل أحدث الكميات قبل الحفظ.",
-        "STOCK_RESERVED": "إحدى الكميات أقل من الوحدات المحجوزة. ارفعها أو ألغِ الحجز من صفحة المخزون."
+        "STOCK_RESERVED": "إحدى الكميات أقل من الوحدات المحجوزة. ارفعها أو ألغِ الحجز من صفحة المخزون.",
+        "PRICE_EUR": "السعر (€)",
+        "EUR_PRICE": "السعر باليورو",
+        "EUR_PRICE_NONE": "احفظ سعر صرف اليورو لعرض الأسعار باليورو.",
+        "EUR_RATE": "سعر صرف اليورو",
+        "EUR_RATE_INVALID": "أدخل سعر صرف أكبر من 0.",
+        "EUR_RATE_HINT": "كم {{code}} يساوي 1 {{base}}. يُطبَّق على جميع المنتجات. يمكن للعملاء عرض الأسعار بعملة {{code}}، وتبقى الطلبات محتسبة بعملة {{base}}.",
+        "EUR_RATE_SAVE": "حفظ سعر الصرف",
+        "EUR_RATE_SAVING": "جارٍ الحفظ…",
+        "EUR_RATE_SAVED": "تم حفظ سعر صرف اليورو.",
+        "EUR_RATE_ERROR": "تعذّر حفظ سعر صرف اليورو. حاول مرة أخرى."
       },
       "CATALOG": {
         "INTRO": "أديري بنية الكتالوج الدائمة والمجموعات التحريرية من مكان واحد.",
@@ -3617,6 +3642,11 @@
       "REFUND_UNAVAILABLE": "لم يتم تحصيل دفعة لهذا الطلب.",
       "CANCEL_ORDER": "إلغاء الطلب",
       "ALL_ITEMS_STATUS": "ينطبق على جميع القطع المفتوحة وعددها {{count}}. تُحفظ التغييرات عند التأكيد أدناه."
+    },
+    "CURRENCY": {
+      "LABEL": "العملة",
+      "CHARGED_IN": "يُحتسب عند الدفع بقيمة {{amount}}.",
+      "SUMMARY_NOTE": "تُعرض أسعار الحقيبة بالعملة التي اخترتِها للاطلاع فقط. يُحتسب طلبك بعملة {{currency}}."
     }
   }
 }

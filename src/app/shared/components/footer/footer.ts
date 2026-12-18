@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service';
+import { DisplayCurrency } from '../../services/display-currency.service';
 
 export interface FooterLink {
   label: string;
@@ -37,6 +38,7 @@ export class Footer {
   readonly socialLinks = input<readonly FooterSocialLink[]>([]);
 
   private readonly languageService = inject(LanguageService);
+  protected readonly currency = inject(DisplayCurrency);
   protected readonly year = computed(() =>
     this.languageService.formatInteger(new Date().getFullYear()),
   );

@@ -18,6 +18,7 @@ import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../shared/services/language.service';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 import { CatalogOption } from '../../catalog/catalog';
 import {
   ProductDetail,
@@ -95,6 +96,7 @@ export class ProductOptions {
     this.previewTrigger = null;
   }
   private readonly bag = inject(CartState);
+  private readonly currency = inject(DisplayCurrency);
   private readonly document = inject(DOCUMENT);
   private modalTrigger: HTMLElement | null = null;
   protected openCustom(): void {
@@ -240,10 +242,7 @@ export class ProductOptions {
       (variants.length
         ? Math.min(...variants.map((variant) => variant.price))
         : this.detail().product.price);
-    return new Intl.NumberFormat(this.language.language(), {
-      style: 'currency',
-      currency: this.detail().product.currency,
-    }).format(price);
+    return this.currency.format(price, this.detail().product.currency);
   });
   protected readonly formattedQuantity = computed(() =>
     this.language.formatInteger(this.quantity()),

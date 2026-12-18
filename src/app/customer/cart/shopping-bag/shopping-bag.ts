@@ -16,6 +16,7 @@ import { Drawer } from 'primeng/drawer';
 import { CartState } from '../cart-state';
 import { BagItems } from '../bag-items/bag-items';
 import { LanguageService } from '../../../shared/services/language.service';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 @Component({
   selector: 'app-shopping-bag',
   imports: [AutoFocus, Drawer, RouterLink, TranslatePipe, BagItems],
@@ -25,6 +26,7 @@ import { LanguageService } from '../../../shared/services/language.service';
 export class ShoppingBag {
   readonly collectionRoute = input<string>('/shop');
   protected readonly bag = inject(CartState);
+  protected readonly currency = inject(DisplayCurrency);
   private readonly document = inject(DOCUMENT);
   private readonly language = inject(LanguageService);
   protected readonly direction = this.language.direction;

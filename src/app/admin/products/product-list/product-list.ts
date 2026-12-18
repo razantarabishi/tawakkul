@@ -21,6 +21,10 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { LanguageService } from '../../../shared/services/language.service';
 import { ImagePlaceholder } from '../../../shared/components/image-placeholder/image-placeholder';
 import { ProductsService } from '../products.service';
+import {
+  DISPLAY_CURRENCY,
+  DisplayCurrency,
+} from '../../../shared/services/display-currency.service';
 import { LocalizedText } from '../product.model';
 
 @Component({
@@ -41,6 +45,7 @@ import { LocalizedText } from '../product.model';
 export class ProductList {
   protected readonly language = inject(LanguageService);
   private readonly service = inject(ProductsService);
+  private readonly currency = inject(DisplayCurrency);
   private readonly route = inject(ActivatedRoute);
   private readonly routeParams = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -129,6 +134,11 @@ export class ProductList {
       : new Intl.NumberFormat(this.language.language(), { style: 'currency', currency }).format(
           value,
         );
+  }
+  /** Display-only euro price, converted with the store's saved rate. */
+  protected euro(value: number | null, currency: string): string {
+    const rate = this.currency.rate(currency, DISPLAY_CURRENCY);
+    return rate === null || value === null ? '—' : this.money(value * rate, DISPLAY_CURRENCY);
   }
   protected date(value: string): string {
     return new Intl.DateTimeFormat(this.language.language(), { dateStyle: 'medium' }).format(

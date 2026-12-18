@@ -28,7 +28,11 @@
             >{{ line.product.name }}</a
           >
           <p class="text-[0.8125rem]">
-            {{ bag.money(line.variant.price, line.product.currency) }}
+            {{
+              mode() === 'summary'
+                ? bag.money(line.variant.price, line.product.currency)
+                : currency.format(line.variant.price, line.product.currency)
+            }}
           </p>
         </div>
         <p class="mt-2 text-xs text-[#636369]">

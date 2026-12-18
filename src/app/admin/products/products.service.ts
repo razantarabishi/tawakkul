@@ -87,6 +87,10 @@ export class ProductsService {
       throw new ProductError('UPLOAD_ERROR');
     }
   }
+  /** Saves the display rate from the store currency to `currency` (null removes it). */
+  async saveCurrencyRate(currency: string, rate: number | null): Promise<void> {
+    await this.request('save_currency_rate', { p_currency: currency, p_rate: rate });
+  }
   private async request(
     name: string,
     args: Record<string, unknown>,

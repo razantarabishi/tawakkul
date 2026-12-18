@@ -7,6 +7,7 @@ import { FormField } from '../../../shared/components/form-fields/form-field';
 import { CartState } from '../cart-state';
 import { CheckoutState } from '../../checkout/checkout-state';
 import { BagItems } from '../bag-items/bag-items';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 @Component({
   selector: 'app-order-summary',
   imports: [TranslatePipe, RouterLink, FormFields, ReactiveFormsModule, BagItems],
@@ -16,6 +17,7 @@ import { BagItems } from '../bag-items/bag-items';
 export class OrderSummary {
   readonly checkoutPage = input(false);
   protected readonly bag = inject(CartState);
+  protected readonly currency = inject(DisplayCurrency);
   protected readonly checkout = inject(CheckoutState);
   protected readonly code = new FormControl('', {
     nonNullable: true,

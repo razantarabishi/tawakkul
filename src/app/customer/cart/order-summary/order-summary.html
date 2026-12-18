@@ -48,6 +48,11 @@
       </div>
     }
   </dl>
+  @if (currency.converted()) {
+    <p class="mt-4 text-xs leading-relaxed text-[#636369]">
+      {{ 'CURRENCY.SUMMARY_NOTE' | translate: { currency: currency.base() } }}
+    </p>
+  }
   @if (checkout.options.isLoading() || checkout.quote.isLoading()) {
     <p role="status" class="mt-4 text-xs text-[#636369]">
       {{ 'CHECKOUT.CALCULATING' | translate }}

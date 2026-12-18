@@ -55,8 +55,16 @@
               class="mb-4 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold uppercase"
             >
               <span>{{ 'CHECKOUT.SUBTOTAL' | translate }}</span
-              ><span>{{ bag.money(total.amount, total.currency) }}</span>
+              ><span>{{ currency.format(total.amount, total.currency) }}</span>
             </div>
+            @if (currency.converted()) {
+              <p class="-mt-2 mb-4 text-xs text-[#636369]">
+                {{
+                  'CURRENCY.CHARGED_IN'
+                    | translate: { amount: bag.money(total.amount, total.currency) }
+                }}
+              </p>
+            }
           }
           <p class="mb-4 text-xs leading-relaxed text-[#636369]">
             {{ 'CHECKOUT.DRAWER_HELP' | translate }}
