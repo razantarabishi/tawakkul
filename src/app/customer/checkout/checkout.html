@@ -196,7 +196,8 @@
                             >
                               <ng-template #selectedItem let-country>
                                 <span class="flex items-center gap-1.5"
-                                  ><img decoding="async"
+                                  ><img
+                                    decoding="async"
                                     [src]="country.flagUrl"
                                     alt=""
                                     class="h-3.5 w-5 shrink-0 object-contain"
@@ -205,7 +206,8 @@
                               </ng-template>
                               <ng-template #item let-country>
                                 <span class="flex min-w-0 items-center gap-3"
-                                  ><img decoding="async"
+                                  ><img
+                                    decoding="async"
                                     [src]="country.flagUrl"
                                     alt=""
                                     loading="lazy"
@@ -320,7 +322,7 @@
                               checkout.methodLabel(method.title)
                             }}</span
                             ><span class="text-[0.8125rem]">{{
-                              bag.money(method.amount, method.currency)
+                              currency.format(method.amount, method.currency)
                             }}</span></label
                           >
                         }
@@ -532,7 +534,7 @@
                       <p>
                         {{ checkout.methodTitle() }}
                         @if (checkout.method(); as method) {
-                          · {{ bag.money(method.amount, method.currency) }}
+                          · {{ currency.format(method.amount, method.currency) }}
                         }
                       </p>
                     }

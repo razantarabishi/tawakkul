@@ -1,4 +1,5 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { AuthService } from '../../core/services/auth';
 import { CatalogProduct } from '../catalog/catalog';
 import { ProductVariant } from '../catalog/catalog-content';
@@ -7,6 +8,7 @@ import { LanguageService } from '../../shared/services/language.service';
 import { SupabaseService } from '../../core/services/supabase';
 import { StorefrontCache } from '../../shared/services/storefront-cache';
 import { record } from '../catalog/catalog';
+import { readBag, writeBag } from './cart-storage';
 
 export interface BagLine {
   readonly id: string;
@@ -20,14 +22,18 @@ export interface BagLine {
 /** ADDED: saved. LIMIT: bag line/unit limits. STOCK: this colour/size cannot supply it. */
 export type BagResult = 'ADDED' | 'LIMIT' | 'STOCK' | 'ERROR';
 
-// Measurements stay in memory, scoped to this guest/account session. Signing out
-// or changing account clears the bag rather than exposing another person's data.
+// The bag (measurements included) is scoped to this guest/account session and kept
+// on this device across reloads. Signing out or changing account clears it, here
+// and in storage, rather than exposing another person's data.
 @Injectable({ providedIn: 'root' })
 export class CartState {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly client = inject(SupabaseService).client;
   private readonly storefrontCache = inject(StorefrontCache);
+  private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
+  /** True once the saved bag was restored, so an empty start never overwrites it. */
+  private readonly restored = signal(false);
   private readonly state = signal<{ owner: string | null; lines: readonly BagLine[] }>({
     owner: null,
     lines: [],
@@ -131,6 +137,21 @@ export class CartState {
   readonly openRequested = signal(false);
   readonly requestKey = this.revision.asReadonly();
   constructor() {
+    // Restore after the session is known, so the saved owner can be compared.
+    effect(() => {
+      if (!this.auth.ready() || this.restored()) return;
+      const owner = this.auth.user()?.id ?? null;
+      untracked(() => {
+        const saved = readBag(this.storage);
+        if (saved && saved.owner === owner && !this.state().lines.length)
+          this.state.set({ owner, lines: saved.lines });
+        this.restored.set(true);
+      });
+    });
+    effect(() => {
+      const state = this.state();
+      if (this.restored()) writeBag(this.storage, state);
+    });
     effect(() => {
       const owner = this.auth.user()?.id ?? null;
       if (this.state().owner !== owner)

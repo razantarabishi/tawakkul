@@ -13,11 +13,18 @@
     <app-bag-items mode="summary" />
   }
   <dl class="space-y-4 text-[0.8125rem]">
-    @for (total of bag.totals(); track total.currency) {
+    @if (checkout.quote.hasValue()) {
       <div class="flex justify-between gap-4">
         <dt>{{ 'CHECKOUT.SUBTOTAL' | translate }}</dt>
-        <dd>{{ bag.money(total.amount, total.currency) }}</dd>
+        <dd>{{ bag.money(checkout.quote.value().subtotal, checkout.quote.value().currency) }}</dd>
       </div>
+    } @else {
+      @for (total of bag.totals(); track total.currency) {
+        <div class="flex justify-between gap-4">
+          <dt>{{ 'CHECKOUT.SUBTOTAL' | translate }}</dt>
+          <dd>{{ currency.format(total.amount, total.currency) }}</dd>
+        </div>
+      }
     }
     <div class="flex justify-between gap-4">
       <dt>{{ 'CHECKOUT.SHIPPING' | translate }}</dt>
@@ -48,11 +55,6 @@
       </div>
     }
   </dl>
-  @if (currency.converted()) {
-    <p class="mt-4 text-xs leading-relaxed text-[#636369]">
-      {{ 'CURRENCY.SUMMARY_NOTE' | translate: { currency: currency.base() } }}
-    </p>
-  }
   @if (checkout.options.isLoading() || checkout.quote.isLoading()) {
     <p role="status" class="mt-4 text-xs text-[#636369]">
       {{ 'CHECKOUT.CALCULATING' | translate }}

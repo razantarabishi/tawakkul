@@ -54,17 +54,10 @@
             <div
               class="mb-4 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold uppercase"
             >
-              <span>{{ 'CHECKOUT.SUBTOTAL' | translate }}</span
-              ><span>{{ currency.format(total.amount, total.currency) }}</span>
+              <span>{{ 'CHECKOUT.SUBTOTAL' | translate }}</span><span>{{
+                currency.format(total.amount, total.currency)
+              }}</span>
             </div>
-            @if (currency.converted()) {
-              <p class="-mt-2 mb-4 text-xs text-[#636369]">
-                {{
-                  'CURRENCY.CHARGED_IN'
-                    | translate: { amount: bag.money(total.amount, total.currency) }
-                }}
-              </p>
-            }
           }
           <p class="mb-4 text-xs leading-relaxed text-[#636369]">
             {{ 'CHECKOUT.DRAWER_HELP' | translate }}
@@ -74,8 +67,7 @@
               routerLink="/bag"
               (click)="setVisible(false)"
               class="inline-flex min-h-12 items-center justify-center border border-[#0e0e0f] px-3 text-[11px] font-semibold tracking-wider uppercase"
-              >{{ 'CHECKOUT.VIEW_BAG' | translate }}</a
-            ><a
+              >{{ 'CHECKOUT.VIEW_BAG' | translate }}</a><a
               routerLink="/bag"
               (click)="setVisible(false)"
               class="inline-flex min-h-12 items-center justify-center bg-[#801e3e] px-3 text-[11px] font-semibold tracking-wider text-white uppercase"

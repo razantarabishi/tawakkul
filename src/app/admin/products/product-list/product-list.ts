@@ -21,10 +21,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { LanguageService } from '../../../shared/services/language.service';
 import { ImagePlaceholder } from '../../../shared/components/image-placeholder/image-placeholder';
 import { ProductsService } from '../products.service';
-import {
-  DISPLAY_CURRENCY,
-  DisplayCurrency,
-} from '../../../shared/services/display-currency.service';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 import { LocalizedText } from '../product.model';
 
 @Component({
@@ -128,17 +125,9 @@ export class ProductList {
   protected label(value: LocalizedText): string {
     return value[this.language.language()] || value.en;
   }
+  /** Price in the currency chosen in the header switch (display only). */
   protected money(value: number | null, currency: string): string {
-    return value === null
-      ? '—'
-      : new Intl.NumberFormat(this.language.language(), { style: 'currency', currency }).format(
-          value,
-        );
-  }
-  /** Display-only euro price, converted with the store's saved rate. */
-  protected euro(value: number | null, currency: string): string {
-    const rate = this.currency.rate(currency, DISPLAY_CURRENCY);
-    return rate === null || value === null ? '—' : this.money(value * rate, DISPLAY_CURRENCY);
+    return value === null ? '—' : this.currency.format(value, currency);
   }
   protected date(value: string): string {
     return new Intl.DateTimeFormat(this.language.language(), { dateStyle: 'medium' }).format(

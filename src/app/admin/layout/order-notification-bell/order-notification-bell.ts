@@ -15,4 +15,22 @@ import { AdminOrderNotifications } from '../../shared/services/admin-order-notif
 export class OrderNotificationBell {
   protected readonly notifications = inject(AdminOrderNotifications);
   protected readonly language = inject(LanguageService);
+
+  /**
+   * PrimeNG derives the arrow position from the container's border radius, which
+   * misplaces it with the rounded panel and on narrow screens where the panel is
+   * stretched to the viewport. Point the arrow at the bell's centre instead.
+   */
+  protected alignArrow(panel: Popover, bell: HTMLElement): void {
+    const container = panel.container;
+    if (!container) return;
+    // offsetLeft ignores the opening animation's transform, unlike getBoundingClientRect.
+    const bellRect = bell.getBoundingClientRect();
+    const bellCenter = bellRect.left + bellRect.width / 2 + window.scrollX;
+    const center = bellCenter - container.offsetLeft;
+    container.style.setProperty(
+      '--p-popover-arrow-left',
+      `calc(${center}px - var(--p-popover-arrow-offset))`,
+    );
+  }
 }

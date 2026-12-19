@@ -8,7 +8,8 @@
         [class]="mode() === 'summary' ? 'w-16' : mode() === 'drawer' ? 'w-24' : 'w-24 sm:w-36'"
       >
         @if (line.imageUrl) {
-          <img decoding="async"
+          <img
+            decoding="async"
             [src]="line.imageUrl"
             [alt]="line.product.name"
             class="aspect-[3/4] w-full object-cover"
@@ -28,11 +29,7 @@
             >{{ line.product.name }}</a
           >
           <p class="text-[0.8125rem]">
-            {{
-              mode() === 'summary'
-                ? bag.money(line.variant.price, line.product.currency)
-                : currency.format(line.variant.price, line.product.currency)
-            }}
+            {{ currency.format(line.variant.price, line.product.currency) }}
           </p>
         </div>
         <p class="mt-2 text-xs text-[#636369]">

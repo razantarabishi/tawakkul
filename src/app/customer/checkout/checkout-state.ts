@@ -3,6 +3,7 @@ import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
 import { NotificationService } from '../../shared/services/notification.service';
 import { LanguageService } from '../../shared/services/language.service';
+import { DisplayCurrency } from '../../shared/services/display-currency.service';
 import { CartState } from '../cart/cart-state';
 import { array, number, record, text } from '../catalog/catalog';
 
@@ -50,6 +51,9 @@ export class CheckoutState {
   private readonly bag = inject(CartState);
   private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
+  private readonly currency = inject(DisplayCurrency);
+  /** Currency the order is quoted and placed in: the one chosen in the switch. */
+  private readonly orderCurrency = computed(() => this.currency.selected() ?? '');
   readonly options = resource({
     loader: async ({ abortSignal }) => {
       const value = record(await this.request('get_checkout_options', {}, abortSignal));
@@ -117,13 +121,19 @@ export class CheckoutState {
             method: this.method()!.id,
             code: this.coupon(),
             items: this.items(),
+            currency: this.orderCurrency(),
           }
         : undefined,
     loader: async ({ params, abortSignal }) =>
       parseQuote(
         await this.request(
-          'get_checkout_quote',
-          { p_items: params.items, p_method: params.method, p_code: params.code },
+          'get_currency_checkout_quote',
+          {
+            p_items: params.items,
+            p_method: params.method,
+            p_code: params.code,
+            p_currency: params.currency,
+          },
           abortSignal,
         ),
       ),
@@ -148,10 +158,11 @@ export class CheckoutState {
     const key = this.bag.requestKey();
     try {
       const result = parseQuote(
-        await this.request('get_checkout_quote', {
+        await this.request('get_currency_checkout_quote', {
           p_items: this.items(),
           p_method: method.id,
           p_code: code.trim().toUpperCase(),
+          p_currency: this.orderCurrency(),
         }),
       );
       if (key !== this.bag.requestKey() || method.id !== this.method()?.id) return;
@@ -169,15 +180,19 @@ export class CheckoutState {
   async submit(contact: CheckoutContact): Promise<{ reference: number; quote: CheckoutQuote }> {
     if (!this.ready() || !this.quote.hasValue() || !this.method()) throw new Error('UNAVAILABLE');
     const quote = this.quote.value();
+    // The total shown must be the one charged: wait for a re-quote after a switch.
+    if (quote.currency !== (this.orderCurrency() || quote.currency))
+      throw new Error('CONFIG_CHANGED');
     this.bag.pending.set(true);
     try {
       const result = record(
-        await this.request('submit_checkout_order', {
+        await this.request('submit_currency_checkout_order', {
           p_key: this.bag.requestKey(),
           p_contact: { ...contact, locale: this.language.language() },
           p_items: this.items(),
           p_method: this.method()!.id,
           p_code: this.coupon(),
+          p_currency: quote.currency,
           p_expected_total: quote.total,
         }),
       );
@@ -212,7 +227,7 @@ export class CheckoutState {
     const query = this.client.rpc(name, args);
     const { data, error } = await (signal ? query.abortSignal(signal) : query);
     if (error) throw new Error(error.message);
-    if (name === 'submit_checkout_order') this.storefrontCache.invalidate();
+    if (name === 'submit_currency_checkout_order') this.storefrontCache.invalidate();
     return data;
   }
 }

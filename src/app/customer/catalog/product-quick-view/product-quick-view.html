@@ -56,6 +56,7 @@
           <app-product-options
             idPrefix="quick-view-product"
             [detail]="full"
+            (colorSelected)="showColorImage($event)"
             (added)="closed.emit()"
           />
         } @else {

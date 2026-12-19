@@ -100,6 +100,9 @@
 
     <ul class="-me-2 flex items-center justify-self-end max-[22.5rem]:-me-3">
       <li class="me-2 hidden min-[72rem]:block">
+        <app-currency-switcher />
+      </li>
+      <li class="me-2 hidden min-[72rem]:block">
         <ng-container *ngTemplateOutlet="languageSelector" />
       </li>
       @for (action of actions(); track action.icon) {
@@ -130,6 +133,7 @@
         {{ 'NAVBAR.MENU' | translate }}
       </h2>
       <div class="flex items-center gap-2">
+        <app-currency-switcher />
         <ng-container *ngTemplateOutlet="languageSelector" />
         <button type="button" [attr.aria-label]="'NAVBAR.CLOSE_MENU' | translate"
           class="-me-2 grid size-11 shrink-0 place-items-center hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
