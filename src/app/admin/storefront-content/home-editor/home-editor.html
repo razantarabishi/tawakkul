@@ -511,7 +511,23 @@
                       type="checkbox"
                       [formControl]="entry.controls.visible"
                       class="size-4 shrink-0 accent-[#811a3d]"
-                    /><span class="wrap-anywhere">{{
+                    />
+                    @if (thumbnails().get(entry.controls.id.value); as url) {
+                      <img
+                        [src]="url"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-3/4 w-11 shrink-0 rounded bg-[#f4f3f5] object-cover"
+                      />
+                    } @else {
+                      <span
+                        aria-hidden="true"
+                        class="grid aspect-3/4 w-11 shrink-0 place-items-center rounded bg-[#f4f3f5] text-[#a9a6b2]"
+                        ><i class="pi pi-image"></i
+                      ></span>
+                    }
+                    <span class="wrap-anywhere">{{
                       name(entry.controls.name.value)
                     }}</span></label
                   ><app-home-editor-actions
@@ -548,9 +564,24 @@
               >
                 @for (choice of choices.value(); track choice.id) {
                   <li class="flex items-center justify-between gap-3 py-2">
-                    <span class="min-w-0 text-sm wrap-anywhere">{{
-                      name(choice.name)
-                    }}</span><button
+                    <span class="flex min-w-0 items-center gap-3">
+                      @if (thumbnails().get(choice.id); as url) {
+                        <img
+                          [src]="url"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          class="aspect-3/4 w-11 shrink-0 rounded bg-[#f4f3f5] object-cover"
+                        />
+                      } @else {
+                        <span
+                          aria-hidden="true"
+                          class="grid aspect-3/4 w-11 shrink-0 place-items-center rounded bg-[#f4f3f5] text-[#a9a6b2]"
+                          ><i class="pi pi-image"></i
+                        ></span>
+                      }
+                      <span class="min-w-0 text-sm wrap-anywhere">{{ name(choice.name) }}</span>
+                    </span><button
                       type="button"
                       (click)="addChoice(choice)"
                       [disabled]="selected(choice) || limitReached()"

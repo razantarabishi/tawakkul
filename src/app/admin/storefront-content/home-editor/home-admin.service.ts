@@ -194,4 +194,33 @@ export class HomeAdminService {
     if (error) throw new Error('CHOICES_ERROR');
     return listValue(data).map(choice);
   }
+  /** Cover images for published products, or collection page hero images, keyed by id. */
+  async thumbnails(
+    kind: 'products' | 'collections',
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, string>> {
+    const result = new Map<string, string>();
+    if (!ids.length) return result;
+    const { data, error } =
+      kind === 'products'
+        ? await this.client.from('products').select('id,image_url').in('id', [...ids])
+        : await this.client
+            .from('collections')
+            .select('id,catalog_pages(hero_url)')
+            .in('id', [...ids]);
+    if (error) throw new Error('THUMBNAILS_ERROR');
+    for (const value of listValue(data)) {
+      const row = objectValue(value);
+      const page = row['catalog_pages'];
+      const url =
+        kind === 'products'
+          ? row['image_url']
+          : page && typeof page === 'object' && !Array.isArray(page)
+            ? objectValue(page)['hero_url']
+            : null;
+      if (typeof url === 'string' && url.startsWith('https://'))
+        result.set(textValue(row['id']), url);
+    }
+    return result;
+  }
 }

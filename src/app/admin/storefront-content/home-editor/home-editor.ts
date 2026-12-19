@@ -187,6 +187,9 @@ export class HomeEditor {
     loader: ({ params, abortSignal }) =>
       this.service.choices(params.kind, params.search, abortSignal),
   });
+  /** Thumbnail URLs by product/collection id; a missing entry shows a placeholder. */
+  protected readonly thumbnails = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly requestedThumbnails = new Set<string>();
   private version = '';
   private readonly fieldsCache = new WeakMap<CopyGroup, Map<string, readonly FormField[]>>();
   constructor() {
@@ -195,6 +198,12 @@ export class HomeEditor {
         const value = this.state.value();
         untracked(() => this.populate(value));
       }
+    });
+    effect(() => {
+      if (!this.choices.hasValue()) return;
+      const kind = this.choiceKind();
+      const ids = this.choices.value().map((choice) => choice.id);
+      untracked(() => void this.loadThumbnails(kind, ids));
     });
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.success.set(false);
@@ -210,6 +219,14 @@ export class HomeEditor {
       this.sections.push(sectionGroup(section.section_key, section));
     for (const product of value.products) this.products.push(selectionGroup(product));
     for (const collection of value.collections) this.collections.push(selectionGroup(collection));
+    void this.loadThumbnails(
+      'products',
+      value.products.map((product) => product.id),
+    );
+    void this.loadThumbnails(
+      'collections',
+      value.collections.map((collection) => collection.id),
+    );
     for (const section of this.sections.controls) {
       for (const control of this.textControls(section)) {
         this.savedText.set(control, control.value);
@@ -370,6 +387,21 @@ export class HomeEditor {
     }
     array.removeAt(index);
     this.form.markAsDirty();
+  }
+  private async loadThumbnails(
+    kind: 'products' | 'collections',
+    ids: readonly string[],
+  ): Promise<void> {
+    const missing = ids.filter((id) => !this.requestedThumbnails.has(id));
+    if (!missing.length) return;
+    for (const id of missing) this.requestedThumbnails.add(id);
+    try {
+      const found = await this.service.thumbnails(kind, missing);
+      if (found.size) this.thumbnails.update((current) => new Map([...current, ...found]));
+    } catch {
+      // Thumbnails are a convenience; allow a later retry and keep the placeholder.
+      for (const id of missing) this.requestedThumbnails.delete(id);
+    }
   }
   protected name(value: HomeText): string {
     return value[this.locale()] || value.en || value.ar;
