@@ -10,7 +10,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HighchartsChartComponent, providePartialHighcharts } from 'highcharts-angular';
 import type { Options, SeriesAreasplineOptions } from 'highcharts';
 import { TableModule } from 'primeng/table';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LanguageService } from '../../shared/services/language.service';
 import { DashboardService } from './dashboard.service';
@@ -20,10 +20,14 @@ import { InventoryService } from '../inventory/inventory.service';
 import { InventoryText } from '../inventory/inventory.model';
 import { OrderRequest } from '../../shared/models/order-request';
 import { REQUEST_STATUSES } from '../../shared/models/tailoring';
+import { DisplayCurrency } from '../../shared/services/display-currency.service';
+import { FormFields } from '../../shared/components/form-fields/form-fields';
+import { FormField } from '../../shared/components/form-fields/form-field';
 
 interface OverviewMetric {
   readonly key: string;
   readonly titleKey: string;
+  readonly icon: string;
   readonly hint: string;
   readonly values: readonly {
     readonly current: string;
@@ -34,7 +38,7 @@ interface OverviewMetric {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [TranslatePipe, HighchartsChartComponent, TableModule, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, HighchartsChartComponent, TableModule, RouterLink, FormFields],
   providers: [
     DashboardService,
     InventoryService,
@@ -47,10 +51,30 @@ export class Dashboard {
   protected readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly service = inject(DashboardService);
+  private readonly currency = inject(DisplayCurrency);
   protected readonly pdf = inject(AdminPdf);
   protected readonly days = signal(30);
   protected readonly periods = [7, 30, 90];
   protected readonly periodControl = new FormControl('30', { nonNullable: true });
+  protected readonly periodFields = computed<readonly FormField[]>(() => {
+    this.language.language();
+    return [
+      {
+        kind: 'select',
+        id: 'dashboard-period',
+        labelKey: 'ADMIN.ANALYTICS.PERIOD',
+        hideLabel: true,
+        size: 'sm',
+        truncateSelection: true,
+        control: this.periodControl,
+        options: this.periods.map((days) => ({
+          value: String(days),
+          label: 'ADMIN.ANALYTICS.DAYS',
+          params: { days: this.language.formatInteger(days) },
+        })),
+      },
+    ];
+  });
   protected readonly compare = signal(false);
   protected readonly chartView = signal<'orders' | 'catalog'>('orders');
   protected readonly orders = resource({
@@ -79,15 +103,26 @@ export class Dashboard {
     );
   }
 
+  /**
+   * An amount in the currency picked in the header switch, converted with the
+   * current manager-set rate. Falls back to the saved currency when no rate exists.
+   */
+  private inDisplay(amount: number, currency: string): { currency: string; amount: number } {
+    const target = this.currency.selected();
+    const converted = target ? this.currency.convert(amount, currency, target) : null;
+    return target && converted !== null
+      ? { currency: target, amount: converted }
+      : { currency, amount };
+  }
+
   private merchandiseTotals(orders: readonly OrderRequest[]) {
     const totals = new Map<string, number>();
     for (const order of orders)
       for (const item of order.items)
-        if (item.status !== 'cancelled')
-          totals.set(
-            item.currency,
-            (totals.get(item.currency) ?? 0) + item.unit_price * item.quantity,
-          );
+        if (item.status !== 'cancelled') {
+          const value = this.inDisplay(item.unit_price * item.quantity, item.currency);
+          totals.set(value.currency, (totals.get(value.currency) ?? 0) + value.amount);
+        }
     return [...totals].map(([currency, amount]) => ({ currency, amount }));
   }
 
@@ -110,6 +145,7 @@ export class Dashboard {
       {
         key: 'ORDER_VALUE',
         titleKey: 'ADMIN.STORE_OVERVIEW.ORDER_VALUE',
+        icon: 'pi-wallet',
         hint: 'ADMIN.STORE_OVERVIEW.ITEM_VALUE_HINT',
         values: this.orderValues().map((value) => {
           const prior =
@@ -124,6 +160,7 @@ export class Dashboard {
       {
         key: 'TOTAL_ORDERS',
         titleKey: 'ADMIN.STORE_OVERVIEW.RECENT_ORDERS',
+        icon: 'pi-shopping-cart',
         hint: 'ADMIN.STORE_OVERVIEW.ORDER_SCOPE',
         values: this.orders.hasValue()
           ? [
@@ -138,24 +175,28 @@ export class Dashboard {
       {
         key: 'PUBLISHED',
         titleKey: 'ADMIN.ANALYTICS.PUBLISHED',
+        icon: 'pi-tag',
         hint: 'ADMIN.ANALYTICS.ALL_TIME',
         values: count(this.data()?.summary.publishedProducts ?? null),
       },
       {
         key: 'AVAILABLE_UNITS',
         titleKey: 'ADMIN.STORE_OVERVIEW.AVAILABLE_UNITS',
+        icon: 'pi-box',
         hint: 'ADMIN.STORE_OVERVIEW.COUNTED_STOCK',
         values: count(this.inventory.hasValue() ? this.inventory.value().summary.available : null),
       },
       {
         key: 'ACTIVE_CATEGORIES',
         titleKey: 'ADMIN.ANALYTICS.ACTIVE_CATEGORIES',
+        icon: 'pi-th-large',
         hint: 'ADMIN.ANALYTICS.ALL_TIME',
         values: count(this.data()?.summary.activeCategories ?? null),
       },
       {
         key: 'MESSAGES',
         titleKey: 'ADMIN.ANALYTICS.MESSAGES',
+        icon: 'pi-envelope',
         hint: 'ADMIN.ANALYTICS.ALL_TIME',
         values: count(this.data()?.summary.messages ?? null),
       },
@@ -246,16 +287,17 @@ export class Dashboard {
     for (const order of this.selectedOrders())
       for (const item of order.items) {
         if (item.status === 'cancelled') continue;
-        const key = JSON.stringify([Object.entries(item.product_name).sort(), item.currency]);
+        const value = this.inDisplay(item.quantity * item.unit_price, item.currency);
+        const key = JSON.stringify([Object.entries(item.product_name).sort(), value.currency]);
         const product = products.get(key) ?? {
           key,
           name: item.product_name,
-          currency: item.currency,
+          currency: value.currency,
           quantity: 0,
           amount: 0,
         };
         product.quantity += item.quantity;
-        product.amount += item.quantity * item.unit_price;
+        product.amount += value.amount;
         products.set(key, product);
       }
     return [...products.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 5);
@@ -267,7 +309,9 @@ export class Dashboard {
       ...new Set(
         [...this.selectedOrders(), ...(this.compare() ? this.previousOrders() : [])].flatMap(
           (order) =>
-            order.items.filter((item) => item.status !== 'cancelled').map((item) => item.currency),
+            order.items
+              .filter((item) => item.status !== 'cancelled')
+              .map((item) => this.inDisplay(0, item.currency).currency),
         ),
       ),
     ];
@@ -320,8 +364,10 @@ export class Dashboard {
         (sum, order) =>
           sum +
           order.items
-            .filter((item) => item.currency === currency && item.status !== 'cancelled')
-            .reduce((value, item) => value + item.unit_price * item.quantity, 0),
+            .filter((item) => item.status !== 'cancelled')
+            .map((item) => this.inDisplay(item.unit_price * item.quantity, item.currency))
+            .filter((value) => value.currency === currency)
+            .reduce((total, value) => total + value.amount, 0),
         0,
       ),
     );
@@ -347,11 +393,15 @@ export class Dashboard {
     );
   }
   protected orderTotal(order: OrderRequest): string {
-    if (order.checkout_quote)
-      return this.money(order.checkout_quote.total, order.checkout_quote.currency);
+    if (order.checkout_quote) {
+      const quote = this.inDisplay(order.checkout_quote.total, order.checkout_quote.currency);
+      return this.money(quote.amount, quote.currency);
+    }
     const totals = new Map<string, number>();
-    for (const item of order.items)
-      totals.set(item.currency, (totals.get(item.currency) ?? 0) + item.unit_price * item.quantity);
+    for (const item of order.items) {
+      const value = this.inDisplay(item.unit_price * item.quantity, item.currency);
+      totals.set(value.currency, (totals.get(value.currency) ?? 0) + value.amount);
+    }
     return [...totals].map(([currency, amount]) => this.money(amount, currency)).join(' · ');
   }
   protected refresh(): void {
@@ -422,29 +472,6 @@ export class Dashboard {
               },
             ]
           : []),
-      ],
-    };
-  });
-  protected readonly categoryOptions = computed<Options>(() => {
-    this.language.language();
-    return {
-      chart: { type: 'bar', height: 320, backgroundColor: 'transparent' },
-      title: { text: undefined },
-      credits: { enabled: false },
-      xAxis: {
-        categories: (this.data()?.categories ?? []).map(
-          (c) => c.name[this.language.language()] || c.name.en,
-        ),
-      },
-      yAxis: { title: { text: undefined }, allowDecimals: false, min: 0 },
-      legend: { enabled: false },
-      series: [
-        {
-          type: 'bar',
-          name: this.translate.instant('ADMIN.ANALYTICS.PRODUCTS'),
-          color: '#811a3d',
-          data: (this.data()?.categories ?? []).map((c) => c.count),
-        },
       ],
     };
   });

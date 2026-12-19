@@ -210,6 +210,7 @@
     "FOOTER": {
       "TAGLINE": "Modesty, everywhere.",
       "SUPPORTING_LINE": "Beyond the ordinary.",
+      "VERSE": "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",
       "NEWSLETTER": "Newsletter",
       "EMAIL_ADDRESS": "Your email address",
       "SUBSCRIBE": "Subscribe",
@@ -221,7 +222,6 @@
       "SOCIAL_MEDIA": "Social media",
       "LEGAL": "Legal",
       "COPYRIGHT": "© {{year}} {{brand}}. All rights reserved.",
-      "TRACK_ORDER": "Track an Order",
       "MY_ACCOUNT": "My Account",
       "CONNECTION": "A Connection Beyond Fashion",
       "PRIVACY_POLICY": "Privacy Policy",
@@ -459,9 +459,7 @@
         "RECENT_ACTIVITY": "Recent activity",
         "ACTIVITY_SCOPE": "Latest inventory adjustments · all time",
         "STOCK_CHANGE": "Stock",
-        "NO_ACTIVITY": "No inventory adjustments yet.",
-        "CATALOG_DETAILS": "Catalog insights & source totals",
-        "SCOPE": "Order insights cover the latest 20 orders within the selected period, using UTC dates. Stock, catalog and enquiry totals are current totals. Payment revenue, net profit and conversion are unavailable until their data sources are connected."
+        "NO_ACTIVITY": "No inventory adjustments yet."
       },
       "ANALYTICS": {
         "INTRO": "A clear view of your catalog, content and customer enquiries.",
@@ -2030,6 +2028,7 @@
     "FOOTER": {
       "TAGLINE": "الاحتشام في كل مكان.",
       "SUPPORTING_LINE": "أبعد من المألوف.",
+      "VERSE": "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",
       "NEWSLETTER": "النشرة البريدية",
       "EMAIL_ADDRESS": "عنوان بريدكم الإلكتروني",
       "SUBSCRIBE": "اشتركوا",
@@ -2041,7 +2040,6 @@
       "SOCIAL_MEDIA": "وسائل التواصل الاجتماعي",
       "LEGAL": "السياسات القانونية",
       "COPYRIGHT": "© {{year}} {{brand}}. جميع الحقوق محفوظة.",
-      "TRACK_ORDER": "تتبّع الطلب",
       "MY_ACCOUNT": "حسابي",
       "CONNECTION": "رابط يتجاوز الموضة",
       "PRIVACY_POLICY": "سياسة الخصوصية",
@@ -2279,9 +2277,7 @@
         "RECENT_ACTIVITY": "النشاط الأخير",
         "ACTIVITY_SCOPE": "آخر تعديلات المخزون · جميع الفترات",
         "STOCK_CHANGE": "المخزون",
-        "NO_ACTIVITY": "لا توجد تعديلات مخزون بعد.",
-        "CATALOG_DETAILS": "إحصاءات الكتالوج وإجماليات المصادر",
-        "SCOPE": "تغطي إحصاءات الطلبات آخر ٢٠ طلباً ضمن الفترة المحددة بتوقيت UTC. أرقام المخزون والكتالوج والاستفسارات هي الإجماليات الحالية. لا تتوفر إيرادات الدفعات وصافي الربح ونسبة التحويل حتى ربط مصادرها."
+        "NO_ACTIVITY": "لا توجد تعديلات مخزون بعد."
       },
       "ANALYTICS": {
         "INTRO": "نظرة واضحة على الكتالوج والمحتوى واستفسارات العملاء.",

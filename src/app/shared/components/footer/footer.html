@@ -16,6 +16,13 @@
           <span class="block text-[#888688]">{{ supportingLine() | translate }}</span>
         </p>
 
+        <p lang="ar" dir="rtl"
+          class="mt-4 inline-flex items-center gap-3 text-[clamp(1rem,4.4vw,1.25rem)] leading-loose text-[#d9d6d9]">
+          <span class="h-px w-6 bg-white/30" aria-hidden="true"></span>
+          {{ 'FOOTER.VERSE' | translate }}
+          <span class="h-px w-6 bg-white/30" aria-hidden="true"></span>
+        </p>
+
         <div class="mx-auto mt-6 max-w-96 sm:mt-7 lg:mx-0" role="group"
           [attr.aria-label]="'FOOTER.NEWSLETTER' | translate">
           <p class="mb-2 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] uppercase">
@@ -40,42 +47,47 @@
       <div class="min-w-0 text-start lg:col-span-2">
         <ng-container *ngTemplateOutlet="linkList; context: { title: 'FOOTER.SHOP', links: shopLinks() }" />
       </div>
-      <div class="min-w-0 text-start lg:col-span-2">
-        <ng-container *ngTemplateOutlet="
-            linkList;
-            context: { title: 'FOOTER.CUSTOMER_CARE', links: careLinks() }
-          " />
-      </div>
 
-      <div
-        class="col-span-2 grid gap-x-6 gap-y-6 text-start sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1 lg:content-start">
-        <ng-container *ngTemplateOutlet="linkList; context: { title: 'FOOTER.ABOUT', links: aboutLinks() }" />
-        <div>
-          <h2 class="mb-2 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] uppercase">
-            {{ 'FOOTER.CONTACT' | translate }}
-          </h2>
-          <a class="inline-flex min-h-11 max-w-full items-center gap-2 text-[0.8125rem] wrap-anywhere" [href]="website().url">
-            <i class="pi pi-globe shrink-0" aria-hidden="true"></i><bdi dir="ltr">{{ website().label }}</bdi>
-          </a>
-          @if (socialLinks().length) {
-          <ul class="mt-4 flex flex-wrap justify-start gap-2" [attr.aria-label]="'FOOTER.SOCIAL_MEDIA' | translate">
-            @for (social of socialLinks(); track social.icon) {
-            <li>
-              @if (social.url) {
-              <a class="grid size-11 place-items-center border border-white/20 hover:border-white/50"
-                [href]="social.url" [attr.aria-label]="social.label | translate">
-                <i [class]="'pi pi-' + social.icon" aria-hidden="true"></i>
-              </a>
-              } @else {
-              <span class="grid size-11 place-items-center border border-white/20" role="link" aria-disabled="true"
-                [attr.aria-label]="social.label | translate">
-                <i [class]="'pi pi-' + social.icon" aria-hidden="true"></i>
-              </span>
+      <!-- Mobile: Customer Care, About and Contact stack in the second column;
+           desktop: Customer Care gets its own column and About and Contact share the last one. -->
+      <div class="flex min-w-0 flex-col gap-8 text-start lg:contents">
+        <div class="min-w-0 lg:col-span-2">
+          <ng-container *ngTemplateOutlet="
+              linkList;
+              context: { title: 'FOOTER.CUSTOMER_CARE', links: careLinks() }
+            " />
+        </div>
+        <div class="flex min-w-0 flex-col gap-8 lg:col-span-3 lg:gap-6">
+          <div class="min-w-0">
+            <ng-container *ngTemplateOutlet="linkList; context: { title: 'FOOTER.ABOUT', links: aboutLinks() }" />
+          </div>
+          <div class="min-w-0">
+            <h2 class="mb-2 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] uppercase">
+              {{ 'FOOTER.CONTACT' | translate }}
+            </h2>
+            <a class="inline-flex min-h-11 max-w-full items-center gap-2 text-[0.8125rem] wrap-anywhere" [href]="'mailto:' + email()">
+              <i class="pi pi-envelope shrink-0" aria-hidden="true"></i><bdi dir="ltr">{{ email() }}</bdi>
+            </a>
+            @if (socialLinks().length) {
+            <ul class="mt-4 flex flex-wrap justify-start gap-2" [attr.aria-label]="'FOOTER.SOCIAL_MEDIA' | translate">
+              @for (social of socialLinks(); track social.icon) {
+              <li>
+                @if (social.url) {
+                <a class="grid size-11 place-items-center border border-white/20 hover:border-white/50"
+                  [href]="social.url" [attr.aria-label]="social.label | translate">
+                  <i [class]="'pi pi-' + social.icon" aria-hidden="true"></i>
+                </a>
+                } @else {
+                <span class="grid size-11 place-items-center border border-white/20" role="link" aria-disabled="true"
+                  [attr.aria-label]="social.label | translate">
+                  <i [class]="'pi pi-' + social.icon" aria-hidden="true"></i>
+                </span>
+                }
+              </li>
               }
-            </li>
+            </ul>
             }
-          </ul>
-          }
+          </div>
         </div>
       </div>
     </div>
@@ -86,28 +98,13 @@
         {{ 'FOOTER.COPYRIGHT' | translate: { year: year(), brand: (brand().nameKey | translate) } }}
       </p>
       <div class="flex flex-col-reverse items-center gap-4 lg:flex-row lg:gap-8">
-        <nav [attr.aria-label]="'FOOTER.LEGAL' | translate">
-          <ul class="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:gap-x-4 lg:justify-end">
+        <nav class="max-w-full" [attr.aria-label]="'FOOTER.LEGAL' | translate">
+          <ul class="flex max-w-full flex-nowrap justify-center gap-x-3 overflow-x-auto text-[0.625rem] whitespace-nowrap min-[400px]:text-[0.6875rem] sm:gap-x-4 sm:text-xs lg:justify-end">
             @for (link of legalLinks(); track link.label) {
             <li><ng-container *ngTemplateOutlet="footerLink; context: { $implicit: link }" /></li>
             }
           </ul>
         </nav>
-        <!-- Display currency: prices are charged in the store currency whatever is chosen here. -->
-        @if (currency.options().length > 1) {
-        <div class="flex items-center gap-3" role="group" [attr.aria-label]="'CURRENCY.LABEL' | translate">
-          <span class="font-semibold tracking-[0.14em] uppercase">{{ 'CURRENCY.LABEL' | translate }}</span>
-          <div class="flex border border-white/25">
-            @for (code of currency.options(); track code) {
-            <button type="button" [attr.aria-pressed]="currency.selected() === code" (click)="currency.select(code)"
-              class="min-h-11 min-w-16 px-3 font-semibold tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              [class]="currency.selected() === code ? 'bg-white text-[#101010]' : 'text-white hover:bg-white/10'">
-              <bdi dir="ltr">{{ currency.symbol(code) }} {{ code }}</bdi>
-            </button>
-            }
-          </div>
-        </div>
-        }
       </div>
     </div>
   </div>
@@ -115,7 +112,7 @@
 
 <ng-template #linkList let-title="title" let-links="links">
   <nav [attr.aria-label]="title | translate">
-    <h2 class="mb-3 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] uppercase sm:mb-4">
+    <h2 class="mb-3 text-xs font-semibold tracking-[0.14em] text-[#a6a4a6] whitespace-nowrap uppercase sm:mb-4">
       {{ title | translate }}
     </h2>
     <ul class="text-[0.8125rem]">

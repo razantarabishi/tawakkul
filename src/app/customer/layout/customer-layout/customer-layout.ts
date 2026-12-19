@@ -168,7 +168,7 @@ export class CustomerLayout {
     },
   ]);
 
-  protected readonly website = { label: 'tawakkulmodest.com', url: 'https://tawakkulmodest.com/' };
+  protected readonly email = 'info@tawakkulmodest.com';
   protected readonly shopLinks = computed<readonly FooterLink[]>(() => [
     NEW_ARRIVALS,
     ...this.womenLinks(),
@@ -183,7 +183,6 @@ export class CustomerLayout {
   ];
   protected readonly careLinks = computed<readonly FooterLink[]>(() => [
     ...this.mobileSupportLinks,
-    { label: 'FOOTER.TRACK_ORDER' },
     { label: 'FOOTER.MY_ACCOUNT', route: this.auth.user() ? '/account/details' : '/login' },
   ]);
   protected readonly aboutLinks: readonly FooterLink[] = [

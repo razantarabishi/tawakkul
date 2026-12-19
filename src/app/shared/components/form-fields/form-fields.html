@@ -84,11 +84,12 @@
               dropdown: { class: field.truncateSelection ? 'w-8! shrink-0!' : '' },
               label: {
                 class:
-                  field.truncateSelection
+                  (field.truncateSelection
                     ? 'px-2! py-2.5! whitespace-nowrap! overflow-hidden!'
                     : fieldSize(field) === 'sm'
                     ? 'px-3! py-2.5! whitespace-normal! wrap-anywhere'
-                    : 'px-3! py-3! whitespace-normal! wrap-anywhere',
+                    : 'px-3! py-3! whitespace-normal! wrap-anywhere') +
+                  (fieldSize(field) === 'sm' ? ' text-sm!' : ''),
                 'aria-required': required(field),
                 'aria-invalid': invalid(field),
                 'aria-describedby': describedBy(field),

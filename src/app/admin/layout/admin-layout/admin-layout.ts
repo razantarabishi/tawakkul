@@ -17,7 +17,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { Drawer } from 'primeng/drawer';
-import { AutoFocus } from 'primeng/autofocus';
 import { LanguageService } from '../../../shared/services/language.service';
 import { AdminSidebar } from '../admin-sidebar/admin-sidebar';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -28,7 +27,7 @@ import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
 import { adminBreadcrumbs } from './admin-breadcrumbs';
 import { OrderNotificationBell } from '../order-notification-bell/order-notification-bell';
-import { CurrencySwitcher } from '../../../shared/components/currency-switcher/currency-switcher';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 import { AdminOrderNotifications } from '../../shared/services/admin-order-notifications';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 
@@ -38,11 +37,9 @@ import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-di
   imports: [
     RouterOutlet,
     OrderNotificationBell,
-    CurrencySwitcher,
     RouterLink,
     TranslatePipe,
     Drawer,
-    AutoFocus,
     AdminSidebar,
     CdkMenuModule,
     Dir,
@@ -56,6 +53,7 @@ import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-di
 })
 export class AdminLayout {
   protected readonly auth = inject(AuthService);
+  protected readonly currency = inject(DisplayCurrency);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   protected readonly menuOpen = signal(false);

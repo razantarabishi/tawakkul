@@ -118,6 +118,18 @@ export class DisplayCurrency {
     return this.loaded().find((rate) => rate.base === from && rate.currency === to)?.rate ?? null;
   }
 
+  /**
+   * Converts an amount between two currencies through the store currency,
+   * or null when either rate is missing.
+   */
+  convert(amount: number, from: string, to: string): number | null {
+    if (from === to) return amount;
+    const base = this.base();
+    const fromRate = base ? this.rate(base, from) : null;
+    const toRate = base ? this.rate(base, to) : null;
+    return fromRate && toRate ? (amount / fromRate) * toRate : null;
+  }
+
   /** Formats an amount saved in `currency`, converted to the selected currency when a rate exists. */
   format(amount: number, currency: string): string {
     const selected = this.selected();
