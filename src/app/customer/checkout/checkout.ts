@@ -23,6 +23,7 @@ import { NotificationService } from '../../shared/services/notification.service'
 import { CountriesService } from '../../shared/services/countries.service';
 import { LanguageService } from '../../shared/services/language.service';
 import { CartState } from '../cart/cart-state';
+import { DisplayCurrency } from '../../shared/services/display-currency.service';
 import { OrderSummary } from '../cart/order-summary/order-summary';
 import { CheckoutQuote, CheckoutState } from './checkout-state';
 import { BagItems } from '../cart/bag-items/bag-items';
@@ -45,6 +46,7 @@ const required = [Validators.required, Validators.pattern(/.*\S.*/)];
 })
 export class Checkout {
   protected readonly bag = inject(CartState);
+  protected readonly currency = inject(DisplayCurrency);
   protected readonly checkout = inject(CheckoutState);
   protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;

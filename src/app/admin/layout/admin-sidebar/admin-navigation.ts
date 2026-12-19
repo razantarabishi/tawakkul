@@ -48,7 +48,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
       { key: 'ABOUT', icon: 'pi-info-circle', route: '/admin/customer-care/about' },
     ],
   },
-  { key: 'MESSAGES', icon: 'pi-envelope', route: '/admin/messages' },
+  { key: 'MESSAGES', icon: 'pi-bell', route: '/admin/messages' },
   // { key: 'MEDIA', icon: 'pi-image', route: null },
   // { key: 'SETTINGS', icon: 'pi-cog', route: null },
 ];

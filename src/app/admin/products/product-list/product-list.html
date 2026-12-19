@@ -43,7 +43,6 @@
                 'PRODUCT',
                 'CATEGORY',
                 'PRICE',
-                'PRICE_EUR',
                 'VARIANTS',
                 'AVAILABILITY',
                 'STATUS',
@@ -83,7 +82,6 @@
             </td>
             <td>{{ product.categoryLabel }}</td>
             <td class="tabular-nums">{{ money(product.price, product.currency) }}</td>
-            <td class="tabular-nums">{{ euro(product.price, product.currency) }}</td>
             <td class="tabular-nums">{{ language.formatInteger(product.variantCount) }}</td>
             <td class="tabular-nums">{{ language.formatInteger(product.availableCount) }}</td>
             <td>
@@ -108,7 +106,7 @@
         >
         <ng-template #emptymessage
           ><tr>
-            <td colspan="9" class="px-4 py-14 text-center text-sm text-[#777583]">
+            <td colspan="8" class="px-4 py-14 text-center text-sm text-[#777583]">
               {{
                 (query().search || query().status !== 'all'
                   ? 'ADMIN.PRODUCT_EDITOR.NO_MATCH'

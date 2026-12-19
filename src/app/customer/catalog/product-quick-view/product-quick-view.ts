@@ -64,4 +64,9 @@ export class ProductQuickView {
       this.imageIndex.set(0);
     });
   }
+  /** Colours map to images by position (as on the product page): show the chosen colour's photo. */
+  protected showColorImage(index: number): void {
+    const images = this.detail.hasValue() ? (this.detail.value()?.images ?? []) : [];
+    this.imageIndex.set(index >= 0 && index < images.length ? index : 0);
+  }
 }

@@ -14,14 +14,13 @@
             >— {{ colorLabel() }}</span
           >
         </legend>
-        <!-- Each swatch opens the colour preview; the colour is applied when confirmed there. -->
+        <!-- Choosing a colour switches the gallery to that colour's photo. -->
         <div class="flex flex-wrap gap-3">
           @for (option of colors(); track option.value) {
             <button
               type="button"
-              aria-haspopup="dialog"
-              [attr.aria-current]="color() === option.value ? 'true' : null"
-              (click)="openPreview(option.value)"
+              [attr.aria-pressed]="color() === option.value"
+              (click)="color() !== option.value && selectColor(option.value)"
               class="relative grid min-h-11 min-w-11 cursor-pointer place-items-center border p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
               [class]="color() === option.value ? 'border-[#0e0e0f]' : 'border-transparent'"
             >
@@ -44,93 +43,6 @@
           }
         </div>
       </fieldset>
-      <p-dialog
-        [visible]="preview() !== null"
-        (visibleChange)="!$event && preview.set(null)"
-        (onHide)="restorePreviewFocus()"
-        [header]="'CATALOG.CHOOSE_COLOUR' | translate"
-        [modal]="true"
-        [dismissableMask]="true"
-        [blockScroll]="true"
-        [draggable]="false"
-        [resizable]="false"
-        appendTo="body"
-        [closeAriaLabel]="'CATALOG.CLOSE' | translate"
-        styleClass="!m-3 !w-4xl !max-w-[calc(100vw-1.5rem)] !rounded-none"
-      >
-        <div class="grid gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-8">
-          <div class="flex items-center justify-center bg-[#f7f6f5]">
-            @if (previewImage()?.url; as url) {
-              <img
-                decoding="async"
-                [src]="url"
-                [alt]="detail().product.name + ' — ' + previewLabel()"
-                class="max-h-[50dvh] w-auto max-w-full object-contain md:max-h-[70dvh]"
-              />
-            } @else {
-              <span class="flex aspect-[3/4] w-full items-center justify-center p-4 text-sm">{{
-                'CHECKOUT.IMAGE_UNAVAILABLE' | translate
-              }}</span>
-            }
-          </div>
-          <div
-            class="flex min-w-0 flex-col text-[#0e0e0f] [font-family:Roboto,ui-sans-serif,system-ui,sans-serif]"
-          >
-            <p class="text-lg font-semibold uppercase wrap-anywhere">{{ detail().product.name }}</p>
-            <fieldset class="mt-5">
-              <legend
-                class="mb-3 text-[11px] font-semibold tracking-[0.18em] uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
-              >
-                {{ 'WOMEN.COLOUR' | translate }}
-                <span class="text-xs font-normal tracking-normal normal-case text-[#636369]"
-                  >— {{ previewLabel() }}</span
-                >
-              </legend>
-              <div class="flex flex-wrap gap-3">
-                @for (option of colors(); track option.value) {
-                  <label
-                    class="relative grid min-h-11 min-w-11 cursor-pointer place-items-center border border-transparent p-1 has-checked:border-[#0e0e0f] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#801e3e]"
-                    ><input
-                      type="radio"
-                      [name]="idPrefix() + '-color-preview'"
-                      class="sr-only"
-                      [value]="option.value"
-                      [checked]="preview() === option.value"
-                      (change)="preview.set(option.value)"
-                    /><span class="sr-only">{{ option.label }}</span>
-                    @if (option.swatch) {
-                      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                        <rect
-                          x="0.5"
-                          y="0.5"
-                          width="31"
-                          height="31"
-                          [attr.fill]="option.swatch"
-                          stroke="#00000033"
-                        />
-                      </svg>
-                    } @else {
-                      <span class="text-xs">{{ option.label }}</span>
-                    }
-                  </label>
-                }
-              </div>
-            </fieldset>
-            @if (previewSoldOut()) {
-              <p class="mt-4 text-sm text-[#636369]" role="status">
-                {{ 'CATALOG.COLOUR_SOLD_OUT' | translate }}
-              </p>
-            }
-            <button
-              type="button"
-              (click)="confirmPreview()"
-              class="mt-6 min-h-12 w-full bg-[#0e0e0f] px-6 text-xs font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-[#2b2b2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] md:mt-auto"
-            >
-              {{ 'CATALOG.SELECT_COLOUR' | translate }}
-            </button>
-          </div>
-        </div>
-      </p-dialog>
     }
     @if (detail().variants.length) {
       <fieldset>

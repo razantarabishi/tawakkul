@@ -23,6 +23,7 @@ import { ImagePlaceholder } from '../../../shared/components/image-placeholder/i
 import { ImageCard } from '../../shared/components/image-card/image-card';
 import { Pagination, PaginationChange } from '../../../shared/components/pagination/pagination';
 import { LanguageService } from '../../../shared/services/language.service';
+import { DisplayCurrency } from '../../../shared/services/display-currency.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { AdminMedia, AdminMediaError } from '../../shared/services/admin-media';
 import { ProductsService } from '../../products/products.service';
@@ -50,6 +51,7 @@ import { AdminConfirm } from '../../shared/services/admin-confirm';
 })
 export class CollectionEditor {
   protected readonly language = inject(LanguageService);
+  private readonly currency = inject(DisplayCurrency);
   private readonly dialogs = inject(AdminConfirm);
   private readonly service = inject(CatalogManagementService);
   private readonly productService = inject(ProductsService);
@@ -516,12 +518,7 @@ export class CollectionEditor {
     this.productQuery.update((q) => ({ ...q, page: event.page, size: event.pageSize }));
   }
   protected money(p: CollectionProduct): string {
-    return p.price === null
-      ? '—'
-      : new Intl.NumberFormat(this.language.language(), {
-          style: 'currency',
-          currency: p.currency,
-        }).format(p.price);
+    return p.price === null ? '—' : this.currency.format(p.price, p.currency);
   }
   protected loadError(): string {
     const error = this.state.error();

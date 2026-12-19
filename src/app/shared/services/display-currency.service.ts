@@ -29,15 +29,28 @@ export class DisplayCurrency {
   private readonly document = inject(DOCUMENT);
   private readonly loaded = signal<readonly CurrencyRate[]>([]);
   private readonly chosen = signal<string | null>(this.restore());
+  /** Store currency of the Shop catalog, known even before any rate is saved. */
+  private readonly storeCurrency = signal<string | null>(null);
   private loading: Promise<void> | null = null;
 
   readonly rates = this.loaded.asReadonly();
-  /** Store currency, known once rates are loaded; null when no extra currency exists. */
-  readonly base = computed(() => this.loaded()[0]?.base ?? null);
+  /** Store currency the prices are saved and charged in; null until loaded. */
+  readonly base = computed(() => this.storeCurrency() ?? this.loaded()[0]?.base ?? null);
   /** Currencies offered to shoppers: the store currency first, then each rated currency. */
   readonly options = computed(() => {
     const base = this.base();
     return base ? [base, ...this.loaded().map((rate) => rate.currency)] : [];
+  });
+  /**
+   * Currencies shown in the switch: the store currency, then the display currency
+   * and any other rated one. Only those in `options` can be selected.
+   */
+  readonly offered = computed(() => {
+    const base = this.base();
+    if (!base) return [];
+    const extra = new Set([...this.loaded().map((rate) => rate.currency), DISPLAY_CURRENCY]);
+    extra.delete(base);
+    return [base, ...extra];
   });
   /** Selected display currency; the store currency by default. */
   readonly selected = computed(() => {
@@ -58,10 +71,12 @@ export class DisplayCurrency {
   load(force = false): Promise<void> {
     if (this.loading && !force) return this.loading;
     this.loading = (async () => {
-      const { data, error } = await this.client
-        .from('currency_rates')
-        .select('base_currency,currency,rate')
-        .order('currency');
+      const [{ data, error }, shop] = await Promise.all([
+        this.client.from('currency_rates').select('base_currency,currency,rate').order('currency'),
+        this.client.from('catalog_pages').select('currency').eq('slug', 'shop').maybeSingle(),
+      ]);
+      const store: unknown = shop.data?.currency;
+      if (typeof store === 'string' && CODE.test(store)) this.storeCurrency.set(store);
       if (error || !Array.isArray(data)) return;
       const rows: readonly unknown[] = data;
       const rates: CurrencyRate[] = [];
@@ -81,7 +96,7 @@ export class DisplayCurrency {
           rates.push({ base, currency, rate });
       }
       // Only one store currency exists; ignore rows left from an older one.
-      const base = rates[0]?.base;
+      const base = this.storeCurrency() ?? rates[0]?.base;
       this.loaded.set(rates.filter((rate) => rate.base === base));
     })();
     return this.loading;

@@ -1,0 +1,24 @@
+@if (currency.offered().length > 1) {
+  <div
+    class="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#e9e6e7] bg-[#faf8f9] p-0.5"
+    dir="ltr"
+    role="group"
+    [attr.aria-label]="'CURRENCY.LABEL' | translate"
+  >
+    @for (code of currency.offered(); track code) {
+      <button
+        type="button"
+        class="grid min-h-10 min-w-10 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[#5c5759] place-items-center rounded-full px-2 text-xs font-semibold text-[#5c5759] transition-colors hover:bg-[#f0e6ea] hover:text-[#801e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] aria-pressed:bg-[#801e3e] aria-pressed:text-white aria-pressed:hover:bg-[#801e3e] aria-pressed:hover:text-white"
+        [attr.aria-label]="code"
+        [title]="
+          currency.options().includes(code) ? code : ('CURRENCY.UNAVAILABLE' | translate: { code })
+        "
+        [disabled]="!currency.options().includes(code)"
+        [attr.aria-pressed]="currency.selected() === code"
+        (click)="currency.select(code)"
+      >
+        {{ currency.symbol(code) }}
+      </button>
+    }
+  </div>
+}

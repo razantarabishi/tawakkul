@@ -28,6 +28,7 @@ import { FormFields } from '../../../shared/components/form-fields/form-fields';
 import { FormField } from '../../../shared/components/form-fields/form-field';
 import { adminBreadcrumbs } from './admin-breadcrumbs';
 import { OrderNotificationBell } from '../order-notification-bell/order-notification-bell';
+import { CurrencySwitcher } from '../../../shared/components/currency-switcher/currency-switcher';
 import { AdminOrderNotifications } from '../../shared/services/admin-order-notifications';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 
@@ -37,6 +38,7 @@ import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-di
   imports: [
     RouterOutlet,
     OrderNotificationBell,
+    CurrencySwitcher,
     RouterLink,
     TranslatePipe,
     Drawer,

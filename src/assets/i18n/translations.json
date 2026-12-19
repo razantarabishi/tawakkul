@@ -774,7 +774,7 @@
         "PRIVACY": "Privacy Policy",
         "TERMS": "Terms & Conditions",
         "ABOUT": "About",
-        "MESSAGES": "Messages",
+        "MESSAGES": "Notifications",
         "MEDIA": "Media",
         "SETTINGS": "Settings",
         "DASHBOARD": "Dashboard",
@@ -907,7 +907,6 @@
         "PRICE_MIXED": "Sizes in this colour have different prices. They are kept unless you change this price.",
         "STOCK_CONFLICT": "Stock for this product changed (an order or inventory adjustment). Reopen the product to load the latest quantities before saving.",
         "STOCK_RESERVED": "A quantity is below its reserved units. Increase it or release the reservation in Inventory.",
-        "PRICE_EUR": "Price (€)",
         "EUR_PRICE": "Price in euro",
         "EUR_PRICE_NONE": "Save a euro rate to show euro prices.",
         "EUR_RATE": "Euro exchange rate",
@@ -1425,9 +1424,6 @@
       "AVAILABLE": "Available to order",
       "COLLECTION_EMPTY": "No pieces are available in this collection yet",
       "PIECE": "{{count}} piece",
-      "CHOOSE_COLOUR": "Choose colour",
-      "SELECT_COLOUR": "Select this colour",
-      "COLOUR_SOLD_OUT": "This colour is currently sold out in every size.",
       "SHOW_MORE_OPTIONS": "More (+{{count}})",
       "SHOW_FEWER_OPTIONS": "Show less"
     },
@@ -1820,8 +1816,7 @@
     },
     "CURRENCY": {
       "LABEL": "Currency",
-      "CHARGED_IN": "Charged at checkout as {{amount}}.",
-      "SUMMARY_NOTE": "Bag prices are shown in your chosen currency for reference. Your order is charged in {{currency}}."
+      "UNAVAILABLE": "{{code}} prices are not available yet."
     }
   },
   "ar": {
@@ -2599,7 +2594,7 @@
         "PRIVACY": "سياسة الخصوصية",
         "TERMS": "الشروط والأحكام",
         "ABOUT": "عن المتجر",
-        "MESSAGES": "الرسائل",
+        "MESSAGES": "الإشعارات",
         "MEDIA": "الوسائط",
         "SETTINGS": "الإعدادات",
         "DASHBOARD": "لوحة التحكم",
@@ -2732,7 +2727,6 @@
         "PRICE_MIXED": "لمقاسات هذا اللون أسعار مختلفة، وتبقى كما هي ما لم تغيّر هذا السعر.",
         "STOCK_CONFLICT": "تغيّر مخزون هذا المنتج (بطلب أو تعديل مخزون). أعد فتح المنتج لتحميل أحدث الكميات قبل الحفظ.",
         "STOCK_RESERVED": "إحدى الكميات أقل من الوحدات المحجوزة. ارفعها أو ألغِ الحجز من صفحة المخزون.",
-        "PRICE_EUR": "السعر (€)",
         "EUR_PRICE": "السعر باليورو",
         "EUR_PRICE_NONE": "احفظ سعر صرف اليورو لعرض الأسعار باليورو.",
         "EUR_RATE": "سعر صرف اليورو",
@@ -3250,9 +3244,6 @@
       "AVAILABLE": "متاح للطلب",
       "COLLECTION_EMPTY": "لا توجد قطع متاحة في هذه المجموعة حاليًا",
       "PIECE": "{{count}} قطعة",
-      "CHOOSE_COLOUR": "اختاري اللون",
-      "SELECT_COLOUR": "اختيار هذا اللون",
-      "COLOUR_SOLD_OUT": "هذا اللون غير متوفر حالياً بجميع المقاسات.",
       "SHOW_MORE_OPTIONS": "المزيد (+{{count}})",
       "SHOW_FEWER_OPTIONS": "عرض أقل"
     },
@@ -3645,8 +3636,7 @@
     },
     "CURRENCY": {
       "LABEL": "العملة",
-      "CHARGED_IN": "يُحتسب عند الدفع بقيمة {{amount}}.",
-      "SUMMARY_NOTE": "تُعرض أسعار الحقيبة بالعملة التي اخترتِها للاطلاع فقط. يُحتسب طلبك بعملة {{currency}}."
+      "UNAVAILABLE": "الأسعار بعملة {{code}} غير متاحة بعد."
     }
   }
 }

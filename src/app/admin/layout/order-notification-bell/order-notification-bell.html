@@ -1,4 +1,5 @@
 <button
+  #bell
   type="button"
   class="relative grid size-11 place-items-center rounded-md hover:bg-[#f8f0f4] focus-visible:outline-2 focus-visible:outline-[#811a3d]"
   [attr.aria-label]="'ADMIN.NOTIFICATIONS.BELL' | translate: { count: notifications.unread() ?? 0 }"
@@ -17,12 +18,13 @@
 <p-popover
   #panel
   [appendTo]="'body'"
-  styleClass="!rounded-xl !border-[#e4e3e7] !bg-white !text-[#141416]"
+  (onShow)="alignArrow(panel, bell)"
+  styleClass="!rounded-xl !border-[#e4e3e7] !bg-white !text-[#141416] max-sm:!inset-x-3"
   [pt]="{ content: { class: '!p-0' } }"
 >
   <section
     [dir]="language.direction()"
-    class="w-88 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl"
+    class="w-full overflow-hidden rounded-xl sm:w-88"
     aria-labelledby="order-notification-title"
   >
     <h2

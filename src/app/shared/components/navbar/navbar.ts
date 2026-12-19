@@ -18,6 +18,7 @@ import { AutoFocus } from 'primeng/autofocus';
 import { Drawer } from 'primeng/drawer';
 import { AppLanguage, LanguageService } from '../../services/language.service';
 import { NavigationPromo, NavigationPromoContent } from '../navigation-promo/navigation-promo';
+import { CurrencySwitcher } from '../currency-switcher/currency-switcher';
 
 export interface NavbarLink {
   label: string;
@@ -49,6 +50,7 @@ export interface NavbarAction extends NavbarLink {
     RouterLinkActive,
     TranslatePipe,
     NavigationPromo,
+    CurrencySwitcher,
   ],
   templateUrl: './navbar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

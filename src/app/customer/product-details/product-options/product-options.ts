@@ -26,10 +26,9 @@ import {
   ProductImage,
   ProductVariant,
 } from '../../catalog/catalog-content';
-import { DialogModule } from 'primeng/dialog';
 @Component({
   selector: 'app-product-options',
-  imports: [RouterLink, TranslatePipe, CustomSize, DialogModule],
+  imports: [RouterLink, TranslatePipe, CustomSize],
   templateUrl: './product-options.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -59,41 +58,6 @@ export class ProductOptions {
     const gallery = this.gallery();
     const index = this.colors().findIndex((option) => option.value === value);
     return gallery[index] ?? gallery[0] ?? null;
-  }
-  /** Colour previewed in the colour modal; null while the modal is closed. */
-  protected readonly preview = signal<string | null>(null);
-  protected readonly previewLabel = computed(
-    () => this.colors().find((option) => option.value === this.preview())?.label ?? '',
-  );
-  protected readonly previewImage = computed(() => {
-    const value = this.preview();
-    return value === null ? null : this.imageFor(value);
-  });
-  /** True when no size of the previewed colour can be bought right now. */
-  protected readonly previewSoldOut = computed(() => {
-    const value = this.preview();
-    return (
-      value !== null &&
-      !this.detail().variants.some(
-        (variant) => (variant.color?.value ?? null) === value && this.inStock(variant),
-      )
-    );
-  });
-  private previewTrigger: HTMLElement | null = null;
-  protected openPreview(value: string): void {
-    const active = this.document.activeElement;
-    this.previewTrigger = active instanceof HTMLElement ? active : null;
-    this.preview.set(value);
-  }
-  /** Applies the previewed colour to the page (gallery, sizes and stock follow it). */
-  protected confirmPreview(): void {
-    const value = this.preview();
-    this.preview.set(null);
-    if (value !== null && value !== this.color()) this.selectColor(value);
-  }
-  protected restorePreviewFocus(): void {
-    this.previewTrigger?.focus({ preventScroll: true });
-    this.previewTrigger = null;
   }
   private readonly bag = inject(CartState);
   private readonly currency = inject(DisplayCurrency);
