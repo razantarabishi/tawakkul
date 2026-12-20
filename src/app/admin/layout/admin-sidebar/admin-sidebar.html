@@ -129,10 +129,16 @@
       [class]="collapsed() ? 'justify-center' : ''"
       ><i class="pi w-4 shrink-0 text-center text-sm" [class]="item.icon" aria-hidden="true"></i
       ><span [class.sr-only]="collapsed()">{{ 'ADMIN.SIDEBAR.' + item.key | translate }}</span>
-      @if (item.counter; as key) {
+      @if (item.counter && showCount(item.counter)) {
+        @let key = item.counter;
         <span
-          class="min-w-5 rounded-md bg-[#f4f3f5] px-1.5 text-center leading-4 text-[#777583]"
-          [class]="collapsed() ? 'absolute end-0 top-0 text-[9px]' : 'ms-auto text-[10px]'"
+          class="min-w-5 rounded-md px-1.5 text-center leading-4"
+          [class]="
+            (collapsed() ? 'absolute end-0 top-0 text-[9px] ' : 'ms-auto text-[10px] ') +
+            (key === 'unreadNotifications'
+              ? 'bg-[#811a3d] font-semibold text-white'
+              : 'bg-[#f4f3f5] text-[#777583]')
+          "
           [attr.aria-label]="
             'ADMIN.SIDEBAR.COUNT'
               | translate

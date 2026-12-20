@@ -187,7 +187,6 @@ export class CustomerLayout {
   ]);
   protected readonly aboutLinks: readonly FooterLink[] = [
     OUR_STORY,
-    { label: 'FOOTER.CONNECTION', route: '/kids' },
   ];
   protected readonly legalLinks: readonly FooterLink[] = [
     SUPPORT_PAGES.privacy,
@@ -196,8 +195,12 @@ export class CustomerLayout {
     SUPPORT_PAGES.about,
   ];
   protected readonly socialLinks: readonly FooterSocialLink[] = [
-    { label: 'FOOTER.INSTAGRAM', icon: 'instagram' },
-    { label: 'FOOTER.TELEGRAM', icon: 'telegram' },
-    { label: 'FOOTER.YOUTUBE', icon: 'youtube' },
+    { label: 'FOOTER.INSTAGRAM', icon: 'instagram', url: 'https://www.instagram.com/tawakkul_modest' },
+    {
+      label: 'FOOTER.WHATSAPP',
+      icon: 'whatsapp',
+      url: 'https://wa.me/96171259623',
+      messageKey: 'FOOTER.WHATSAPP_MESSAGE',
+    },
   ];
 }

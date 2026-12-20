@@ -15,17 +15,20 @@
         @for (link of links(); track link.label; let index = $index) {
         <li>
           @if ('sections' in link) {
-          <div>
+          <div (pointerenter)="hoverGroup(link.label, groupButton, $event)"
+            (pointerleave)="leaveGroup(link.label, $event)">
             <button #groupButton type="button"
               class="flex min-h-[4.75rem] items-center gap-1.5 uppercase aria-expanded:text-[#801e3e] aria-expanded:[&_svg]:rotate-180 [&_svg]:w-3.5"
               [attr.aria-expanded]="openGroup() === link.label"
-              [attr.aria-controls]="navigationId() + '-group-' + index" (click)="toggleGroup(link.label, groupButton)">
+              [attr.aria-controls]="navigationId() + '-group-' + index" (click)="clickGroup(link.label, groupButton)">
               {{ link.label | translate }}
               <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }" />
             </button>
             <div
-              class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-y-contain border-b border-[#e9e6e7] bg-white text-sm font-normal tracking-normal whitespace-normal normal-case shadow-[0_12px_20px_rgb(14_14_15_/_7%)]"
-              [id]="navigationId() + '-group-' + index" [hidden]="openGroup() !== link.label">
+              class="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-y-contain border-b border-[#e9e6e7] bg-white text-sm font-normal tracking-normal whitespace-normal normal-case shadow-[0_12px_20px_rgb(14_14_15_/_7%)] transition-[opacity,translate,visibility] duration-300 ease-out motion-reduce:transition-none"
+              [class]="openGroup() === link.label ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-2 opacity-0'"
+              [attr.aria-hidden]="openGroup() !== link.label"
+              [id]="navigationId() + '-group-' + index">
               <div class="mx-auto grid w-full max-w-[88rem] grid-cols-12 gap-8 px-[clamp(1.5rem,3.4vw,3rem)] py-12">
                 @for (section of link.sections; track section.label; let first = $first) {
                 <div [class]="first ? 'col-span-4' : 'col-span-3 border-s border-[#e9e6e7] ps-8'">

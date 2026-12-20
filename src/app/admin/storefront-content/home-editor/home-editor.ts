@@ -301,12 +301,11 @@ export class HomeEditor {
   }
   protected sectionFields(section: SectionGroup): readonly CopyKey[] {
     const key = section.controls.key.value;
-    const fields: CopyKey[] = ['eyebrow', 'title'];
+    const fields: CopyKey[] = ['title'];
     if (key !== 'collections') fields.push('body');
-    if (['hero', 'anatomy', 'newsletter'].includes(key)) fields.push('note');
+    if (['anatomy', 'newsletter'].includes(key)) fields.push('note');
     if (['hero', 'intro', 'collections', 'anatomy', 'sport', 'kids'].includes(key))
       fields.push('primaryLabel');
-    if (key === 'hero') fields.push('secondaryLabel');
     return fields;
   }
   protected hasPrimary(section: SectionGroup): boolean {

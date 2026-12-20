@@ -3,11 +3,12 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../shared/services/language.service';
+import { Pagination, PaginationChange } from '../../shared/components/pagination/pagination';
 import { AdminOrderNotifications } from '../shared/services/admin-order-notifications';
 
 @Component({
   selector: 'app-messages',
-  imports: [DatePipe, RouterLink, TranslatePipe],
+  imports: [DatePipe, RouterLink, TranslatePipe, Pagination],
   templateUrl: './messages.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -20,7 +21,8 @@ export class Messages {
     inject(DestroyRef).onDestroy(() => this.notifications.page.set(undefined));
   }
 
-  protected changePage(delta: number): void {
-    this.notifications.page.update((page) => Math.max(1, (page ?? 1) + delta));
+  protected pageChanged({ page, pageSize }: PaginationChange): void {
+    this.notifications.pageSize.set(pageSize);
+    this.notifications.page.set(page);
   }
 }

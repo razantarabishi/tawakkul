@@ -1,0 +1,53 @@
+<form novalidate [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="state() === 'sending'">
+  <div
+    class="flex items-center gap-3 border-b py-2 transition-colors focus-within:border-[#801e3e]"
+    [class]="dark() ? 'border-white/45' : 'border-[#0e0e0f]'"
+  >
+    <input
+      type="email"
+      autocomplete="email"
+      inputmode="email"
+      dir="ltr"
+      maxlength="254"
+      [id]="'newsletter-email-' + source()"
+      [formControl]="email"
+      (input)="edited()"
+      [attr.aria-label]="'FOOTER.EMAIL_ADDRESS' | translate"
+      [attr.aria-invalid]="showError()"
+      [attr.aria-describedby]="'newsletter-status-' + source()"
+      [placeholder]="'FOOTER.EMAIL_ADDRESS' | translate"
+      class="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none rtl:text-right"
+      [class]="dark() ? 'placeholder:text-[#b8b5b8]' : 'placeholder:text-[#8a878a]'"
+    />
+    <button
+      type="submit"
+      [disabled]="state() === 'sending'"
+      class="group inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase transition-colors disabled:cursor-wait disabled:opacity-60"
+      [class]="dark() ? 'hover:text-white/70' : 'hover:text-[#801e3e]'"
+    >
+      {{ 'FOOTER.SUBSCRIBE' | translate }}
+      @if (state() === 'sending') {
+        <i class="pi pi-spinner pi-spin" aria-hidden="true"></i>
+      } @else {
+        <i
+          class="pi pi-arrow-right transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+          aria-hidden="true"
+        ></i>
+      }
+    </button>
+  </div>
+  <p
+    [id]="'newsletter-status-' + source()"
+    aria-live="polite"
+    class="mt-2 min-h-4 text-xs"
+    [class]="showError() ? (dark() ? 'text-[#f0b8c9]' : 'text-[#801e3e]') : dark() ? 'text-[#a6a4a6]' : 'text-[#636369]'"
+  >
+    @if (showError()) {
+      {{ 'FOOTER.INVALID_EMAIL' | translate }}
+    } @else if (state() === 'done') {
+      {{ 'FOOTER.SUBSCRIBE_SUCCESS' | translate }}
+    } @else if (state() === 'exists') {
+      {{ 'FOOTER.ALREADY_SUBSCRIBED' | translate }}
+    }
+  </p>
+</form>

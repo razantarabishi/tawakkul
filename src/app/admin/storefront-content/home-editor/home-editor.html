@@ -259,26 +259,6 @@
                       }
                     </label>
                   }
-                  @if (section.controls.key.value === 'hero') {
-                    <label class="grid gap-2 text-xs font-semibold"
-                      ><span>{{ 'ADMIN.HOME_EDITOR.SECONDARY_ROUTE' | translate }}</span
-                      ><input
-                        type="text"
-                        [formControl]="section.controls.secondaryRoute"
-                        [placeholder]="placeholder(section.controls.secondaryRoute)"
-                        dir="ltr"
-                        class="min-h-11 min-w-0 rounded-md border border-[#c9c5c7] px-3 text-sm font-normal"
-                      />
-                      @if (
-                        section.controls.secondaryRoute.touched &&
-                        section.controls.secondaryRoute.invalid
-                      ) {
-                        <span class="text-[#811a3d]">{{
-                          'ADMIN.HOME_EDITOR.ROUTE_ERROR' | translate
-                        }}</span>
-                      }
-                    </label>
-                  }
                   @for (
                     media of section.controls.media.controls;
                     track media;
@@ -286,6 +266,8 @@
                     let mediaFirst = $first;
                     let mediaLast = $last
                   ) {
+                    <!-- The hero "look" card is no longer shown on the storefront. -->
+                    @if (media.controls.slot.value !== 'look') {
                     <div class="min-w-0 rounded-lg border border-[#e4e3e7] p-3 sm:p-4">
                       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-sm font-semibold">
@@ -393,6 +375,7 @@
                         </button>
                       }
                     </div>
+                    }
                   }
                   <div class="flex flex-wrap gap-2">
                     @for (slot of missingSlots(section); track slot) {

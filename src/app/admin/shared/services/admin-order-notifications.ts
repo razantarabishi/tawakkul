@@ -21,6 +21,7 @@ export class AdminOrderNotifications {
   private readonly document = inject(DOCUMENT);
   private readonly toast = inject(NotificationService);
   readonly page = signal<number | undefined>(undefined);
+  readonly pageSize = signal(20);
   /** When notifications were last requested; returning to the tab sooner reuses them. */
   private loadedAt = 0;
   readonly busy = signal(false);
@@ -32,9 +33,9 @@ export class AdminOrderNotifications {
     params: () => {
       const user = this.auth.user();
       const page = this.page();
-      return user && page ? { page, user: user.id } : undefined;
+      return user && page ? { page, size: this.pageSize(), user: user.id } : undefined;
     },
-    loader: ({ params, abortSignal }) => this.load(params.page, 20, abortSignal),
+    loader: ({ params, abortSignal }) => this.load(params.page, params.size, abortSignal),
   });
   readonly unread = computed(() => (this.latest.hasValue() ? this.latest.value().unread : null));
 

@@ -14,6 +14,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 import { AdminCounts, AdminCountKey } from '../../shared/services/admin-counts';
+import { AdminOrderNotifications } from '../../shared/services/admin-order-notifications';
 import { LanguageService } from '../../../shared/services/language.service';
 import {
   ADMIN_NAVIGATION,
@@ -31,8 +32,12 @@ import {
 export class AdminSidebar {
   private readonly counts = inject(AdminCounts);
   protected readonly language = inject(LanguageService);
-  protected count(key: AdminCountKey): number | null {
-    return this.counts.values()[key];
+  private readonly notifications = inject(AdminOrderNotifications);
+  protected count(key: AdminCountKey | 'unreadNotifications'): number | null {
+    return key === 'unreadNotifications' ? this.notifications.unread() : this.counts.values()[key];
+  }
+  protected showCount(key: AdminCountKey | 'unreadNotifications'): boolean {
+    return key !== 'unreadNotifications' || (this.notifications.unread() ?? 0) > 0;
   }
   readonly instanceId = input.required<string>();
   readonly navigated = output<void>();

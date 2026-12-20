@@ -49,37 +49,11 @@
                   shape="hero"
                   [eager]="true"
                 />
-                @if (section.secondaryRoute) {
-                  <a
-                    [routerLink]="section.secondaryRoute"
-                    class="absolute start-4 bottom-4 flex max-w-[calc(100%-2rem)] items-center gap-4 bg-white px-3 py-3 text-xs lg:start-6 lg:bottom-6"
-                    ><div class="w-11 shrink-0">
-                      <app-home-image [media]="media(section, 'look')" />
-                    </div>
-                    <span
-                      ><span class="block text-[#636369]">{{ section.note }}</span
-                      ><span class="mt-1 block font-medium uppercase">{{
-                        section.secondaryLabel
-                      }}</span></span
-                    ><i class="pi pi-arrow-right ms-4 rtl:rotate-180" aria-hidden="true"></i
-                  ></a>
-                }
               </div>
               <div
                 class="flex flex-col px-5 py-7 sm:px-10 lg:justify-center lg:px-[clamp(2rem,3.4vw,4rem)] lg:py-10"
               >
-                <p
-                  class="flex items-center gap-3 text-[0.625rem] font-medium tracking-[0.2em] text-[#801e3e] uppercase"
-                >
-                  <span class="h-px w-8 bg-current" aria-hidden="true"></span>{{ section.eyebrow }}
-                  <span
-                    aria-hidden="true"
-                    class="ms-auto hidden tracking-normal text-[#636369] lg:block"
-                    >{{ language.formatInteger(1) }} /
-                    {{ language.formatInteger(page.sections.length) }}</span
-                  >
-                </p>
-                <div class="mt-6 lg:mt-8">
+                <div>
                   <h1
                     id="home-hero-title"
                     class="text-[clamp(2.4rem,4.32vw,5.2rem)] leading-[0.9] font-bold tracking-[-0.055em] uppercase [font-family:'Be_Vietnam_Pro',sans-serif] rtl:leading-[1.15]"
@@ -101,13 +75,13 @@
                   @if (section.primaryRoute) {
                     <a
                       [routerLink]="section.primaryRoute"
-                      class="inline-flex min-h-14 items-center justify-center bg-[#0e0e0f] px-8 text-center text-xs font-semibold tracking-[0.12em] text-white uppercase hover:bg-[#801e3e]"
+                      class="inline-flex min-h-14 items-center justify-center bg-[#0e0e0f] px-8 text-center text-xs font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-[#801e3e]"
                       >{{ section.primaryLabel }}</a
                     >
                   }
                   <a
                     routerLink="/our-story"
-                    class="inline-flex min-h-14 items-center justify-center border px-8 text-center text-xs font-semibold tracking-[0.12em] uppercase hover:text-[#801e3e]"
+                    class="inline-flex min-h-14 items-center justify-center border border-[#0e0e0f] px-8 text-center text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-300 hover:border-[#801e3e] hover:bg-[#801e3e] hover:text-white"
                     >{{ 'HOME_PAGE.EXPLORE_STORY' | translate }}</a
                   >
                 </div>
@@ -121,12 +95,7 @@
             >
               <app-home-heading [section]="section" scale="intro" />
               <div class="mt-8 grid gap-7 lg:grid-cols-[6fr_5fr] lg:gap-[11%]">
-                <div class="relative">
-                  <app-home-image [media]="media(section, 'main')" /><span
-                    aria-hidden="true"
-                    class="absolute end-6 -bottom-6 h-16 w-11 bg-[#801e3e] [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] lg:-end-5"
-                  ></span>
-                </div>
+                <app-home-image [media]="media(section, 'main')" />
                 <div class="flex flex-col justify-end lg:pt-16">
                   <app-home-image
                     class="mb-8 hidden max-w-[17.5rem] lg:block"
@@ -141,7 +110,7 @@
                   @if (section.primaryRoute) {
                     <a
                       [routerLink]="section.primaryRoute"
-                      class="mt-7 inline-flex min-h-11 items-center self-start text-[0.625rem] font-medium tracking-[0.16em] uppercase underline underline-offset-8 hover:text-[#801e3e]"
+                      class="mt-7 inline-flex min-h-14 items-center justify-center self-start bg-[#0e0e0f] px-8 text-center text-xs font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-[#801e3e]"
                       >{{ section.primaryLabel }}</a
                     >
                   }
@@ -165,21 +134,17 @@
                 </div>
                 @if (page.collections.length) {
                   <ul
-                    class="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-6 lg:mt-10 lg:grid-cols-12"
+                    class="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-6 lg:mt-12 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-8 lg:gap-y-12"
                   >
                     @for (collection of page.collections; track collection.id; let index = $index) {
                       <li
-                        class="min-w-0"
+                        class="min-w-0 lg:w-[calc((100%-4rem)/3)]"
                         [class]="
                           index === 0
-                            ? 'md:col-span-3 lg:col-span-7'
+                            ? 'md:col-span-3'
                             : index === 1
-                              ? 'md:col-span-3 md:pt-16 lg:col-span-5 lg:pt-28'
-                              : index === 3
-                                ? 'md:col-span-2 lg:col-span-4 lg:-mt-16'
-                                : index === 4
-                                  ? 'md:col-span-2 lg:col-span-4 lg:mt-10'
-                                  : 'md:col-span-2 lg:col-span-4'
+                              ? 'md:col-span-3 md:pt-16 lg:pt-0'
+                              : 'md:col-span-2'
                         "
                       >
                         <a [routerLink]="collection.route" class="group block"
@@ -227,9 +192,9 @@
                 <p class="max-w-md text-sm leading-[1.65] text-[#2b2b2e]">{{ section.body }}</p>
               </div>
               @if (page.products.length) {
-                <ul class="mt-8 grid gap-6 md:grid-cols-3 lg:mt-10">
+                <ul class="mt-8 grid gap-6 md:grid-cols-3 lg:mt-12 lg:gap-8">
                   @for (product of page.products; track product.id; let index = $index) {
-                    <li class="min-w-0" [class]="index % 3 === 1 ? 'md:pt-10' : ''">
+                    <li class="min-w-0" [class]="index % 3 === 1 ? 'md:pt-10 lg:pt-0' : ''">
                       <app-product-card [product]="product" (opened)="openProduct($event)" />
                     </li>
                   }
@@ -250,12 +215,9 @@
                 class="grid gap-7 border-t border-[#e4e1e2] pt-8 lg:grid-cols-[5fr_7fr] lg:gap-[8%] lg:pt-16"
               >
                 <div>
-                  <p class="text-[0.625rem] font-medium tracking-[0.16em] text-[#801e3e] uppercase">
-                    {{ section.eyebrow }}
-                  </p>
                   <h2
                     id="home-anatomy-title"
-                    class="mt-4 text-[1.7rem] leading-[1.1] font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
+                    class="text-[1.7rem] leading-[1.1] font-semibold tracking-tight uppercase [font-family:'Be_Vietnam_Pro',sans-serif]"
                   >
                     @for (line of section.title; track $index) {
                       <span class="block">{{ line }}</span>
@@ -265,9 +227,13 @@
                   @if (section.primaryRoute) {
                     <a
                       [routerLink]="section.primaryRoute"
-                      class="mt-6 inline-flex min-h-12 items-center border px-8 text-[0.625rem] font-medium tracking-[0.16em] uppercase hover:text-[#801e3e]"
-                      >{{ section.primaryLabel }}</a
-                    >
+                      class="group mt-6 inline-flex min-h-14 items-center justify-center gap-3 border border-[#0e0e0f] px-8 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-300 hover:border-[#801e3e] hover:bg-[#801e3e] hover:text-white"
+                      >{{ section.primaryLabel
+                      }}<i
+                        class="pi pi-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                        aria-hidden="true"
+                      ></i
+                    ></a>
                   }
                   <p class="mt-6 text-xs text-[#636369]">{{ section.note }}</p>
                 </div>
@@ -306,7 +272,7 @@
                     @if (section.primaryRoute) {
                       <a
                         [routerLink]="section.primaryRoute"
-                        class="mt-6 inline-flex min-h-14 items-center border border-white px-8 text-xs font-medium tracking-widest uppercase hover:bg-white hover:text-[#0e0e0f]"
+                        class="mt-6 inline-flex min-h-14 items-center justify-center border border-white px-8 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-300 hover:border-[#801e3e] hover:bg-[#801e3e] hover:text-white"
                         >{{ section.primaryLabel }}</a
                       >
                     }
@@ -329,7 +295,7 @@
                 @if (section.primaryRoute) {
                   <a
                     [routerLink]="section.primaryRoute"
-                    class="mt-7 inline-flex min-h-14 items-center justify-center self-start bg-[#0e0e0f] px-8 text-xs font-medium tracking-[0.12em] text-white uppercase hover:bg-[#801e3e]"
+                    class="mt-7 inline-flex min-h-14 items-center justify-center self-start bg-[#0e0e0f] px-8 text-xs font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-[#801e3e]"
                     >{{ section.primaryLabel }}</a
                   >
                 }
@@ -337,7 +303,7 @@
             </section>
           }
           @case ('philosophy') {
-            <section aria-labelledby="home-philosophy-title" class="relative isolate bg-[#eae7e5]">
+            <section aria-labelledby="home-philosophy-title" class="relative isolate bg-[#801e3e]">
               <div class="absolute inset-0 -z-10 overflow-hidden">
                 @if (media(section, 'main'); as image) {
                   @if (image.url) {
@@ -350,7 +316,7 @@
                   }
                 }
               </div>
-              <div class="absolute inset-0 -z-10 bg-black/35" aria-hidden="true"></div>
+              <div class="absolute inset-0 -z-10 bg-[#801e3e]/70" aria-hidden="true"></div>
               <div
                 class="mx-auto flex min-h-[40rem] max-w-[88rem] flex-col justify-end px-5 py-12 text-white sm:px-8 lg:min-h-[50rem] lg:px-12 lg:py-16"
               >
@@ -368,25 +334,9 @@
                 <app-home-heading [section]="section" />
                 <div class="self-end">
                   <p class="text-sm leading-[1.65] text-[#2b2b2e]">{{ section.body }}</p>
-                  <div class="mt-6 flex items-center gap-4 border-b border-[#0e0e0f] pb-3">
-                    <input
-                      type="email"
-                      disabled
-                      [attr.aria-label]="'FOOTER.EMAIL_ADDRESS' | translate"
-                      [placeholder]="'FOOTER.EMAIL_ADDRESS' | translate"
-                      class="min-h-11 min-w-0 flex-1 bg-transparent text-sm"
-                    /><button
-                      type="button"
-                      disabled
-                      class="min-h-11 shrink-0 text-[0.625rem] font-semibold tracking-[0.16em] uppercase"
-                    >
-                      {{ 'FOOTER.SUBSCRIBE' | translate
-                      }}<i class="pi pi-arrow-right ms-3 rtl:rotate-180" aria-hidden="true"></i>
-                    </button>
+                  <div class="mt-6">
+                    <app-newsletter-form source="home" />
                   </div>
-                  <p class="mt-3 text-xs text-[#636369]">
-                    {{ 'FOOTER.NEWSLETTER_UNAVAILABLE' | translate }}
-                  </p>
                   <p class="mt-4 text-xs text-[#636369]">
                     {{ section.note }}
                     <a routerLink="/privacy" class="underline underline-offset-4">{{

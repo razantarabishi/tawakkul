@@ -12,6 +12,7 @@ import { HomeHeading } from './home-heading/home-heading';
 import { HomeImage } from './home-image/home-image';
 import { HomeAnnotatedImage } from './home-annotated-image/home-annotated-image';
 import { HomeFabric } from './home-fabric/home-fabric';
+import { NewsletterForm } from '../../shared/components/newsletter-form/newsletter-form';
 
 @Component({
   selector: 'app-home',
@@ -24,6 +25,7 @@ import { HomeFabric } from './home-fabric/home-fabric';
     HomeImage,
     HomeAnnotatedImage,
     HomeFabric,
+    NewsletterForm,
   ],
   providers: [HomeContentService],
   templateUrl: './home.html',

@@ -18,7 +18,7 @@ export const HOME_LAYOUTS = [
 export type HomeLayout = (typeof HOME_LAYOUTS)[number];
 export const HOME_POSITIONS = ['upper-right', 'middle-left', 'lower-right', 'bottom-left'] as const;
 export const HOME_SLOTS: Readonly<Record<HomeLayout, readonly string[]>> = {
-  hero: ['main', 'look'],
+  hero: ['main'],
   intro: ['main', 'secondary'],
   collections: [],
   signature: [],

@@ -4,7 +4,8 @@ export interface AdminDestination {
   readonly key: string;
   readonly icon: string;
   readonly route: string | null;
-  readonly counter?: AdminCountKey;
+  /** 'unreadNotifications' shows only unread order notifications, and only when there are any. */
+  readonly counter?: AdminCountKey | 'unreadNotifications';
 }
 export interface AdminNavigationItem extends AdminDestination {
   readonly children?: readonly AdminDestination[];
@@ -48,7 +49,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
       { key: 'ABOUT', icon: 'pi-info-circle', route: '/admin/customer-care/about' },
     ],
   },
-  { key: 'MESSAGES', icon: 'pi-bell', route: '/admin/messages' },
+  { key: 'MESSAGES', icon: 'pi-bell', route: '/admin/messages', counter: 'unreadNotifications' },
   // { key: 'MEDIA', icon: 'pi-image', route: null },
   // { key: 'SETTINGS', icon: 'pi-cog', route: null },
 ];

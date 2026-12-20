@@ -214,7 +214,6 @@
       "NEWSLETTER": "Newsletter",
       "EMAIL_ADDRESS": "Your email address",
       "SUBSCRIBE": "Subscribe",
-      "NEWSLETTER_UNAVAILABLE": "Newsletter signup is currently unavailable.",
       "SHOP": "Shop",
       "CUSTOMER_CARE": "Customer Care",
       "ABOUT": "About Tawakkul",
@@ -223,12 +222,16 @@
       "LEGAL": "Legal",
       "COPYRIGHT": "© {{year}} {{brand}}. All rights reserved.",
       "MY_ACCOUNT": "My Account",
-      "CONNECTION": "A Connection Beyond Fashion",
       "PRIVACY_POLICY": "Privacy Policy",
       "TERMS_AND_CONDITIONS": "Terms & Conditions",
       "INSTAGRAM": "Instagram",
-      "TELEGRAM": "Telegram",
-      "YOUTUBE": "YouTube"
+      "WHATSAPP": "WhatsApp",
+      "SUBSCRIBE_SUCCESS": "Thank you — you are now subscribed.",
+      "SUBSCRIBE_ERROR": "We could not subscribe you right now. Please try again.",
+      "INVALID_EMAIL": "Please enter a valid email address.",
+      "ALREADY_SUBSCRIBED": "This email is already subscribed.",
+      "WHATSAPP_MESSAGE": "Hello Tawakkul, I would like to know more about your collection.",
+      "OPENS_NEW_TAB": "opens in a new tab"
     },
     "ADMIN": {
       "CONFIRM": {
@@ -2032,7 +2035,6 @@
       "NEWSLETTER": "النشرة البريدية",
       "EMAIL_ADDRESS": "عنوان بريدكم الإلكتروني",
       "SUBSCRIBE": "اشتركوا",
-      "NEWSLETTER_UNAVAILABLE": "الاشتراك في النشرة البريدية غير متاح حاليًا.",
       "SHOP": "التسوّق",
       "CUSTOMER_CARE": "خدمة العملاء",
       "ABOUT": "عن توكُّل",
@@ -2041,12 +2043,16 @@
       "LEGAL": "السياسات القانونية",
       "COPYRIGHT": "© {{year}} {{brand}}. جميع الحقوق محفوظة.",
       "MY_ACCOUNT": "حسابي",
-      "CONNECTION": "رابط يتجاوز الموضة",
       "PRIVACY_POLICY": "سياسة الخصوصية",
       "TERMS_AND_CONDITIONS": "الشروط والأحكام",
       "INSTAGRAM": "إنستغرام",
-      "TELEGRAM": "تيليغرام",
-      "YOUTUBE": "يوتيوب"
+      "WHATSAPP": "واتساب",
+      "SUBSCRIBE_SUCCESS": "شكرًا لكم — تم اشتراككم بنجاح.",
+      "SUBSCRIBE_ERROR": "تعذّر إتمام الاشتراك الآن. يرجى المحاولة مرة أخرى.",
+      "INVALID_EMAIL": "يرجى إدخال عنوان بريد إلكتروني صحيح.",
+      "ALREADY_SUBSCRIBED": "هذا البريد الإلكتروني مشترك بالفعل.",
+      "WHATSAPP_MESSAGE": "مرحبًا توكُّل، أودّ معرفة المزيد عن مجموعتكم.",
+      "OPENS_NEW_TAB": "يُفتح في علامة تبويب جديدة"
     },
     "ADMIN": {
       "CONFIRM": {

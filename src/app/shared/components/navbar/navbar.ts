@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -93,8 +94,11 @@ export class Navbar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
   private groupButton: HTMLButtonElement | null = null;
+  private hoverOpened = false;
+  private hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.hoverCloseTimer));
     inject(BreakpointObserver)
       .observe('(min-width: 72rem)')
       .pipe(takeUntilDestroyed())
@@ -127,9 +131,38 @@ export class Navbar {
     this.mobileGroup.update((current) => (current === label ? null : label));
   }
 
-  protected toggleGroup(label: string, button: HTMLButtonElement): void {
+  protected clickGroup(label: string, button: HTMLButtonElement): void {
+    this.cancelHoverClose();
     this.groupButton = button;
+    // A menu that the pointer just opened stays open on the first click instead of toggling shut.
+    if (this.hoverOpened && this.openGroup() === label) {
+      this.hoverOpened = false;
+      return;
+    }
+    this.hoverOpened = false;
     this.openGroup.update((open) => (open === label ? null : label));
+  }
+
+  protected hoverGroup(label: string, button: HTMLButtonElement, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    this.cancelHoverClose();
+    if (this.openGroup() === label) return;
+    this.groupButton = button;
+    this.hoverOpened = true;
+    this.openGroup.set(label);
+  }
+
+  protected leaveGroup(label: string, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse' || this.openGroup() !== label) return;
+    this.cancelHoverClose();
+    this.hoverCloseTimer = setTimeout(() => {
+      if (this.openGroup() === label) this.closeDesktopGroup();
+    }, 180);
+  }
+
+  private cancelHoverClose(): void {
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = undefined;
   }
 
   protected close(): void {
@@ -138,6 +171,8 @@ export class Navbar {
   }
 
   private closeDesktopGroup(): void {
+    this.cancelHoverClose();
+    this.hoverOpened = false;
     this.openGroup.set(null);
     this.groupButton = null;
   }
