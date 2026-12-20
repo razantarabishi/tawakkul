@@ -240,7 +240,7 @@
                   type="button"
                   (click)="loadMore()"
                   [disabled]="results.isLoading() || !!results.error()"
-                  class="mt-6 min-h-12 border border-[#0e0e0f] px-8 text-xs tracking-widest uppercase transition-colors hover:bg-[#0e0e0f] hover:text-white disabled:opacity-50"
+                  class="mt-6 min-h-12 border border-[#0e0e0f] px-8 text-xs tracking-widest uppercase transition-colors enabled:hover:border-[#801e3e] enabled:hover:bg-[#801e3e] enabled:hover:text-white disabled:opacity-50"
                 >
                   {{ 'CATALOG.MORE' | translate }}
                 </button>

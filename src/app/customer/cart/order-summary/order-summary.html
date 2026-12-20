@@ -81,7 +81,7 @@
     <app-form-fields [fields]="fields" [columns]="1" class="min-w-0 flex-1" /><button
       type="submit"
       [disabled]="checkout.applying() || bag.pending() || !checkout.method()"
-      class="min-h-12 bg-[#0e0e0f] px-5 text-[11px] font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+      class="min-h-12 bg-[#0e0e0f] px-5 text-[11px] font-semibold tracking-wider text-white uppercase transition-colors duration-300 enabled:hover:bg-[#801e3e] disabled:opacity-40"
     >
       {{ (checkout.applying() ? 'CHECKOUT.APPLYING' : 'CHECKOUT.APPLY') | translate }}
     </button>

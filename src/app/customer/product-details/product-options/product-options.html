@@ -70,7 +70,7 @@
                 (change)="selectSize(option.value)"
               /><label
                 [for]="idPrefix() + '-size-' + option.value"
-                class="flex h-12 min-w-24 cursor-pointer flex-col items-center justify-center border border-[#c9c5c7] px-5 text-[13px] transition-colors hover:border-[#0e0e0f] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-disabled:cursor-not-allowed peer-disabled:border-[#e4e1e2] peer-disabled:bg-[#f6f5f5] peer-disabled:text-[#aaa4a7] peer-disabled:hover:border-[#e4e1e2] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+                class="flex h-12 min-w-24 cursor-pointer flex-col items-center justify-center border border-[#c9c5c7] px-5 text-[13px] transition-colors hover:border-[#801e3e] peer-checked:border-[#0e0e0f] peer-checked:bg-[#0e0e0f] peer-checked:text-white peer-disabled:cursor-not-allowed peer-disabled:border-[#e4e1e2] peer-disabled:bg-[#f6f5f5] peer-disabled:text-[#aaa4a7] peer-disabled:hover:border-[#e4e1e2] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
                 ><span [class.line-through]="soldOut">{{ option.label }}</span>
                 @if (soldOut) {
                   <span class="text-[10px] leading-none tracking-wider uppercase">{{
@@ -161,7 +161,7 @@
         type="button"
         [disabled]="!canAdd()"
         (click)="add()"
-        class="flex h-14 w-full disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center bg-[#0e0e0f] px-9 text-xs font-semibold tracking-[0.16em] text-white uppercase [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
+        class="flex h-14 w-full disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center bg-[#0e0e0f] px-9 text-xs font-semibold tracking-[0.16em] text-white uppercase transition-colors duration-300 enabled:hover:bg-[#801e3e] [font-family:'Be_Vietnam_Pro',ui-sans-serif,system-ui,sans-serif]"
       >
         {{ 'WOMEN.ADD_TO_BAG' | translate }}
       </button>

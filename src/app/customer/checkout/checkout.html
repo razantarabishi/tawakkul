@@ -248,7 +248,7 @@
                         </div> </app-form-fields
                       ><button
                         type="submit"
-                        class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase"
+                        class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase transition-colors duration-300 hover:bg-[#801e3e]"
                       >
                         {{ 'CHECKOUT.CONTINUE_DELIVERY' | translate }}
                       </button>
@@ -278,7 +278,7 @@
                         [disabled]="
                           countries.isLoading() || !!countries.error() || !countryOptions().length
                         "
-                        class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+                        class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase transition-colors duration-300 enabled:hover:bg-[#801e3e] disabled:opacity-40"
                       >
                         {{ 'CHECKOUT.CONTINUE_METHOD' | translate }}
                       </button>
@@ -336,7 +336,7 @@
                         checkout.options.isLoading() ||
                         !!checkout.options.error()
                       "
-                      class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase disabled:opacity-40"
+                      class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase transition-colors duration-300 enabled:hover:bg-[#801e3e] disabled:opacity-40"
                     >
                       {{ 'CHECKOUT.CONTINUE_PAYMENT' | translate }}
                     </button>
@@ -394,7 +394,7 @@
                     <button
                       type="button"
                       (click)="next()"
-                      class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase"
+                      class="mt-4 min-h-14 bg-[#0e0e0f] px-8 text-xs font-semibold tracking-wider text-white uppercase transition-colors duration-300 hover:bg-[#801e3e]"
                     >
                       {{ 'CHECKOUT.CONTINUE_REVIEW' | translate }}
                     </button>
