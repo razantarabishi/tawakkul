@@ -1193,7 +1193,7 @@
         "ACTIVE_EN": "English",
         "ACTIVE_AR": "Arabic",
         "COMPOSE": "New email",
-        "COMPOSE_HELP": "Write to your subscribers about new collections, discounts or news. Each subscriber receives the version in the language they subscribed with, plus an unsubscribe link. Emails cannot be recalled once sent.",
+        "COMPOSE_HELP": "Write to your subscribers about new collections, discounts or news. Every active subscriber receives this email with an unsubscribe link. Emails cannot be recalled once sent.",
         "CAMPAIGNS": "Sent emails",
         "SUBSCRIBERS": "Subscribers",
         "SEARCH": "Search by email",
@@ -1226,7 +1226,7 @@
         "CTA_URL": "Button link",
         "CTA_URL_HINT": "A page on this site such as /collections/summer, or a full https:// address. Leave empty for no button.",
         "CTA_URL_INVALID": "Enter a site path starting with / or an address starting with https://.",
-        "CTA_INCOMPLETE": "Add both the button text (in each language) and the button link, or leave both empty.",
+        "CTA_INCOMPLETE": "Add both the button text and the button link, or leave both empty.",
         "IMAGE": "Image (optional)",
         "RECIPIENTS": "This email will be sent to {{count}} subscriber(s).",
         "SEND": "Send email",
@@ -1288,7 +1288,16 @@
         "SETUP_503": "The email service is deployed but could not send (503). Check its logs in Supabase (Edge Functions > newsletter-emails > Logs): a secret such as SMTP_PASSWORD or SITE_URL may be missing, or the mail server refused.",
         "SETUP_HTTP": "The email service answered with an unexpected error ({{code}}). Check its logs in Supabase.",
         "SETUP_LAST_CALL": "Last answer ({{at}}):",
-        "SETUP_OK": "Email service last answered successfully at {{at}}."
+        "SETUP_OK": "Email service last answered successfully at {{at}}.",
+        "SUBJECT_PLACEHOLDER": "e.g. The Winter Collection is here",
+        "BODY_PLACEHOLDER": "Write your message to subscribers…",
+        "CTA_LABEL_PLACEHOLDER": "e.g. Shop the collection",
+        "CTA_URL_PLACEHOLDER": "/collections/winter or https://…",
+        "RECIPIENTS_COLUMN": "Recipients",
+        "CAMPAIGN_STALLED": "Not started",
+        "CAMPAIGN_SENDING": "Sending",
+        "CAMPAIGN_FAILED": "Some failed",
+        "CAMPAIGN_DONE": "Completed"
       }
     },
     "CARE_CUSTOMER": {
@@ -3153,7 +3162,7 @@
         "ACTIVE_EN": "الإنجليزية",
         "ACTIVE_AR": "العربية",
         "COMPOSE": "رسالة جديدة",
-        "COMPOSE_HELP": "راسلي المشتركين بشأن المجموعات الجديدة أو الخصومات أو الأخبار. يستلم كل مشترك النسخة بلغة اشتراكه مع رابط لإلغاء الاشتراك. لا يمكن استرجاع الرسائل بعد إرسالها.",
+        "COMPOSE_HELP": "اكتبي إلى المشتركين عن المجموعات الجديدة أو الخصومات أو الأخبار. يتلقى كل مشترك نشط هذه الرسالة مع رابط لإلغاء الاشتراك. لا يمكن استرجاع الرسائل بعد إرسالها.",
         "CAMPAIGNS": "الرسائل المرسلة",
         "SUBSCRIBERS": "المشتركون",
         "SEARCH": "البحث بالبريد الإلكتروني",
@@ -3186,7 +3195,7 @@
         "CTA_URL": "رابط الزر",
         "CTA_URL_HINT": "صفحة من الموقع مثل /collections/summer أو عنوان كامل يبدأ بـ https://. اتركيه فارغاً لإخفاء الزر.",
         "CTA_URL_INVALID": "أدخلي مساراً يبدأ بـ / أو عنواناً يبدأ بـ https://.",
-        "CTA_INCOMPLETE": "أضيفي نص الزر (بكل لغة) ورابط الزر معاً، أو اتركيهما فارغين.",
+        "CTA_INCOMPLETE": "أضيفي نص الزر ورابطه معاً، أو اتركيهما فارغين.",
         "IMAGE": "صورة (اختياري)",
         "RECIPIENTS": "سيتم إرسال هذه الرسالة إلى {{count}} مشترك.",
         "SEND": "إرسال الرسالة",
@@ -3248,7 +3257,16 @@
         "SETUP_503": "خدمة البريد منشورة لكنها لم تتمكن من الإرسال (503). راجعي سجلاتها في Supabase (Edge Functions > newsletter-emails > Logs): قد يكون سرّ مثل SMTP_PASSWORD أو SITE_URL مفقوداً أو رفض خادم البريد.",
         "SETUP_HTTP": "أجابت خدمة البريد بخطأ غير متوقع ({{code}}). راجعي سجلاتها في Supabase.",
         "SETUP_LAST_CALL": "آخر إجابة ({{at}}):",
-        "SETUP_OK": "آخر إجابة ناجحة من خدمة البريد في {{at}}."
+        "SETUP_OK": "آخر إجابة ناجحة من خدمة البريد في {{at}}.",
+        "SUBJECT_PLACEHOLDER": "مثال: The Winter Collection is here",
+        "BODY_PLACEHOLDER": "اكتبي رسالتك إلى المشتركين…",
+        "CTA_LABEL_PLACEHOLDER": "مثال: Shop the collection",
+        "CTA_URL_PLACEHOLDER": "/collections/winter أو https://…",
+        "RECIPIENTS_COLUMN": "المستلمون",
+        "CAMPAIGN_STALLED": "لم يبدأ",
+        "CAMPAIGN_SENDING": "قيد الإرسال",
+        "CAMPAIGN_FAILED": "فشل بعضها",
+        "CAMPAIGN_DONE": "مكتمل"
       }
     },
     "CARE_CUSTOMER": {

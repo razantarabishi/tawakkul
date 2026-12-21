@@ -10,8 +10,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Dialog } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
@@ -22,12 +23,10 @@ import { TableSearch } from '../../shared/components/table-search/table-search';
 import { Pagination, PaginationChange } from '../../shared/components/pagination/pagination';
 import { LanguageService } from '../../shared/services/language.service';
 import { NotificationService } from '../../shared/services/notification.service';
-import { BilingualFields } from '../shared/components/bilingual-fields/bilingual-fields';
 import { ImageUpload } from '../shared/components/image-upload/image-upload';
 import { AdminConfirm } from '../shared/services/admin-confirm';
 import {
   ActiveSubscriberCounts,
-  CampaignAudience,
   CampaignDetails,
   NewsletterAdminService,
   NewsletterCampaign,
@@ -38,21 +37,23 @@ import {
 
 const LINK_PATTERN = /^(https:\/\/[^\s<>"]+|\/(?!\/)[^\s<>"]*)$/;
 const STATUSES: readonly SubscriberStatus[] = ['all', 'active', 'unsubscribed'];
-const AUDIENCES: readonly CampaignAudience[] = ['all', 'en', 'ar'];
 const PAGE_SIZES: readonly number[] = [10, 20, 50];
 const STALL_AFTER = 5 * 60_000;
+export type NewsletterTab = 'campaigns' | 'subscribers';
+/** Overall delivery state of a sent email, as a key suffix under ADMIN.NEWSLETTER.CAMPAIGN_. */
+type CampaignState = 'STALLED' | 'SENDING' | 'FAILED' | 'DONE';
 
 @Component({
   selector: 'app-newsletter',
   imports: [
     TranslatePipe,
     ReactiveFormsModule,
+    RouterLink,
     Dialog,
     TableModule,
     FormFields,
     TableSearch,
     Pagination,
-    BilingualFields,
     ImageUpload,
   ],
   providers: [NewsletterAdminService],
@@ -66,8 +67,16 @@ export class Newsletter {
   private readonly document = inject(DOCUMENT);
   protected readonly language = inject(LanguageService);
   private readonly fb = inject(FormBuilder).nonNullable;
-  private readonly composeFields = viewChild<BilingualFields>('composeFields');
+  private readonly composeFields = viewChild<FormFields>('composeFields');
   private trigger: HTMLElement | null = null;
+  protected readonly tabs: readonly { id: NewsletterTab; icon: string; labelKey: string }[] = [
+    { id: 'campaigns', icon: 'pi-send', labelKey: 'ADMIN.NEWSLETTER.CAMPAIGNS' },
+    { id: 'subscribers', icon: 'pi-users', labelKey: 'ADMIN.NEWSLETTER.SUBSCRIBERS' },
+  ];
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
+  protected readonly tab = computed<NewsletterTab>(() =>
+    this.params()?.get('tab') === 'subscribers' ? 'subscribers' : 'campaigns',
+  );
 
   // Subscribers
   private readonly search = new FormControl('', { nonNullable: true });
@@ -173,90 +182,104 @@ export class Newsletter {
   protected readonly error = signal('');
   private campaignId = '';
   protected readonly form = this.fb.group({
-    audience: this.fb.control<string>('all'),
-    subjectEn: ['', [Validators.required, Validators.maxLength(150)]],
-    subjectAr: ['', [Validators.required, Validators.maxLength(150)]],
-    bodyEn: ['', [Validators.required, Validators.maxLength(5000)]],
-    bodyAr: ['', [Validators.required, Validators.maxLength(5000)]],
-    ctaLabelEn: ['', Validators.maxLength(60)],
-    ctaLabelAr: ['', Validators.maxLength(60)],
+    subject: ['', [Validators.required, Validators.maxLength(150)]],
+    body: ['', [Validators.required, Validators.maxLength(5000)]],
+    ctaLabel: ['', Validators.maxLength(60)],
     ctaUrl: ['', [Validators.maxLength(2000), Validators.pattern(LINK_PATTERN)]],
     imageUrl: [''],
   });
-  private readonly audienceValue = signal<CampaignAudience>('all');
-  protected readonly recipients = computed(() => {
-    const active = this.active();
-    return active ? active[this.audienceValue()] : 0;
+  /** Newsletters always go to every active subscriber. */
+  protected readonly recipients = computed(() => this.active()?.all ?? 0);
+  protected readonly contentFields: readonly FormField[] = [
+    {
+      kind: 'input',
+      id: 'newsletter-subject',
+      labelKey: 'ADMIN.NEWSLETTER.SUBJECT',
+      placeholderKey: 'ADMIN.NEWSLETTER.SUBJECT_PLACEHOLDER',
+      control: this.form.controls.subject,
+      maxLength: 150,
+      direction: 'ltr',
+    },
+    {
+      kind: 'textarea',
+      id: 'newsletter-body',
+      labelKey: 'ADMIN.NEWSLETTER.BODY',
+      placeholderKey: 'ADMIN.NEWSLETTER.BODY_PLACEHOLDER',
+      hintKey: 'ADMIN.NEWSLETTER.BODY_HINT',
+      control: this.form.controls.body,
+      rows: 7,
+      maxLength: 5000,
+      direction: 'ltr',
+    },
+    {
+      kind: 'input',
+      id: 'newsletter-cta-label',
+      labelKey: 'ADMIN.NEWSLETTER.CTA_LABEL',
+      placeholderKey: 'ADMIN.NEWSLETTER.CTA_LABEL_PLACEHOLDER',
+      hintKey: 'ADMIN.NEWSLETTER.CTA_LABEL_HINT',
+      control: this.form.controls.ctaLabel,
+      maxLength: 60,
+      optional: true,
+      direction: 'ltr',
+    },
+    {
+      kind: 'input',
+      id: 'newsletter-cta-url',
+      labelKey: 'ADMIN.NEWSLETTER.CTA_URL',
+      placeholderKey: 'ADMIN.NEWSLETTER.CTA_URL_PLACEHOLDER',
+      hintKey: 'ADMIN.NEWSLETTER.CTA_URL_HINT',
+      errorKey: 'ADMIN.NEWSLETTER.CTA_URL_INVALID',
+      control: this.form.controls.ctaUrl,
+      type: 'text',
+      maxLength: 2000,
+      optional: true,
+      direction: 'ltr',
+    },
+  ];
+
+  // Details dialog: the English content, shown in read-only shared form fields.
+  private readonly detailsForm = this.fb.group({
+    subject: [''],
+    body: [''],
+    ctaLabel: [''],
+    ctaUrl: [''],
+    sentAt: [''],
+    sentBy: [''],
   });
-  protected readonly audienceFields = computed<readonly FormField[]>(() => {
-    const active = this.active();
+  protected readonly detailsFields = computed<readonly FormField[]>(() => {
+    const info = this.details.hasValue() ? this.details.value() : null;
+    const content = info ? this.english(info) : null;
+    const controls = this.detailsForm.controls;
+    const text = (
+      id: keyof typeof controls,
+      labelKey: string,
+      extra: Partial<Pick<FormField, 'fullWidth'>> = {},
+    ): FormField => ({
+      kind: 'input',
+      id: 'newsletter-details-' + id,
+      labelKey: 'ADMIN.NEWSLETTER.' + labelKey,
+      control: controls[id],
+      readOnly: true,
+      direction: 'ltr',
+      ...extra,
+    });
     return [
+      text('subject', 'SUBJECT', { fullWidth: true }),
+      text('sentAt', 'SENT_AT'),
+      ...(info?.sentBy ? [text('sentBy', 'SENT_BY')] : []),
       {
-        kind: 'select',
-        id: 'newsletter-audience',
-        labelKey: 'ADMIN.NEWSLETTER.AUDIENCE',
-        hintKey: 'ADMIN.NEWSLETTER.AUDIENCE_HINT',
-        control: this.form.controls.audience,
-        options: AUDIENCES.map((value) => ({
-          value,
-          label: 'ADMIN.NEWSLETTER.AUDIENCE_' + value.toUpperCase(),
-          params: { count: this.language.formatInteger(active?.[value] ?? 0) },
-        })),
-      },
-    ];
-  });
-  protected readonly contentFields = computed<readonly FormField[]>(() => {
-    const audience = this.audienceValue();
-    const controls = this.form.controls;
-    const locales = (['en', 'ar'] as const).filter((l) => audience === 'all' || audience === l);
-    return [
-      ...locales.flatMap((l): FormField[] => {
-        const suffix = l === 'en' ? 'En' : 'Ar';
-        const direction = l === 'en' ? 'ltr' : 'rtl';
-        return [
-          {
-            kind: 'input',
-            id: 'newsletter-subject-' + l,
-            labelKey: 'ADMIN.NEWSLETTER.SUBJECT',
-            control: controls[`subject${suffix}`],
-            maxLength: 150,
-            direction,
-          },
-          {
-            kind: 'textarea',
-            id: 'newsletter-body-' + l,
-            labelKey: 'ADMIN.NEWSLETTER.BODY',
-            hintKey: 'ADMIN.NEWSLETTER.BODY_HINT',
-            control: controls[`body${suffix}`],
-            rows: 8,
-            maxLength: 5000,
-            direction,
-          },
-          {
-            kind: 'input',
-            id: 'newsletter-cta-label-' + l,
-            labelKey: 'ADMIN.NEWSLETTER.CTA_LABEL',
-            hintKey: 'ADMIN.NEWSLETTER.CTA_LABEL_HINT',
-            control: controls[`ctaLabel${suffix}`],
-            maxLength: 60,
-            optional: true,
-            direction,
-          },
-        ];
-      }),
-      {
-        kind: 'input',
-        id: 'newsletter-cta-url',
-        labelKey: 'ADMIN.NEWSLETTER.CTA_URL',
-        hintKey: 'ADMIN.NEWSLETTER.CTA_URL_HINT',
-        errorKey: 'ADMIN.NEWSLETTER.CTA_URL_INVALID',
-        control: controls.ctaUrl,
-        type: 'text',
-        maxLength: 2000,
-        optional: true,
+        kind: 'textarea',
+        id: 'newsletter-details-body',
+        labelKey: 'ADMIN.NEWSLETTER.BODY',
+        control: controls.body,
+        readOnly: true,
+        rows: 6,
         direction: 'ltr',
         fullWidth: true,
       },
+      ...(content?.ctaLabel && info?.ctaUrl
+        ? [text('ctaLabel', 'CTA_LABEL'), text('ctaUrl', 'CTA_URL')]
+        : []),
     ];
   });
 
@@ -270,6 +293,19 @@ export class Newsletter {
     effect(() => {
       if (this.campaigns.hasValue()) this.campaignTotal.set(this.campaigns.value().total);
     });
+    effect(() => {
+      if (!this.details.hasValue()) return;
+      const info = this.details.value();
+      const content = this.english(info);
+      this.detailsForm.setValue({
+        subject: content?.subject ?? '',
+        body: content?.body ?? '',
+        ctaLabel: content?.ctaLabel ?? '',
+        ctaUrl: info.ctaUrl,
+        sentAt: this.date(info.createdAt),
+        sentBy: info.sentBy,
+      });
+    });
     this.search.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((search) =>
@@ -278,10 +314,6 @@ export class Newsletter {
     this.status.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       const status = STATUSES.find((item) => item === value);
       if (status) this.query.update((q) => ({ ...q, status, page: 1 }));
-    });
-    this.form.controls.audience.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      const audience = AUDIENCES.find((item) => item === value);
-      if (audience) this.applyAudience(audience);
     });
     // Delivery progress: refresh the history while a campaign is being sent and the tab is
     // visible. A campaign with no delivery after STALL_AFTER stops the polling.
@@ -297,22 +329,6 @@ export class Newsletter {
       }
     }, 15_000);
     inject(DestroyRef).onDestroy(() => clearInterval(interval));
-  }
-
-  /** Only the targeted languages are validated and sent. */
-  private applyAudience(audience: CampaignAudience): void {
-    this.audienceValue.set(audience);
-    const controls = this.form.controls;
-    for (const [locale, group] of [
-      ['en', [controls.subjectEn, controls.bodyEn, controls.ctaLabelEn]],
-      ['ar', [controls.subjectAr, controls.bodyAr, controls.ctaLabelAr]],
-    ] as const) {
-      const enabled = audience === 'all' || audience === locale;
-      for (const control of group) {
-        if (enabled && !this.busy()) control.enable({ emitEvent: false });
-        else if (!enabled) control.disable({ emitEvent: false });
-      }
-    }
   }
 
   /** No email delivered or failed long after sending (or resending): the worker is not running. */
@@ -373,11 +389,22 @@ export class Newsletter {
     this.refreshCampaigns();
     if (!this.details.isLoading()) this.details.reload();
   }
-  protected detailsSubject(details: CampaignDetails): string {
-    const lang = this.language.language();
-    return (
-      (details.content.find((item) => item.locale === lang) ?? details.content[0])?.subject ?? ''
-    );
+  /** Emails are written in English; older bilingual campaigns fall back to their first version. */
+  private english(details: CampaignDetails): CampaignDetails['content'][number] | null {
+    return details.content.find((item) => item.locale === 'en') ?? details.content[0] ?? null;
+  }
+  protected campaignState(campaign: NewsletterCampaign): CampaignState {
+    if (this.stalled(campaign)) return 'STALLED';
+    if (this.pending(campaign) > 0) return 'SENDING';
+    return campaign.failed > 0 ? 'FAILED' : 'DONE';
+  }
+  protected campaignStateClass(campaign: NewsletterCampaign): string {
+    return {
+      STALLED: 'bg-red-50 text-red-800',
+      SENDING: 'bg-amber-50 text-amber-800',
+      FAILED: 'bg-red-50 text-red-800',
+      DONE: 'bg-emerald-50 text-emerald-700',
+    }[this.campaignState(campaign)];
   }
   protected refreshCampaigns(): void {
     this.now.set(Date.now());
@@ -445,7 +472,6 @@ export class Newsletter {
     this.campaignId = crypto.randomUUID();
     this.error.set('');
     this.form.reset();
-    this.applyAudience('all');
     this.dialog.set(true);
   }
   protected close(): void {
@@ -465,11 +491,9 @@ export class Newsletter {
       return;
     }
     const value = this.form.getRawValue();
-    const audience = this.audienceValue();
-    const locales = (['en', 'ar'] as const).filter((l) => audience === 'all' || audience === l);
     const ctaUrl = value.ctaUrl.trim();
-    const labels = { en: value.ctaLabelEn.trim(), ar: value.ctaLabelAr.trim() };
-    if (locales.some((l) => !!ctaUrl !== !!labels[l])) {
+    const ctaLabel = value.ctaLabel.trim();
+    if (!!ctaUrl !== !!ctaLabel) {
       this.error.set('CTA_INCOMPLETE');
       return;
     }
@@ -489,16 +513,14 @@ export class Newsletter {
     this.busy.set(true);
     this.form.disable({ emitEvent: false });
     try {
-      const pick = (en: string, ar: string) => ({
-        en: locales.includes('en') ? en.trim() : '',
-        ar: locales.includes('ar') ? ar.trim() : '',
-      });
+      // Emails are written once, in English; every subscriber receives the same content.
+      const same = (text: string) => ({ en: text.trim(), ar: text.trim() });
       const recipients = await this.service.send({
         id: this.campaignId,
-        audience,
-        subject: pick(value.subjectEn, value.subjectAr),
-        body: pick(value.bodyEn, value.bodyAr),
-        ctaLabel: pick(labels.en, labels.ar),
+        audience: 'all',
+        subject: same(value.subject),
+        body: same(value.body),
+        ctaLabel: same(ctaLabel),
         ctaUrl,
         imageUrl: value.imageUrl.trim(),
       });
@@ -513,7 +535,6 @@ export class Newsletter {
     } finally {
       this.form.enable({ emitEvent: false });
       this.busy.set(false);
-      this.applyAudience(this.audienceValue());
     }
   }
 }
