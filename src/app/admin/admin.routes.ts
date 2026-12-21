@@ -92,6 +92,10 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./coupons/coupons').then((m) => m.Coupons),
       },
       {
+        path: 'newsletter',
+        loadComponent: () => import('./newsletter/newsletter').then((m) => m.Newsletter),
+      },
+      {
         path: 'storefront-content/kids',
         canDeactivate: [kidsEditorCanDeactivate],
         loadComponent: () =>

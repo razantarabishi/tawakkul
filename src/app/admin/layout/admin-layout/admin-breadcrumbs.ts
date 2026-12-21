@@ -33,6 +33,7 @@ export function adminBreadcrumbs(
   if (section === 'custom-sizing') return [home, { key: 'TAILOR.ADMIN_TITLE' }];
   if (section === 'customers') return [home, { key: 'ADMIN.CUSTOMER_LIST.TITLE' }];
   if (section === 'coupons') return [home, { key: 'ADMIN.COUPONS.TITLE' }];
+  if (section === 'newsletter') return [home, { key: 'ADMIN.NEWSLETTER.TITLE' }];
   if (section === 'orders')
     return child
       ? [home, { key: 'ORDERS.TITLE', route: '/admin/orders' }, { key: 'ORDERS.DETAIL' }]

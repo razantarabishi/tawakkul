@@ -1,3 +1,7 @@
 [functions.order-emails]
 # Only the server-side x-order-email-secret authenticates this worker.
 verify_jwt = false
+
+[functions.newsletter-emails]
+# Only the server-side x-newsletter-secret authenticates this worker.
+verify_jwt = false

@@ -1,0 +1,60 @@
+<div class="mx-auto w-full max-w-[88rem] px-5 pt-4 pb-20 sm:px-8 lg:px-12">
+  <nav [attr.aria-label]="'SUPPORT.BREADCRUMB' | translate">
+    <ol class="flex gap-2 text-xs">
+      <li>
+        <a routerLink="/" class="text-[#636369] hover:underline">{{ 'COMMON.HOME' | translate }}</a>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{{ 'NEWSLETTER_UNSUBSCRIBE.TITLE' | translate }}</li>
+    </ol>
+  </nav>
+  <div class="mx-auto max-w-xl pt-12 text-center sm:pt-16">
+    <h1 class="text-[clamp(1.6rem,4vw,2.6rem)] leading-tight font-bold tracking-tight uppercase">
+      {{ 'NEWSLETTER_UNSUBSCRIBE.TITLE' | translate }}
+    </h1>
+    <div aria-live="polite" class="mt-5 text-[0.9375rem] leading-7 text-[#636369]">
+      @switch (state()) {
+        @case ('done') {
+          <p>{{ 'NEWSLETTER_UNSUBSCRIBE.DONE' | translate }}</p>
+        }
+        @case ('invalid') {
+          <p>{{ 'NEWSLETTER_UNSUBSCRIBE.INVALID' | translate }}</p>
+        }
+        @case ('error') {
+          <p role="alert" class="text-[#801e3e]">
+            {{ 'NEWSLETTER_UNSUBSCRIBE.ERROR' | translate }}
+          </p>
+        }
+        @default {
+          <p>
+            {{
+              (validToken() ? 'NEWSLETTER_UNSUBSCRIBE.PROMPT' : 'NEWSLETTER_UNSUBSCRIBE.INVALID')
+                | translate
+            }}
+          </p>
+        }
+      }
+    </div>
+    <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      @if (validToken() && state() !== 'done' && state() !== 'invalid') {
+        <button
+          type="button"
+          (click)="confirm()"
+          [disabled]="state() === 'busy'"
+          class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 bg-[#801e3e] px-8 text-xs font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#6a1833] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e] disabled:cursor-wait disabled:opacity-60"
+        >
+          @if (state() === 'busy') {
+            <i class="pi pi-spinner pi-spin" aria-hidden="true"></i>
+          }
+          {{ 'NEWSLETTER_UNSUBSCRIBE.CONFIRM' | translate }}
+        </button>
+      }
+      <a
+        routerLink="/"
+        class="inline-flex min-h-12 items-center justify-center border border-[#0e0e0f] px-8 text-xs font-semibold tracking-[0.14em] uppercase transition-colors hover:bg-[#0e0e0f] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#801e3e]"
+      >
+        {{ 'NEWSLETTER_UNSUBSCRIBE.CONTINUE' | translate }}
+      </a>
+    </div>
+  </div>
+</div>

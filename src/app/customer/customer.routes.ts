@@ -81,6 +81,13 @@ export const CUSTOMER_ROUTES: Routes = [
         loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
       },
       {
+        path: 'newsletter/unsubscribe',
+        loadComponent: () =>
+          import('./newsletter-unsubscribe/newsletter-unsubscribe').then(
+            (m) => m.NewsletterUnsubscribe,
+          ),
+      },
+      {
         path: 'wishlist',
         canActivate: [wishlistAccountRedirect],
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),
