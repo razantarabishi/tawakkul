@@ -36,197 +36,263 @@
         </p>
       </header>
 
-      <form
-        class="mt-7 space-y-4"
-        [formGroup]="form"
-        (ngSubmit)="submit()"
-        [attr.aria-busy]="busy()"
-      >
-        <fieldset [disabled]="busy()" class="min-w-0 space-y-4 border-0 p-0">
-          @if (mode() === 'register') {
-            <app-form-fields [fields]="nameFields" />
-          }
-          <app-form-fields [fields]="emailFields" [columns]="1" />
+      @if (choosingNewPassword() && recoveryStatus() === 'checking') {
+        <p role="status" class="mt-7 flex items-center gap-3 text-[0.8125rem] text-[#717078]">
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            aria-hidden="true"
+          ></span>
+          {{ 'AUTH.RESET_PASSWORD.CHECKING' | translate }}
+        </p>
+      } @else if (choosingNewPassword() && recoveryStatus() === 'invalid') {
+        <div role="alert" class="mt-7 border border-[#e5e0e2] p-5">
+          <p class="text-[0.8125rem] leading-relaxed text-[#801e3e]">
+            {{ 'AUTH.RESET_PASSWORD.INVALID_LINK' | translate }}
+          </p>
+          <a
+            [routerLink]="forgotPasswordRoute()"
+            class="mt-4 flex min-h-12 w-full items-center justify-center bg-[#0e0e0f] px-5 py-3 text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#801e3e]"
+          >
+            {{ 'AUTH.RESET_PASSWORD.REQUEST_NEW_LINK' | translate }}
+          </a>
+        </div>
+      } @else if (mode() === 'forgot-password' && resetLinkSent()) {
+        <div role="status" class="mt-8 flex flex-col items-center text-center">
+          <span
+            class="flex size-14 items-center justify-center rounded-full bg-[#f2f0ef] text-[#801e3e]"
+            aria-hidden="true"
+          >
+            <i class="pi pi-envelope text-lg"></i>
+          </span>
+          <h2 class="mt-5 text-lg font-bold tracking-[-0.01em]">
+            {{ 'AUTH.RESET.SENT_TITLE' | translate }}
+          </h2>
+          <p class="mt-2 text-[0.8125rem] leading-relaxed text-[#717078]">
+            {{ 'AUTH.RESET.SENT_DETAIL' | translate }}
+          </p>
+        </div>
+      } @else {
+        <form
+          class="mt-7 space-y-4"
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          [attr.aria-busy]="busy()"
+        >
+          <fieldset [disabled]="busy()" class="min-w-0 space-y-4 border-0 p-0">
+            @if (mode() === 'register') {
+              <app-form-fields [fields]="nameFields" />
+            }
+            @if (mode() !== 'reset-password') {
+              <app-form-fields [fields]="emailFields" [columns]="1" />
+            }
 
-          @if (mode() === 'register') {
-            <div>
-              <label for="auth-phone" class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase">{{ 'AUTH.PHONE' | translate }}</label>
-              <div
-                class="flex min-w-0 items-stretch border border-[#c9c5c7] focus-within:border-[#801e3e]"
-                dir="ltr"
-              >
-                <p-select
-                  inputId="auth-country"
-                  formControlName="country"
-                  [options]="countries()"
-                  optionLabel="name"
-                  optionValue="isoCode"
-                  [filter]="true"
-                  filterBy="name,isoCode,dialCode"
-                  [loading]="countriesLoading()"
-                  [readonly]="countriesLoading() || countriesError() || busy()"
-                  [placeholder]="'AUTH.COUNTRY.SELECT' | translate"
-                  [ariaLabel]="'AUTH.COUNTRY.LABEL' | translate"
-                  [filterPlaceholder]="'AUTH.COUNTRY.SEARCH' | translate"
-                  [emptyMessage]="'AUTH.COUNTRY.EMPTY' | translate"
-                  [emptyFilterMessage]="'AUTH.COUNTRY.NO_MATCH' | translate"
-                  appendTo="body"
-                  styleClass="!w-32 !min-h-12 !shrink-0 !rounded-none !border-0 !border-e !border-[#c9c5c7] !bg-transparent !shadow-none !text-[0.8125rem]"
-                  panelStyleClass="!w-72 !min-w-0 !max-w-[calc(100vw-2rem)]"
-                  [pt]="{
-                    label: {
-                      class: '!px-2 !py-3',
-                      'aria-required': 'true',
-                      'aria-invalid': invalid('country'),
-                      'aria-describedby': 'auth-country-error',
-                    },
-                    dropdown: { class: '!w-7' },
-                    option: { class: '!min-h-11 !px-3 !py-2' },
-                    list: { class: '!p-1' },
-                  }"
-                >
-                  <ng-template #selectedItem let-country>
-                    <span class="flex items-center gap-2"
-                      ><img decoding="async"
-                        [src]="country.flagUrl"
-                        alt=""
-                        class="h-3.5 w-5 shrink-0 object-contain"
-                      /><span>{{ country.dialCode }}</span></span
-                    >
-                  </ng-template>
-                  <ng-template #item let-country>
-                    <span class="flex min-w-0 items-center gap-3"
-                      ><img decoding="async"
-                        [src]="country.flagUrl"
-                        alt=""
-                        loading="lazy"
-                        class="h-4 w-6 shrink-0 object-contain"
-                      /><span class="min-w-0 flex-1 text-[0.8125rem] whitespace-normal">{{
-                        country.name
-                      }}</span
-                      ><span class="shrink-0 text-xs text-[#717078]">{{
-                        country.dialCode
-                      }}</span></span
-                    >
-                  </ng-template>
-                </p-select>
-                <app-form-fields
-                  [fields]="phoneFields"
-                  [columns]="1"
-                  class="min-w-0 flex-1 [&_input]:border-0"
-                />
-              </div>
-              @if (countriesLoading()) {
-                <p role="status" class="mt-2 text-xs text-[#717078]">
-                  {{ 'AUTH.COUNTRY.LOADING' | translate }}
-                </p>
-              } @else if (countriesError() || !countries().length) {
-                <p role="alert" class="mt-2 text-xs text-[#801e3e]">
-                  {{ 'AUTH.COUNTRY.ERROR' | translate }}
-                  <button
-                    type="button"
-                    class="min-h-11 underline underline-offset-4"
-                    (click)="retryCountries.emit()"
-                  >
-                    {{ 'AUTH.COUNTRY.RETRY' | translate }}
-                  </button>
-                </p>
-              }
-              <p
-                id="auth-country-error"
-                class="mt-2 text-xs text-[#801e3e]"
-                [hidden]="!invalid('country')"
-              >
-                {{ 'AUTH.COUNTRY.REQUIRED' | translate }}
-              </p>
-            </div>
-          }
-
-          @if (mode() !== 'forgot-password') {
-            <app-form-fields [fields]="passwordFields()" [columns]="1" />
-          }
-
-          @if (mode() === 'login') {
-            <div class="flex justify-end">
-              <a
-                [routerLink]="forgotPasswordRoute()"
-                class="inline-flex min-h-6 items-center text-xs underline underline-offset-4 hover:text-[#801e3e]"
-              >
-                {{ 'AUTH.FORGOT_PASSWORD' | translate }}
-              </a>
-            </div>
-          }
-
-          @if (mode() === 'register') {
-            <app-form-fields [fields]="confirmPasswordFields" [columns]="1" />
-
-            <div class="space-y-3 text-[0.8125rem] leading-relaxed text-[#353437]">
-              @if (invalid('terms')) {
-                <p id="auth-terms-error" class="text-xs leading-relaxed text-[#801e3e]">
-                  {{ 'AUTH.VALIDATION.TERMS' | translate }}
-                </p>
-              }
-              <div class="flex items-start gap-3">
-                <input
-                  id="auth-terms"
-                  formControlName="terms"
-                  name="terms"
-                  type="checkbox"
-                  class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto"
-                  [attr.aria-invalid]="invalid('terms')"
-                  [attr.aria-describedby]="invalid('terms') ? 'auth-terms-error' : null"
-                />
+            @if (mode() === 'register') {
+              <div>
                 <label
-                  for="auth-terms"
-                  class="mb-0! text-[0.8125rem]! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!"
+                  for="auth-phone"
+                  class="mb-2 block text-xs font-semibold tracking-[0.12em] uppercase"
+                  >{{ 'AUTH.PHONE' | translate }}</label
                 >
-                  {{ 'AUTH.TERMS_PREFIX' | translate }}
-                  <a
-                    [routerLink]="termsRoute()"
-                    class="underline underline-offset-2 hover:text-[#801e3e]"
-                    >{{ 'FOOTER.TERMS_AND_CONDITIONS' | translate }}</a
+                <div
+                  class="flex min-w-0 items-stretch border border-[#c9c5c7] focus-within:border-[#801e3e]"
+                  dir="ltr"
+                >
+                  <p-select
+                    inputId="auth-country"
+                    formControlName="country"
+                    [options]="countries()"
+                    optionLabel="name"
+                    optionValue="isoCode"
+                    [filter]="true"
+                    filterBy="name,isoCode,dialCode"
+                    [loading]="countriesLoading()"
+                    [readonly]="countriesLoading() || countriesError() || busy()"
+                    [placeholder]="'AUTH.COUNTRY.SELECT' | translate"
+                    [ariaLabel]="'AUTH.COUNTRY.LABEL' | translate"
+                    [filterPlaceholder]="'AUTH.COUNTRY.SEARCH' | translate"
+                    [emptyMessage]="'AUTH.COUNTRY.EMPTY' | translate"
+                    [emptyFilterMessage]="'AUTH.COUNTRY.NO_MATCH' | translate"
+                    appendTo="body"
+                    styleClass="!w-32 !min-h-12 !shrink-0 !rounded-none !border-0 !border-e !border-[#c9c5c7] !bg-transparent !shadow-none !text-[0.8125rem]"
+                    panelStyleClass="!w-72 !min-w-0 !max-w-[calc(100vw-2rem)]"
+                    [pt]="{
+                      label: {
+                        class: '!px-2 !py-3',
+                        'aria-required': 'true',
+                        'aria-invalid': invalid('country'),
+                        'aria-describedby': 'auth-country-error',
+                      },
+                      dropdown: { class: '!w-7' },
+                      option: { class: '!min-h-11 !px-3 !py-2' },
+                      list: { class: '!p-1' },
+                    }"
                   >
-                  {{ 'AUTH.PRIVACY_PREFIX' | translate }}
-                  <a
-                    [routerLink]="privacyRoute()"
-                    class="underline underline-offset-2 hover:text-[#801e3e]"
-                    >{{ 'FOOTER.PRIVACY_POLICY' | translate }}</a>{{
-                    'AUTH.AGREEMENT_END' | translate
-                  }}
-                </label>
+                    <ng-template #selectedItem let-country>
+                      <span class="flex items-center gap-2"
+                        ><img
+                          decoding="async"
+                          [src]="country.flagUrl"
+                          alt=""
+                          class="h-3.5 w-5 shrink-0 object-contain"
+                        /><span>{{ country.dialCode }}</span></span
+                      >
+                    </ng-template>
+                    <ng-template #item let-country>
+                      <span class="flex min-w-0 items-center gap-3"
+                        ><img
+                          decoding="async"
+                          [src]="country.flagUrl"
+                          alt=""
+                          loading="lazy"
+                          class="h-4 w-6 shrink-0 object-contain"
+                        /><span class="min-w-0 flex-1 text-[0.8125rem] whitespace-normal">{{
+                          country.name
+                        }}</span
+                        ><span class="shrink-0 text-xs text-[#717078]">{{
+                          country.dialCode
+                        }}</span></span
+                      >
+                    </ng-template>
+                  </p-select>
+                  <app-form-fields
+                    [fields]="phoneFields"
+                    [columns]="1"
+                    class="min-w-0 flex-1 [&_input]:border-0"
+                  />
+                </div>
+                @if (countriesLoading()) {
+                  <p role="status" class="mt-2 text-xs text-[#717078]">
+                    {{ 'AUTH.COUNTRY.LOADING' | translate }}
+                  </p>
+                } @else if (countriesError() || !countries().length) {
+                  <p role="alert" class="mt-2 text-xs text-[#801e3e]">
+                    {{ 'AUTH.COUNTRY.ERROR' | translate }}
+                    <button
+                      type="button"
+                      class="min-h-11 underline underline-offset-4"
+                      (click)="retryCountries.emit()"
+                    >
+                      {{ 'AUTH.COUNTRY.RETRY' | translate }}
+                    </button>
+                  </p>
+                }
+                <p
+                  id="auth-country-error"
+                  class="mt-2 text-xs text-[#801e3e]"
+                  [hidden]="!invalid('country')"
+                >
+                  {{ 'AUTH.COUNTRY.REQUIRED' | translate }}
+                </p>
               </div>
-              <!-- <div class="flex items-start gap-3">
+            }
+
+            @if (mode() !== 'forgot-password') {
+              <app-form-fields [fields]="passwordFields()" [columns]="1" />
+            }
+
+            @if (choosingNewPassword()) {
+              <ul
+                class="space-y-1.5 text-xs"
+                [attr.aria-label]="'AUTH.PASSWORD_RULES.TITLE' | translate"
+              >
+                @for (rule of resetPasswordRules(); track rule.key) {
+                  <li
+                    class="flex items-center gap-2 transition-colors"
+                    [class]="rule.met ? 'text-[#2f6b3f]' : 'text-[#717078]'"
+                  >
+                    <i
+                      class="pi text-[0.6875rem]"
+                      [class]="rule.met ? 'pi-check-circle' : 'pi-circle'"
+                      aria-hidden="true"
+                    ></i>
+                    <span>{{ rule.key | translate }}</span>
+                    <span class="sr-only">{{
+                      (rule.met ? 'AUTH.PASSWORD_RULES.MET' : 'AUTH.PASSWORD_RULES.NOT_MET')
+                        | translate
+                    }}</span>
+                  </li>
+                }
+              </ul>
+              <app-form-fields [fields]="confirmPasswordFields" [columns]="1" />
+            }
+
+            @if (mode() === 'login') {
+              <div class="flex justify-end">
+                <a
+                  [routerLink]="forgotPasswordRoute()"
+                  class="inline-flex min-h-6 items-center text-xs underline underline-offset-4 hover:text-[#801e3e]"
+                >
+                  {{ 'AUTH.FORGOT_PASSWORD' | translate }}
+                </a>
+              </div>
+            }
+
+            @if (mode() === 'register') {
+              <app-form-fields [fields]="confirmPasswordFields" [columns]="1" />
+
+              <div class="space-y-3 text-[0.8125rem] leading-relaxed text-[#353437]">
+                @if (invalid('terms')) {
+                  <p id="auth-terms-error" class="text-xs leading-relaxed text-[#801e3e]">
+                    {{ 'AUTH.VALIDATION.TERMS' | translate }}
+                  </p>
+                }
+                <div class="flex items-start gap-3">
+                  <input
+                    id="auth-terms"
+                    formControlName="terms"
+                    name="terms"
+                    type="checkbox"
+                    class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto"
+                    [attr.aria-invalid]="invalid('terms')"
+                    [attr.aria-describedby]="invalid('terms') ? 'auth-terms-error' : null"
+                  />
+                  <label
+                    for="auth-terms"
+                    class="mb-0! text-[0.8125rem]! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!"
+                  >
+                    {{ 'AUTH.TERMS_PREFIX' | translate }}
+                    <a
+                      [routerLink]="termsRoute()"
+                      class="underline underline-offset-2 hover:text-[#801e3e]"
+                      >{{ 'FOOTER.TERMS_AND_CONDITIONS' | translate }}</a
+                    >
+                    {{ 'AUTH.PRIVACY_PREFIX' | translate }}
+                    <a
+                      [routerLink]="privacyRoute()"
+                      class="underline underline-offset-2 hover:text-[#801e3e]"
+                      >{{ 'FOOTER.PRIVACY_POLICY' | translate }}</a>{{
+                      'AUTH.AGREEMENT_END' | translate
+                    }}
+                  </label>
+                </div>
+                <!-- <div class="flex items-start gap-3">
               <input id="auth-news" disabled name="newsletter" type="checkbox"
                 class="mt-1 size-[1.125rem] shrink-0 appearance-none border border-[#c9c5c7] accent-[#0e0e0f] checked:appearance-auto" />
               <label for="auth-news"
                 class="mb-0! text-[0.8125rem]! font-normal! tracking-normal! normal-case! lg:text-[0.8125rem]!">{{
                 'AUTH.NEWS_UNAVAILABLE' | translate }}</label>
             </div> -->
-            </div>
-          }
-        </fieldset>
-        @if (mode() === 'forgot-password') {
-          <p role="status" class="text-[0.8125rem] text-[#717078]">
-            {{ 'AUTH.RESET.UNAVAILABLE' | translate }}
-          </p>
-        }
-        <button
-          type="submit"
-          [disabled]="busy() || mode() === 'forgot-password'"
-          [attr.aria-busy]="busy()"
-          class="disabled:cursor-not-allowed disabled:opacity-50 flex min-h-14 w-full items-center justify-center bg-[#0e0e0f] px-5 py-4 text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#801e3e]"
-        >
-          @if (busy()) {
-            <span
-              class="size-5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-              aria-hidden="true"
-            ></span>
-            <span role="status" class="sr-only">{{ 'AUTH.SUBMITTING' | translate }}</span>
-          } @else {
-            {{ contentKey() + '.ACTION' | translate }}
-          }
-        </button>
-      </form>
+              </div>
+            }
+          </fieldset>
+          <button
+            type="submit"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+            class="disabled:cursor-not-allowed disabled:opacity-50 flex min-h-14 w-full items-center justify-center bg-[#0e0e0f] px-5 py-4 text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-[#801e3e]"
+          >
+            @if (busy()) {
+              <span
+                class="size-5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+                aria-hidden="true"
+              ></span>
+              <span role="status" class="sr-only">{{ 'AUTH.SUBMITTING' | translate }}</span>
+            } @else {
+              {{ contentKey() + '.ACTION' | translate }}
+            }
+          </button>
+        </form>
+      }
 
       @if (mode() === 'login') {
         @if (createAccountRoute(); as registerRoute) {

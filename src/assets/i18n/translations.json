@@ -40,7 +40,8 @@
         "LAST_NAME": "Enter your last name",
         "EMAIL": "Enter your email address",
         "PASSWORD": "Enter your password",
-        "CONFIRM_PASSWORD": "Re-enter your password"
+        "CONFIRM_PASSWORD": "Re-enter your password",
+        "NEW_PASSWORD": "Enter your new password"
       },
       "PASSWORD_REQUIREMENTS": "At least 8 characters, including letters and numbers.",
       "EMAIL": "Email address",
@@ -70,9 +71,11 @@
       },
       "RESET": {
         "TITLE": "Forgot password?",
-        "INTRO": "Enter your email address and we’ll send you a link to reset your password.",
+        "INTRO": "Enter your email address and we’ll send you a password reset link.",
         "ACTION": "Send reset link",
-        "UNAVAILABLE": "Password reset is not available yet. Please contact us for help."
+        "SENT": "If an account exists for this email, we’ve sent a password reset link. Check your inbox and spam folder.",
+        "SENT_TITLE": "Check your email",
+        "SENT_DETAIL": "If an account exists for this email, we’ve sent a password reset link."
       },
       "PHONE": "Phone number",
       "PHONE_PLACEHOLDER": "Phone number",
@@ -101,7 +104,8 @@
         "PASSWORD": "Use 8–128 characters with at least one letter and one number.",
         "PASSWORD_REQUIRED": "Enter your password.",
         "CONFIRM_PASSWORD": "Enter the same password in both fields.",
-        "TERMS": "Accept the terms and privacy policy to create your account."
+        "TERMS": "Accept the terms and privacy policy to create your account.",
+        "NEW_PASSWORD": "Use at least 6 characters, including 1 number and 1 symbol (e.g. @ # $ %)."
       },
       "ERRORS": {
         "CREDENTIALS": "The email or password is incorrect.",
@@ -114,7 +118,11 @@
         "SIGN_OUT": "We couldn’t sign you out. Please try again.",
         "CONFIRMATION": "This confirmation link is invalid or expired. Try signing in if you have already confirmed your email.",
         "CONFIRMATION_FAILED": "We couldn’t complete email confirmation. Please check your connection and open the latest confirmation email.",
-        "ROLE_ACCESS": "Unable to verify your account permissions. Please try signing in again or contact the store owner."
+        "ROLE_ACCESS": "Unable to verify your account permissions. Please try signing in again or contact the store owner.",
+        "SAME_PASSWORD": "Choose a password that is different from your current one.",
+        "RESET_SESSION": "Your reset link has expired. Please request a new one.",
+        "RESET": "We couldn’t reset your password. Please check your connection and try again.",
+        "RESET_LINK_EXPIRED": "This reset link has expired. Please request a new one."
       },
       "MANAGER_LOGIN": "Sign in with your manager account to access the dashboard.",
       "COUNTRY": {
@@ -129,6 +137,24 @@
         "ERROR": "Countries could not be loaded.",
         "RETRY": "Try again",
         "REQUIRED": "Select your phone country."
+      },
+      "RESET_PASSWORD": {
+        "TITLE": "Reset password",
+        "INTRO": "Choose a new password for your account.",
+        "ACTION": "Update password",
+        "SUCCESS": "Your password has been updated. Sign in with your new password.",
+        "CHECKING": "Checking your reset link…",
+        "INVALID_LINK": "This reset link is invalid or has already been used. Request a new link to continue.",
+        "REQUEST_NEW_LINK": "Request a new link"
+      },
+      "NEW_PASSWORD": "New password",
+      "PASSWORD_RULES": {
+        "TITLE": "Password requirements",
+        "LENGTH": "At least 6 characters",
+        "NUMBER": "At least 1 number",
+        "SYMBOL": "At least 1 symbol (e.g. @ # $ %)",
+        "MET": "(met)",
+        "NOT_MET": "(not met)"
       }
     },
     "NAVBAR": {
@@ -1861,7 +1887,8 @@
         "LAST_NAME": "أدخل اسم العائلة",
         "EMAIL": "أدخل بريدك الإلكتروني",
         "PASSWORD": "أدخل كلمة المرور",
-        "CONFIRM_PASSWORD": "أعد إدخال كلمة المرور"
+        "CONFIRM_PASSWORD": "أعد إدخال كلمة المرور",
+        "NEW_PASSWORD": "أدخل كلمة المرور الجديدة"
       },
       "PASSWORD_REQUIREMENTS": "ثمانية أحرف على الأقل تتضمن حروفًا وأرقامًا.",
       "EMAIL": "البريد الإلكتروني",
@@ -1893,7 +1920,9 @@
         "TITLE": "نسيتم كلمة المرور؟",
         "INTRO": "أدخلوا بريدكم الإلكتروني لنرسل إليكم رابطًا لإعادة تعيين كلمة المرور.",
         "ACTION": "إرسال رابط إعادة التعيين",
-        "UNAVAILABLE": "استعادة كلمة المرور غير متاحة حاليًا. يُرجى التواصل معنا للمساعدة."
+        "SENT": "إذا كان هناك حساب مرتبط بهذا البريد، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور. تحققوا من صندوق الوارد ومجلد الرسائل غير المرغوب فيها.",
+        "SENT_TITLE": "تحققوا من بريدكم الإلكتروني",
+        "SENT_DETAIL": "إذا كان هناك حساب مرتبط بهذا البريد، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور."
       },
       "PHONE": "رقم الهاتف",
       "PHONE_PLACEHOLDER": "رقم الهاتف",
@@ -1922,7 +1951,8 @@
         "PASSWORD": "استخدموا من ٨ إلى ١٢٨ حرفًا مع حرف واحد ورقم واحد على الأقل.",
         "PASSWORD_REQUIRED": "أدخلوا كلمة المرور.",
         "CONFIRM_PASSWORD": "أدخلوا كلمة المرور نفسها في الحقلين.",
-        "TERMS": "وافقوا على الشروط وسياسة الخصوصية لإنشاء حسابكم."
+        "TERMS": "وافقوا على الشروط وسياسة الخصوصية لإنشاء حسابكم.",
+        "NEW_PASSWORD": "استخدموا ٦ أحرف على الأقل، منها رقم واحد ورمز واحد (مثل @ # $ %)."
       },
       "ERRORS": {
         "CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
@@ -1935,7 +1965,11 @@
         "SIGN_OUT": "تعذّر تسجيل خروجكم. يُرجى المحاولة مجددًا.",
         "CONFIRMATION": "رابط التأكيد غير صالح أو منتهي الصلاحية. حاولوا تسجيل الدخول إذا أكّدتم بريدكم مسبقًا.",
         "CONFIRMATION_FAILED": "تعذّر إتمام تأكيد البريد الإلكتروني. تحقّقوا من الاتصال وافتحوا أحدث رسالة تأكيد.",
-        "ROLE_ACCESS": "تعذّر التحقق من صلاحيات حسابك. حاول تسجيل الدخول مجدداً أو تواصل مع صاحب المتجر."
+        "ROLE_ACCESS": "تعذّر التحقق من صلاحيات حسابك. حاول تسجيل الدخول مجدداً أو تواصل مع صاحب المتجر.",
+        "SAME_PASSWORD": "اختاروا كلمة مرور مختلفة عن كلمة المرور الحالية.",
+        "RESET_SESSION": "انتهت صلاحية رابط إعادة التعيين. يُرجى طلب رابط جديد.",
+        "RESET": "تعذّرت إعادة تعيين كلمة المرور. تحققوا من الاتصال وحاولوا مرة أخرى.",
+        "RESET_LINK_EXPIRED": "انتهت صلاحية رابط إعادة التعيين. يُرجى طلب رابط جديد."
       },
       "MANAGER_LOGIN": "سجّل الدخول بحساب المدير للوصول إلى لوحة التحكم.",
       "COUNTRY": {
@@ -1950,6 +1984,24 @@
         "ERROR": "تعذّر تحميل الدول.",
         "RETRY": "حاولوا مجددًا",
         "REQUIRED": "اختاروا دولة رقم الهاتف."
+      },
+      "RESET_PASSWORD": {
+        "TITLE": "إعادة تعيين كلمة المرور",
+        "INTRO": "اختاروا كلمة مرور جديدة لحسابكم.",
+        "ACTION": "تحديث كلمة المرور",
+        "SUCCESS": "تم تحديث كلمة المرور. سجّلوا الدخول بكلمة المرور الجديدة.",
+        "CHECKING": "جارٍ التحقق من رابط إعادة التعيين…",
+        "INVALID_LINK": "رابط إعادة التعيين غير صالح أو تم استخدامه مسبقًا. اطلبوا رابطًا جديدًا للمتابعة.",
+        "REQUEST_NEW_LINK": "طلب رابط جديد"
+      },
+      "NEW_PASSWORD": "كلمة المرور الجديدة",
+      "PASSWORD_RULES": {
+        "TITLE": "متطلبات كلمة المرور",
+        "LENGTH": "٦ أحرف على الأقل",
+        "NUMBER": "رقم واحد على الأقل",
+        "SYMBOL": "رمز واحد على الأقل (مثل @ # $ %)",
+        "MET": "(متحقق)",
+        "NOT_MET": "(غير متحقق)"
       }
     },
     "NAVBAR": {

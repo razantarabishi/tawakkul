@@ -18,7 +18,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormFields } from '../form-fields/form-fields';
 import { FormField } from '../form-fields/form-field';
 
-export type AuthScreenMode = 'login' | 'register' | 'forgot-password';
+export type AuthScreenMode = 'login' | 'register' | 'forgot-password' | 'reset-password';
+/** Whether the reset link opened a usable recovery session. */
+export type PasswordRecoveryStatus = 'checking' | 'ready' | 'invalid';
+
+/** New-password rule for password reset: 6+ characters, a number and a symbol. */
+const RESET_PASSWORD_PATTERN = /^(?=.*\p{N})(?=.*[^\p{L}\p{N}\s]).+$/u;
 
 export interface AuthSubmission {
   readonly mode: AuthScreenMode;
@@ -37,6 +42,9 @@ export interface AuthSubmission {
 })
 export class AuthScreen {
   readonly mode = input<AuthScreenMode>('login');
+  readonly recoveryStatus = input<PasswordRecoveryStatus>('checking');
+  /** Replaces the forgot-password form with a "check your email" confirmation. */
+  readonly resetLinkSent = input(false);
   readonly countries = input<PhoneCountry[]>([]);
   readonly countriesLoading = input(false);
   readonly countriesError = input(false);
@@ -126,23 +134,29 @@ export class AuthScreen {
       errorKey: 'AUTH.VALIDATION.PHONE',
     },
   ];
-  protected readonly passwordFields = computed<readonly FormField[]>(() => [
-    {
-      kind: 'input',
-      id: 'auth-password',
-      labelKey: 'AUTH.PASSWORD',
-      type: 'password',
-      placeholderKey: 'AUTH.PLACEHOLDERS.PASSWORD',
-      passwordToggle: true,
-      autocomplete: this.mode() === 'register' ? 'new-password' : 'current-password',
-      control: this.form.controls.password,
-      hintKey: this.mode() === 'register' ? 'AUTH.PASSWORD_REQUIREMENTS' : undefined,
-      errorKey:
-        this.mode() === 'register'
-          ? 'AUTH.VALIDATION.PASSWORD'
-          : 'AUTH.VALIDATION.PASSWORD_REQUIRED',
-    },
-  ]);
+  protected readonly passwordFields = computed<readonly FormField[]>(() => {
+    const mode = this.mode();
+    const resetting = mode === 'reset-password';
+    return [
+      {
+        kind: 'input',
+        id: 'auth-password',
+        labelKey: resetting ? 'AUTH.NEW_PASSWORD' : 'AUTH.PASSWORD',
+        type: 'password',
+        placeholderKey: resetting ? 'AUTH.PLACEHOLDERS.NEW_PASSWORD' : 'AUTH.PLACEHOLDERS.PASSWORD',
+        passwordToggle: true,
+        autocomplete: mode === 'login' ? 'current-password' : 'new-password',
+        control: this.form.controls.password,
+        hintKey: mode === 'register' ? 'AUTH.PASSWORD_REQUIREMENTS' : undefined,
+        errorKey:
+          mode === 'register'
+            ? 'AUTH.VALIDATION.PASSWORD'
+            : resetting
+              ? 'AUTH.VALIDATION.NEW_PASSWORD'
+              : 'AUTH.VALIDATION.PASSWORD_REQUIRED',
+      },
+    ];
+  });
   protected readonly confirmPasswordFields: readonly FormField[] = [
     {
       kind: 'input',
@@ -157,6 +171,20 @@ export class AuthScreen {
     },
   ];
 
+  private readonly passwordValue = toSignal(this.form.controls.password.valueChanges, {
+    initialValue: '',
+  });
+  /** Live checklist shown under the new password while resetting it. */
+  protected readonly resetPasswordRules = computed(() => {
+    const value = this.passwordValue() ?? '';
+    return [
+      { key: 'AUTH.PASSWORD_RULES.LENGTH', met: value.length >= 6 },
+      { key: 'AUTH.PASSWORD_RULES.NUMBER', met: /\p{N}/u.test(value) },
+      { key: 'AUTH.PASSWORD_RULES.SYMBOL', met: /[^\p{L}\p{N}\s]/u.test(value) },
+    ];
+  });
+  protected readonly choosingNewPassword = computed(() => this.mode() === 'reset-password');
+
   private readonly countryValue = toSignal(this.form.controls.country.valueChanges, {
     initialValue: '',
   });
@@ -170,6 +198,7 @@ export class AuthScreen {
       .subscribe(() => this.form.controls.confirmPassword.updateValueAndValidity());
     effect(() => {
       const register = this.mode() === 'register';
+      const newPassword = this.mode() === 'reset-password';
       const controls = this.form.controls;
       this.form.reset();
       untracked(() => this.fields().forEach((fields) => fields.hidePasswords()));
@@ -180,22 +209,33 @@ export class AuthScreen {
       ];
       controls.firstName.setValidators(register ? nameValidators : []);
       controls.lastName.setValidators(register ? nameValidators : []);
+      // The reset link already identifies the account; no email is entered there.
+      controls.email.setValidators(
+        newPassword ? [] : [Validators.required, Validators.email, Validators.maxLength(254)],
+      );
       controls.password.setValidators(
-        this.mode() === 'forgot-password'
-          ? []
-          : register
-            ? [
-                Validators.required,
-                Validators.minLength(8),
-                Validators.maxLength(128),
-                Validators.pattern(/^(?=.*\p{L})(?=.*\p{N}).+$/u),
-              ]
-            : [Validators.required],
+        newPassword
+          ? [
+              Validators.required,
+              Validators.minLength(6),
+              Validators.maxLength(128),
+              Validators.pattern(RESET_PASSWORD_PATTERN),
+            ]
+          : this.mode() === 'forgot-password'
+            ? []
+            : register
+              ? [
+                  Validators.required,
+                  Validators.minLength(8),
+                  Validators.maxLength(128),
+                  Validators.pattern(/^(?=.*\p{L})(?=.*\p{N}).+$/u),
+                ]
+              : [Validators.required],
       );
       controls.country.setValidators(register ? [Validators.required] : []);
       controls.phone.setValidators(register ? [this.phoneValidator] : []);
       controls.confirmPassword.setValidators(
-        register
+        register || newPassword
           ? [
               Validators.required,
               (control) => (control.value === controls.password.value ? null : { mismatch: true }),
@@ -226,12 +266,12 @@ export class AuthScreen {
   }
 
   protected readonly passwordMismatch = () =>
-    this.mode() === 'register' &&
+    (this.mode() === 'register' || this.choosingNewPassword()) &&
     this.form.controls.confirmPassword.touched &&
     this.form.controls.password.value !== this.form.controls.confirmPassword.value;
 
   protected submit(): void {
-    if (this.busy() || this.mode() === 'forgot-password') return;
+    if (this.busy() || (this.choosingNewPassword() && this.recoveryStatus() !== 'ready')) return;
     this.form.markAllAsTouched();
     if (this.form.invalid || this.passwordMismatch()) return;
     const country = this.selectedCountry();
@@ -269,6 +309,8 @@ export class AuthScreen {
         return 'AUTH.REGISTER';
       case 'forgot-password':
         return 'AUTH.RESET';
+      case 'reset-password':
+        return 'AUTH.RESET_PASSWORD';
       default:
         return 'AUTH.LOGIN';
     }

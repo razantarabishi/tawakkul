@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -20,6 +21,7 @@ import {
   AuthScreen,
   AuthScreenMode,
   AuthSubmission,
+  PasswordRecoveryStatus,
 } from '../../shared/components/auth-screen/auth-screen';
 
 @Component({
@@ -39,6 +41,11 @@ export class AuthPage {
   protected readonly signingIn = signal(false);
   protected readonly errorKey = signal('');
   protected readonly successKey = signal('');
+  /** State of the recovery session opened by the emailed reset link. */
+  protected readonly recoveryStatus = signal<PasswordRecoveryStatus>('checking');
+  protected readonly resetLinkSent = signal(false);
+  private recoveryHandled = false;
+  private passwordUpdated = false;
   private confirmationHandled = false;
   private readonly segments = toSignal(this.route.url, { initialValue: this.route.snapshot.url });
   private readonly queryParams = toSignal(this.route.queryParamMap, {
@@ -51,10 +58,14 @@ export class AuthPage {
         return 'register';
       case 'forgot-password':
         return 'forgot-password';
+      case 'reset-password':
+        return 'reset-password';
       default:
         return 'login';
     }
   });
+
+  protected readonly imageSrc = '/assets/images/signin-img.webp';
 
   private readonly countriesService = inject(CountriesService);
   protected readonly countries = resource({
@@ -69,7 +80,13 @@ export class AuthPage {
       untracked(() => {
         if (errorKey) this.notifications.error(errorKey);
         if (successKey) {
-          if (successKey === 'AUTH.REGISTER.CONFIRMED' || successKey === 'AUTH.REGISTER.SUCCESS') {
+          if (successKey === 'AUTH.RESET.SENT') {
+            this.notifications.success(successKey, { titleKey: 'AUTH.RESET.SENT_TITLE' });
+          } else if (
+            successKey === 'AUTH.REGISTER.CONFIRMED' ||
+            successKey === 'AUTH.REGISTER.SUCCESS' ||
+            successKey === 'AUTH.RESET_PASSWORD.SUCCESS'
+          ) {
             this.notifications.success(successKey);
           } else {
             this.notifications.info(successKey);
@@ -83,6 +100,8 @@ export class AuthPage {
         this.auth.user() &&
         !this.busy() &&
         !this.signingIn() &&
+        // The reset link signs the user in; stay here so they can set the new password.
+        this.mode() !== 'reset-password' &&
         this.queryParams().get('confirmed') !== '1' &&
         !this.queryParams().has('access')
       ) {
@@ -110,10 +129,24 @@ export class AuthPage {
               ? 'AUTH.REGISTER.CONFIRMED'
               : this.mode() === 'login' && registered === 'created'
                 ? 'AUTH.REGISTER.SUCCESS'
-                : this.queryParams().get('access') === 'manager'
-                  ? 'AUTH.MANAGER_LOGIN'
-                  : '',
+                : this.mode() === 'login' && this.queryParams().get('reset') === 'done'
+                  ? 'AUTH.RESET_PASSWORD.SUCCESS'
+                  : this.queryParams().get('access') === 'manager'
+                    ? 'AUTH.MANAGER_LOGIN'
+                    : '',
       );
+    });
+    effect(() => {
+      if (this.auth.ready() && this.mode() === 'reset-password' && !this.recoveryHandled) {
+        this.recoveryHandled = true;
+        void this.checkRecoveryLink();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      // Do not leave the one-time recovery session signed in if the page is abandoned.
+      if (this.recoveryStatus() === 'ready' && !this.passwordUpdated) {
+        void this.auth.signOut().catch(() => undefined);
+      }
     });
     effect(() => {
       if (
@@ -149,6 +182,8 @@ export class AuthPage {
         await this.auth.signIn(details.email, details.password);
         const manager = await this.auth.hasManagerAccess();
         await this.router.navigateByUrl(manager ? '/admin/dashboard' : this.accountReturnUrl());
+      } else {
+        await this.continuePasswordReset(details);
       }
     } catch (error: unknown) {
       if (error instanceof RoleAccessError) {
@@ -161,10 +196,32 @@ export class AuthPage {
     }
   }
 
+  private async continuePasswordReset(details: AuthSubmission): Promise<void> {
+    if (details.mode === 'forgot-password') {
+      const redirectTo = new URL('/reset-password', this.document.location.origin).href;
+      await this.auth.requestPasswordReset(details.email, redirectTo);
+      this.resetLinkSent.set(true);
+      this.successKey.set('AUTH.RESET.SENT');
+      return;
+    }
+    if (this.recoveryStatus() !== 'ready') return;
+    await this.auth.updatePassword(details.password);
+    this.passwordUpdated = true;
+    await this.auth.signOut();
+    await this.router.navigate(['/login'], { queryParams: { reset: 'done' }, replaceUrl: true });
+  }
+
+  private async checkRecoveryLink(): Promise<void> {
+    const result = await this.auth.completePasswordRecovery().catch(() => 'failed' as const);
+    this.recoveryStatus.set(result === 'ready' ? 'ready' : 'invalid');
+    if (result === 'expired') this.errorKey.set('AUTH.ERRORS.RESET_LINK_EXPIRED');
+  }
+
   private accountReturnUrl(): string {
     const returnUrl = this.queryParams().get('returnUrl');
     // Accept only known account and shopping destinations; never redirect to an arbitrary URL.
-    return returnUrl && /^(?:\/account(?:\/(?:details|wishlist))?|\/checkout|\/bag)$/.test(returnUrl)
+    return returnUrl &&
+      /^(?:\/account(?:\/(?:details|wishlist))?|\/checkout|\/bag)$/.test(returnUrl)
       ? returnUrl
       : '/account/details';
   }
@@ -206,11 +263,20 @@ export class AuthPage {
           return 'AUTH.ERRORS.EXISTS';
         case 'weak_password':
           return 'AUTH.ERRORS.WEAK_PASSWORD';
+        case 'same_password':
+          return 'AUTH.ERRORS.SAME_PASSWORD';
+        case 'session_not_found':
+        case 'session_expired':
+          return mode === 'reset-password' ? 'AUTH.ERRORS.RESET_SESSION' : 'AUTH.ERRORS.LOGIN';
         case 'over_email_send_rate_limit':
         case 'over_request_rate_limit':
           return 'AUTH.ERRORS.RATE_LIMIT';
       }
     }
-    return mode === 'register' ? 'AUTH.ERRORS.REGISTER' : 'AUTH.ERRORS.LOGIN';
+    return mode === 'register'
+      ? 'AUTH.ERRORS.REGISTER'
+      : mode === 'forgot-password' || mode === 'reset-password'
+        ? 'AUTH.ERRORS.RESET'
+        : 'AUTH.ERRORS.LOGIN';
   }
 }

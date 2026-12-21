@@ -77,6 +77,10 @@ export const CUSTOMER_ROUTES: Routes = [
         loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
       },
       {
+        path: 'reset-password',
+        loadComponent: () => import('./auth/auth-page').then((m) => m.AuthPage),
+      },
+      {
         path: 'wishlist',
         canActivate: [wishlistAccountRedirect],
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),

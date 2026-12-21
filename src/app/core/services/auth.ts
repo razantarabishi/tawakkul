@@ -143,6 +143,39 @@ export class AuthService {
     return data.session === null;
   }
 
+  /**
+   * Emails a password reset link that returns to redirectTo. Supabase responds the
+   * same way for unknown addresses, so the UI must not reveal whether an account exists.
+   */
+  async requestPasswordReset(email: string, redirectTo: string): Promise<void> {
+    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+  }
+
+  /**
+   * Resolves the session opened by the emailed reset link. The SDK reads the link
+   * tokens (or its error) from the URL during initialization.
+   */
+  async completePasswordRecovery(): Promise<'ready' | 'expired' | 'failed' | 'missing'> {
+    this.invalidateManagerAccess();
+    const { error: initializationError } = await this.client.auth.initialize();
+    if (initializationError) {
+      const code = isAuthImplicitGrantRedirectError(initializationError)
+        ? initializationError.details?.code
+        : initializationError.code;
+      return code === 'otp_expired' ? 'expired' : 'failed';
+    }
+    const { data, error } = await this.client.auth.getSession();
+    if (error) return 'failed';
+    return data.session ? 'ready' : 'missing';
+  }
+
+  /** Requires the recovery session opened by the reset link. */
+  async updatePassword(password: string): Promise<void> {
+    const { error } = await this.client.auth.updateUser({ password });
+    if (error) throw error;
+  }
+
   async signOut(): Promise<void> {
     this.invalidateManagerAccess();
     const { error } = await this.client.auth.signOut({ scope: 'local' });

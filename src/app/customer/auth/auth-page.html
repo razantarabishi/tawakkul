@@ -5,6 +5,9 @@
 } @else {
   <app-auth-screen
     [mode]="mode()"
+    [imageSrc]="imageSrc"
+    [recoveryStatus]="recoveryStatus()"
+    [resetLinkSent]="resetLinkSent()"
     [countries]="countries.hasValue() ? countries.value() : []"
     [countriesLoading]="countries.isLoading()"
     [countriesError]="!!countries.error()"
