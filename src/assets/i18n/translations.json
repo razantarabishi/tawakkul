@@ -75,7 +75,7 @@
         "ACTION": "Send reset link",
         "SENT": "If an account exists for this email, we’ve sent a password reset link. Check your inbox and spam folder.",
         "SENT_TITLE": "Check your email",
-        "SENT_DETAIL": "If an account exists for this email, we’ve sent a password reset link."
+        "SENT_DETAIL": "If an account exists for this email, we’ve sent a password reset link. The link is valid for 10 minutes."
       },
       "PHONE": "Phone number",
       "PHONE_PLACEHOLDER": "Phone number",
@@ -122,7 +122,7 @@
         "SAME_PASSWORD": "Choose a password that is different from your current one.",
         "RESET_SESSION": "Your reset link has expired. Please request a new one.",
         "RESET": "We couldn’t reset your password. Please check your connection and try again.",
-        "RESET_LINK_EXPIRED": "This reset link has expired. Please request a new one."
+        "RESET_LINK_EXPIRED": "This reset link has expired. Links are valid for 10 minutes. Please request a new one."
       },
       "MANAGER_LOGIN": "Sign in with your manager account to access the dashboard.",
       "COUNTRY": {
@@ -144,7 +144,7 @@
         "ACTION": "Update password",
         "SUCCESS": "Your password has been updated. Sign in with your new password.",
         "CHECKING": "Checking your reset link…",
-        "INVALID_LINK": "This reset link is invalid or has already been used. Request a new link to continue.",
+        "INVALID_LINK": "This reset link is invalid, has expired or has already been used. Links are valid for 10 minutes. Request a new link to continue.",
         "REQUEST_NEW_LINK": "Request a new link"
       },
       "NEW_PASSWORD": "New password",
@@ -1922,7 +1922,7 @@
         "ACTION": "إرسال رابط إعادة التعيين",
         "SENT": "إذا كان هناك حساب مرتبط بهذا البريد، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور. تحققوا من صندوق الوارد ومجلد الرسائل غير المرغوب فيها.",
         "SENT_TITLE": "تحققوا من بريدكم الإلكتروني",
-        "SENT_DETAIL": "إذا كان هناك حساب مرتبط بهذا البريد، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور."
+        "SENT_DETAIL": "إذا كان هناك حساب مرتبط بهذا البريد، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور. الرابط صالح لمدة ١٠ دقائق."
       },
       "PHONE": "رقم الهاتف",
       "PHONE_PLACEHOLDER": "رقم الهاتف",
@@ -1969,7 +1969,7 @@
         "SAME_PASSWORD": "اختاروا كلمة مرور مختلفة عن كلمة المرور الحالية.",
         "RESET_SESSION": "انتهت صلاحية رابط إعادة التعيين. يُرجى طلب رابط جديد.",
         "RESET": "تعذّرت إعادة تعيين كلمة المرور. تحققوا من الاتصال وحاولوا مرة أخرى.",
-        "RESET_LINK_EXPIRED": "انتهت صلاحية رابط إعادة التعيين. يُرجى طلب رابط جديد."
+        "RESET_LINK_EXPIRED": "انتهت صلاحية رابط إعادة التعيين. الروابط صالحة لمدة ١٠ دقائق. يُرجى طلب رابط جديد."
       },
       "MANAGER_LOGIN": "سجّل الدخول بحساب المدير للوصول إلى لوحة التحكم.",
       "COUNTRY": {
@@ -1991,7 +1991,7 @@
         "ACTION": "تحديث كلمة المرور",
         "SUCCESS": "تم تحديث كلمة المرور. سجّلوا الدخول بكلمة المرور الجديدة.",
         "CHECKING": "جارٍ التحقق من رابط إعادة التعيين…",
-        "INVALID_LINK": "رابط إعادة التعيين غير صالح أو تم استخدامه مسبقًا. اطلبوا رابطًا جديدًا للمتابعة.",
+        "INVALID_LINK": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية أو تم استخدامه مسبقًا. الروابط صالحة لمدة ١٠ دقائق. اطلبوا رابطًا جديدًا للمتابعة.",
         "REQUEST_NEW_LINK": "طلب رابط جديد"
       },
       "NEW_PASSWORD": "كلمة المرور الجديدة",

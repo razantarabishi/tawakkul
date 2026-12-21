@@ -16,6 +16,7 @@ export class RoleAccessError extends Error {
   }
 }
 
+const RESET_LINK_LIFETIME_MS = 10 * 60 * 1000;
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly client = inject(SupabaseService).client;
@@ -167,7 +168,15 @@ export class AuthService {
     }
     const { data, error } = await this.client.auth.getSession();
     if (error) return 'failed';
-    return data.session ? 'ready' : 'missing';
+    if (!data.session) return 'missing';
+    // Reset links are honoured for 10 minutes after they are sent. Keep the Supabase
+    // "Email OTP Expiration" setting at 600 seconds so the server enforces the same limit.
+    const sentAt = Date.parse(data.session.user.recovery_sent_at ?? '');
+    if (Number.isFinite(sentAt) && Date.now() - sentAt > RESET_LINK_LIFETIME_MS) {
+      await this.signOut().catch(() => undefined);
+      return 'expired';
+    }
+    return 'ready';
   }
 
   /** Requires the recovery session opened by the reset link. */

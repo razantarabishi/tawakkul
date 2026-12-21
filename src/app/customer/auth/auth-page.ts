@@ -17,6 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { isAuthApiError } from '@supabase/supabase-js';
 import { AuthService, RoleAccessError } from '../../core/services/auth';
 import { NotificationService } from '../../shared/services/notification.service';
+import { LanguageService } from '../../shared/services/language.service';
 import {
   AuthScreen,
   AuthScreenMode,
@@ -36,6 +37,7 @@ export class AuthPage {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly notifications = inject(NotificationService);
+  private readonly language = inject(LanguageService);
   protected readonly auth = inject(AuthService);
   protected readonly busy = signal(false);
   protected readonly signingIn = signal(false);
@@ -136,6 +138,9 @@ export class AuthPage {
                     : '',
       );
     });
+    if (this.mode() === 'reset-password') {
+      void this.language.setLanguage(this.route.snapshot.queryParamMap.get('lang') ?? '');
+    }
     effect(() => {
       if (this.auth.ready() && this.mode() === 'reset-password' && !this.recoveryHandled) {
         this.recoveryHandled = true;
@@ -198,8 +203,11 @@ export class AuthPage {
 
   private async continuePasswordReset(details: AuthSubmission): Promise<void> {
     if (details.mode === 'forgot-password') {
-      const redirectTo = new URL('/reset-password', this.document.location.origin).href;
-      await this.auth.requestPasswordReset(details.email, redirectTo);
+      // Carry the current language so the link opens the new-password page in it,
+      // even in another browser or email app without the saved preference.
+      const redirectTo = new URL('/reset-password', this.document.location.origin);
+      redirectTo.searchParams.set('lang', this.language.language());
+      await this.auth.requestPasswordReset(details.email, redirectTo.href);
       this.resetLinkSent.set(true);
       this.successKey.set('AUTH.RESET.SENT');
       return;
