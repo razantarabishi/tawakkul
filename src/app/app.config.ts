@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
-    provideHttpClient(),
+    provideHttpClient(withFetch()),
     MessageService,
     provideTranslateService({ loader: provideTranslateLoader(TranslationFileLoader) }),
     provideAppInitializer(() => inject(LanguageService).initialize()),
