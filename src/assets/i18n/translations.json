@@ -256,6 +256,8 @@
       "SUBSCRIBE_ERROR": "We could not subscribe you right now. Please try again.",
       "INVALID_EMAIL": "Please enter a valid email address.",
       "ALREADY_SUBSCRIBED": "This email is already subscribed.",
+      "LOGIN_TO_SUBSCRIBE": "Please log in first, then come back to subscribe.",
+      "LOGIN_LINK": "Log in",
       "WHATSAPP_MESSAGE": "Hello Tawakkul, I would like to know more about your collection.",
       "OPENS_NEW_TAB": "opens in a new tab"
     },
@@ -2225,6 +2227,8 @@
       "SUBSCRIBE_ERROR": "تعذّر إتمام الاشتراك الآن. يرجى المحاولة مرة أخرى.",
       "INVALID_EMAIL": "يرجى إدخال عنوان بريد إلكتروني صحيح.",
       "ALREADY_SUBSCRIBED": "هذا البريد الإلكتروني مشترك بالفعل.",
+      "LOGIN_TO_SUBSCRIBE": "يرجى تسجيل الدخول أولًا، ثم العودة للاشتراك.",
+      "LOGIN_LINK": "تسجيل الدخول",
       "WHATSAPP_MESSAGE": "مرحبًا توكُّل، أودّ معرفة المزيد عن مجموعتكم.",
       "OPENS_NEW_TAB": "يُفتح في علامة تبويب جديدة"
     },

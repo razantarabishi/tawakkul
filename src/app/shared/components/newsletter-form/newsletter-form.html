@@ -40,7 +40,15 @@
     [id]="'newsletter-status-' + source()"
     aria-live="polite"
     class="mt-2 min-h-4 text-xs"
-    [class]="showError() ? (dark() ? 'text-[#f0b8c9]' : 'text-[#801e3e]') : dark() ? 'text-[#a6a4a6]' : 'text-[#636369]'"
+    [class]="
+      showError()
+        ? dark()
+          ? 'text-[#f0b8c9]'
+          : 'text-[#801e3e]'
+        : dark()
+          ? 'text-[#a6a4a6]'
+          : 'text-[#636369]'
+    "
   >
     @if (showError()) {
       {{ 'FOOTER.INVALID_EMAIL' | translate }}
@@ -48,6 +56,14 @@
       {{ 'FOOTER.SUBSCRIBE_SUCCESS' | translate }}
     } @else if (state() === 'exists') {
       {{ 'FOOTER.ALREADY_SUBSCRIBED' | translate }}
+    } @else if (state() === 'login') {
+      {{ 'FOOTER.LOGIN_TO_SUBSCRIBE' | translate }}
+      <a
+        routerLink="/login"
+        class="font-semibold underline underline-offset-2 transition-colors"
+        [class]="dark() ? 'text-white hover:text-white/70' : 'text-[#801e3e] hover:text-[#0e0e0f]'"
+        >{{ 'FOOTER.LOGIN_LINK' | translate }}</a
+      >
     }
   </p>
 </form>
